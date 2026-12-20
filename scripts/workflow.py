@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Codex | 2026-12-20 10:21 Montréal | Portable workflow and Slurm dependencies, Python 3.9+
 """Plan or launch the numbered jobs. No third-party modules needed for setup."""
+# Codex | 2026-12-20 13:42 Montréal | Preflight independent registration runs
 import argparse
 import os
 from pathlib import Path
@@ -141,6 +142,22 @@ def main():
                         continue
                     if not (base/row['file']).is_file() and not (base/'slides'/row['slide']).is_dir():
                         parser.error('Missing '+row['file']+'. Supply archives or explicitly use --download-slides.')
+        if any(n==9 for n,_ in steps) and not args.download_slides:
+            import csv
+            base=Path(cfg['input_dir'])
+            def records(name):
+                with (ROOT/'config'/(name+'.tsv')).open() as fp:
+                    return list(csv.DictReader((line for line in fp if not line.startswith('#')),delimiter='\t'))
+            archives={r['slide']:base/r['file'] for r in records('slides')}
+            for row in records('registration'):
+                code=row['slide']
+                folder=base/'registration'/code
+                if args.route=='09' and not (base/'slides'/code).is_dir():
+                    parser.error('Run step 07 first. Missing staged slide '+code)
+                if folder.exists() and not (folder/Path(row['member']).name).is_file():
+                    parser.error('Incomplete registration directory for '+code)
+                if not folder.exists() and not archives[code].is_file():
+                    parser.error('Registration needs '+archives[code].name+' or its staged registration files')
         Path(cfg['logs_dir']).mkdir(parents=True,exist_ok=True)
     ids={}
     for n,deps in steps:

@@ -45,6 +45,21 @@ class Launcher(unittest.TestCase):
             self.assertIn('mmc2.xlsx',invoke('local','tables').stderr)
             self.assertIn('Pass --run-id',invoke('local','06').stderr)
             self.assertEqual(list(base.iterdir()),[cfg])
+    def test_standalone_registration_inputs(self):
+        with TemporaryDirectory() as tmp:
+            base=Path(tmp)
+            cfg=base/'local.yaml'
+            cfg.write_text(f'logs_dir: {base}/logs\ninput_dir: {base}/data\n')
+            def registration():
+                return subprocess.run(['bash',str(ROOT/'setup_and_run_all.sh'),'local','09'],
+                    cwd=base,env={**os.environ,'WORKFLOW_SETTINGS':str(cfg)},text=True,capture_output=True)
+            self.assertIn('Run step 07 first',registration().stderr)
+            (base/'data/slides/B01').mkdir(parents=True)
+            self.assertIn('Registration needs',registration().stderr)
+            (base/'data/registration/B01').mkdir(parents=True)
+            self.assertIn('Incomplete registration',registration().stderr)
+            self.assertFalse((base/'logs').exists())
+
     def test_settings(self):
         with TemporaryDirectory() as tmp:
             cfg=Path(tmp)/'config.yaml'

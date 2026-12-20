@@ -2,7 +2,7 @@
 
 **An independent reproduction of Park et al., *Spatial transcriptomics uncovers pharmacokinetic and tumor-intrinsic determinants of resistance to trastuzumab deruxtecan in breast cancer*, [Cell Reports Medicine 7, 103177 (2026)](https://doi.org/10.1016/j.xcrm.2026.103177).**
 
-**Codex · 2026-12-20 13:41 EST Montréal time.** Developed with human direction, Claude Science project planning and independent review by agy. Computing used resources of the Digital Research Alliance of Canada.
+**Codex · 2026-12-20 13:43 EST Montréal time.** Developed with human direction, Claude Science project planning and independent review by agy. Computing used resources of the Digital Research Alliance of Canada.
 
 Why might two breast tumours with similar amounts of a drug target respond differently? Park and colleagues asked whether the **locations** of target-expressing cells, blood vessels and enzymes that release the drug help explain resistance. This repository follows the evidence from patient measurements to the spatial count grids, then checks the published pathway scores and interaction rankings where the necessary inputs exist.
 
@@ -41,7 +41,7 @@ The plan prints the submission commands without creating directories, requesting
 
 <details><summary>Settings for a cluster or a workstation</summary>
 
-[Public defaults](settings.yaml) apply to every key you leave out. Supply one key and one literal value per line, with comments on separate lines. Use absolute paths or paths relative to the checkout. The reader accepts plain strings and matching single or double quotes. It does not evaluate shell expressions, expand variables or accept parent-directory traversal.
+[Public defaults](settings.yaml) apply to every key you leave out. Supply one key and one literal value per line, with comments on separate lines. Use absolute paths or paths relative to the checkout. This workflow uses a simple text settings format (YAML). The reader accepts plain strings and matching single or double quotes. It does not evaluate shell expressions, expand variables or accept parent-directory traversal.
 
 | Setting | Meaning |
 |---|---|
@@ -204,13 +204,15 @@ Git tracks the source, configuration, diagram and empty directory markers. Each 
     └── 10_pilot/            pilot.json
 ~~~
 
+The two full Slurm rehearsals used local copies of verified archives, staged members, pathway weights and public expression files. All 30 analytical files in the eight results folders matched the earlier calculations byte for byte. These checks cover the scientific outputs and reuse of existing data. Download time and network access depend on your site.
+
 Each numbered results directory also contains `run.json` after a successful job. Files under the software, input, log and results directories stay local. A job writes its script snapshot, start and finish markers, node, run identifier and output to its own timestamped log directory. The `success` file appears only on completion.
 
 </details>
 
 <details><summary>Repeat a step, resume after a failure or check a new checkout</summary>
 
-Save the run identifier printed by the launcher. It is also in the job logs and result files. The Slurm route uses `afterok` dependencies and cancels jobs whose dependencies fail. Read the first failed job’s `run.log` and scheduler output. Fix the cause before submitting the affected steps again. The simplest recovery is to rerun the route. Existing staged members, downloads and installations can be reused. If an installation was interrupted, select a fresh `software_dir`.
+Save the run identifier printed by the launcher. It is also in the job logs and result files. The Slurm route uses `afterok` dependencies and cancels jobs whose dependencies fail. Read the first failed job’s `run.log` and scheduler output. Fix the cause before submitting the affected steps again. The simplest recovery is to rerun the route. Existing staged members, downloads and installations can be reused. A completed installation has a `.complete` file. For older unmarked environments, the runner checks package versions before reuse. If an installation was interrupted, select a fresh `software_dir` and rerun the route. A standalone step 04 needs R from 02. Step 09 needs the staged slides plus either the original archives or the verified registration files.
 
 A numeric step runs only that job. For example, if 04 failed, use the original identifier and wait for 04 and the other table jobs to finish before submitting 06. Enter the identifier at the prompt.
 
@@ -230,7 +232,7 @@ python3 -B tests/test_launcher.py
 bash setup_and_run_all.sh local 00
 ~~~
 
-The older `run.sh` interface and `jobs/run.sbatch` remain available for individual calculations. They use environment variables and a flat output directory. Keep their outputs separate from this numbered workflow, which reads the settings file (YAML) and records run identifiers.
+The older `run.sh` interface and `jobs/run.sbatch` remain available for individual calculations. They use environment variables and a flat output directory. By default the legacy batch job writes to `results/standalone/`. Keep their outputs separate from this numbered workflow, which reads the settings file (YAML) and records run identifiers.
 
 </details>
 

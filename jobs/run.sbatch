@@ -5,7 +5,8 @@
 #SBATCH --mem=16G
 #SBATCH --cpus-per-task=2
 #SBATCH --mail-type=BEGIN,END,FAIL
-#SBATCH --output=%x_%j.out
+#SBATCH --output=logs/%x_%j.out
+# Codex | 2026-12-20 13:42 Montréal | Separate single-command output from the numbered routes
 set -euo pipefail
 export TZ=America/Toronto
 cd "${SLURM_SUBMIT_DIR:?submit from repository root}"
@@ -20,7 +21,7 @@ echo "Node: ${SLURMD_NODENAME:-$(hostname)}"
 echo "Job ID: $SLURM_JOB_ID"
 echo "LOGDIR: $logdir"
 trap 'code=$?; echo "[$(date)] Finished $task, exit $code"' EXIT
-export INPUT_DIR="${INPUT_DIR:-$PWD/input}" OUTPUT_DIR="${OUTPUT_DIR:-$PWD/results}"
+export INPUT_DIR="${INPUT_DIR:-$PWD/input}" OUTPUT_DIR="${OUTPUT_DIR:-$PWD/results/standalone}"
 case "$task" in pilot) layer=spatial ;; *) layer=base ;; esac
 source envs/activate.sh "$layer"
 bash "$logdir/run.sh" "$@" 2>&1 | tee "$logdir/run.log"

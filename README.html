@@ -8,7 +8,7 @@ tr:nth-child(even){background:#eff6f7}code{overflow-wrap:anywhere;background:#ed
 @media(max-width:760px){table{display:block;overflow:auto}}@media print{body{font-size:10pt}tr{break-inside:avoid}}figure{margin:1.2rem 0}img{max-width:100%;height:auto}figcaption{font-size:.92em;color:#436071}pre{overflow:auto;padding:1rem;background:#edf1f7}h3{color:#174f67;margin-top:1.6rem}a{color:#135587}</style></head><body>
 <h1 id="can-the-spatial-analysis-of-resistance-to-trastuzumab-deruxtecan-be-reproduced">Can the spatial analysis of resistance to trastuzumab deruxtecan be reproduced?</h1>
 <p><strong>An independent reproduction of Park et al., <em>Spatial transcriptomics uncovers pharmacokinetic and tumor-intrinsic determinants of resistance to trastuzumab deruxtecan in breast cancer</em>, <a href="https://doi.org/10.1016/j.xcrm.2026.103177">Cell Reports Medicine 7, 103177 (2026)</a>.</strong></p>
-<p><strong>Codex · 2026-12-20 13:41 EST Montréal time.</strong> Developed with human direction, Claude Science project planning and independent review by agy. Computing used resources of the Digital Research Alliance of Canada.</p>
+<p><strong>Codex · 2026-12-20 13:43 EST Montréal time.</strong> Developed with human direction, Claude Science project planning and independent review by agy. Computing used resources of the Digital Research Alliance of Canada.</p>
 <p>Why might two breast tumours with similar amounts of a drug target respond differently? Park and colleagues asked whether the <strong>locations</strong> of target-expressing cells, blood vessels and enzymes that release the drug help explain resistance. This repository follows the evidence from patient measurements to the spatial count grids, then checks the published pathway scores and interaction rankings where the necessary inputs exist.</p>
 <p><strong>What worked.</strong> Both clinical p-values in Figure 1C and the external comparison in Figure S8 agree at the precision printed in the paper. Using the authors’ interaction lists, we recovered 25 of 25 highlighted interactions for the low group and 6 of 8 for the positive group. Only 3 of those 25 low-group names still qualified in every analysis omitting one patient. All 16 slide matrices passed count checks.</p>
 <p><strong>Where the evidence ends.</strong> The archives identify the tissues on a slide. Four slides contain two specimens each, and we found no verified map of which bins belong to which specimen. The original reviewed fragment boundaries are also missing. This prevents a direct test of the main spatial resistance claims. A working downstream calculation from published intermediate tables cannot validate the missing upstream analysis.</p>
@@ -77,7 +77,7 @@ tr:nth-child(even){background:#eff6f7}code{overflow-wrap:anywhere;background:#ed
 <summary>
 Settings for a cluster or a workstation
 </summary>
-<p>Public defaults apply to every key you leave out. Supply one key and one literal value per line, with comments on separate lines. Use absolute paths or paths relative to the checkout. The reader accepts plain strings and matching single or double quotes. It does not evaluate shell expressions, expand variables or accept parent-directory traversal.</p>
+<p>Public defaults apply to every key you leave out. Supply one key and one literal value per line, with comments on separate lines. Use absolute paths or paths relative to the checkout. This workflow uses a simple text settings format (YAML). The reader accepts plain strings and matching single or double quotes. It does not evaluate shell expressions, expand variables or accept parent-directory traversal.</p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -395,13 +395,14 @@ Expected folders in a clone and files after a complete run
     ├── 08_spatial/          slides.csv
     ├── 09_registration/     registration.csv
     └── 10_pilot/            pilot.json</code></pre>
+<p>The two full Slurm rehearsals used local copies of verified archives, staged members, pathway weights and public expression files. All 30 analytical files in the eight results folders matched the earlier calculations byte for byte. These checks cover the scientific outputs and reuse of existing data. Download time and network access depend on your site.</p>
 <p>Each numbered results directory also contains <code>run.json</code> after a successful job. Files under the software, input, log and results directories stay local. A job writes its script snapshot, start and finish markers, node, run identifier and output to its own timestamped log directory. The <code>success</code> file appears only on completion.</p>
 </details>
 <details open>
 <summary>
 Repeat a step, resume after a failure or check a new checkout
 </summary>
-<p>Save the run identifier printed by the launcher. It is also in the job logs and result files. The Slurm route uses <code>afterok</code> dependencies and cancels jobs whose dependencies fail. Read the first failed job’s <code>run.log</code> and scheduler output. Fix the cause before submitting the affected steps again. The simplest recovery is to rerun the route. Existing staged members, downloads and installations can be reused. If an installation was interrupted, select a fresh <code>software_dir</code>.</p>
+<p>Save the run identifier printed by the launcher. It is also in the job logs and result files. The Slurm route uses <code>afterok</code> dependencies and cancels jobs whose dependencies fail. Read the first failed job’s <code>run.log</code> and scheduler output. Fix the cause before submitting the affected steps again. The simplest recovery is to rerun the route. Existing staged members, downloads and installations can be reused. A completed installation has a <code>.complete</code> file. For older unmarked environments, the runner checks package versions before reuse. If an installation was interrupted, select a fresh <code>software_dir</code> and rerun the route. A standalone step 04 needs R from 02. Step 09 needs the staged slides plus either the original archives or the verified registration files.</p>
 <p>A numeric step runs only that job. For example, if 04 failed, use the original identifier and wait for 04 and the other table jobs to finish before submitting 06. Enter the identifier at the prompt.</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">read</span> <span class="at">-r</span> <span class="at">-p</span> <span class="st">&quot;Original run ID &quot;</span> <span class="va">RUN_ID</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> setup_and_run_all.sh submit 04 <span class="at">--run-id</span> <span class="st">&quot;</span><span class="va">$RUN_ID</span><span class="st">&quot;</span></span>
@@ -411,7 +412,7 @@ Repeat a step, resume after a failure or check a new checkout
 <p>For a software-only check, run the launcher tests without downloading anything, then run 00 to install the base environment and execute both test suites.</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-B</span> tests/test_launcher.py</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> setup_and_run_all.sh local 00</span></code></pre></div>
-<p>The older <code>run.sh</code> interface and <code>jobs/run.sbatch</code> remain available for individual calculations. They use environment variables and a flat output directory. Keep their outputs separate from this numbered workflow, which reads the settings file (YAML) and records run identifiers.</p>
+<p>The older <code>run.sh</code> interface and <code>jobs/run.sbatch</code> remain available for individual calculations. They use environment variables and a flat output directory. By default the legacy batch job writes to <code>results/standalone/</code>. Keep their outputs separate from this numbered workflow, which reads the settings file (YAML) and records run identifiers.</p>
 </details>
 <h2 id="scientific-interpretation">Scientific interpretation</h2>
 <p>The following sections explain what each analysis contributes to the study. Two-digit step numbers refer to the jobs above. Read the sections in any order.</p>

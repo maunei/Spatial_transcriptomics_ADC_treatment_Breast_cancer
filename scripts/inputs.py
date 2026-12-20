@@ -77,7 +77,8 @@ if __name__=='__main__':
         requested=sys.argv[2:] or [r['slide'] for r in table]
         for code in requested:
             r,=[r for r in table if r['slide']==code]
-            if mode=='fetch-slides' and not (data/'slides'/code).exists():
+            # Codex | 2026-12-20 13:43 Montréal | Registration also needs the original archive.
+            if mode=='fetch-slides':
                 fetch('https://zenodo.org/records/'+r['record']+'/files/'+r['file']+'?download=1',data/r['file'])
             stage(r)
     elif mode in ('fetch-external','fetch-reference'):

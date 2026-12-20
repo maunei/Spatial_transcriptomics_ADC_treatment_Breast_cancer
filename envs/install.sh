@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Codex | 2026-12-20 08:50 Montréal | Isolated Linux x86-64 environments
 # Codex | 2026-12-20 09:10 Montréal | Include only required R sources
+# Codex | 2026-12-20 13:42 Montréal | Record successful installation only after checks
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PREFIX="${SOFTWARE_DIR:-$HERE/../.software}"
@@ -27,7 +28,8 @@ case "${1:-base}" in
     done
     sha256sum -c "$HERE/bioc.sha256"
     R CMD INSTALL --library="$R_LIBS_USER" decoupleR_2.10.0.tar.gz OmnipathR_3.12.4.tar.gz
-    Rscript --vanilla -e 'stopifnot(packageVersion("RobustRankAggreg")=="1.2.1",packageVersion("decoupleR")=="2.10.0")'
+    Rscript --vanilla -e 'stopifnot(packageVersion("RobustRankAggreg")=="1.2.1",packageVersion("decoupleR")=="2.10.0",requireNamespace("OmnipathR",quietly=TRUE))'
     ;;
   *) echo "Select base, spatial or r" >&2;exit 2 ;;
 esac
+printf "%s\n" "complete" > "$PREFIX/${1:-base}/.complete"
