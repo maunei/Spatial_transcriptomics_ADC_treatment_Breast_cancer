@@ -1,3 +1,4 @@
+# Codex | 2026-12-20 18:46 Montréal | Export S3 comparisons and restrict pathway inputs
 # Codex | 2026-12-20 08:43 Montréal | Clinical checks and conditional analyses from original workbooks
 from collections import Counter
 from fractions import Fraction
@@ -95,9 +96,10 @@ def symbol(row):
     assert when.month==3 and 1<=when.day<=11
     return 'MARCH'+str(when.day) if when.day>=3 else 'UNRESOLVED_'+row['_date']
 
+# Codex | 2026-12-20 18:46 Montréal | Preserve row-level comparisons with the supplied table
 def expression():
-    genes=[dict(group=r['H'],gene=symbol(r),t=float(r['D']),effect=float(r['B']),p=float(r['E']),
-                adjusted=float(r['F']),date_cell=r.get('_date','')) for _,r in sheet(4)]
+    genes=[dict(s3_row=i,group=r['H'],gene=symbol(r),t=float(r['D']),effect=float(r['B']),p=float(r['E']),
+                adjusted=float(r['F']),date_cell=r.get('_date','')) for i,r in sheet(4)]
     df=pd.DataFrame(genes)
     assert set(df.group)=={'Positive','Low'} and (df.date_cell!='').sum()==28
     df[df.date_cell!=''][['group','date_cell','gene']].to_csv(out/'dates.csv',index=False)
@@ -105,10 +107,15 @@ def expression():
     for g,x in df.groupby('group'):
         assert len(x)==x.gene.nunique()==18085 and x.gene.str.startswith('UNRESOLVED_').sum()==4
         assert np.isfinite(x[['effect','t','p','adjusted']]).all().all() and x.p.between(0,1).all()
-        delta=np.abs(multipletests(x.p,method='fdr_bh')[1]-x.adjusted)
+        adjusted=multipletests(x.p,method='fdr_bh')[1]
+        df.loc[x.index,'recomputed_adjusted']=adjusted
+        delta=np.abs(adjusted-x.adjusted)
+        df.loc[x.index,'absolute_gap']=delta
         results[g]=dict(rows=len(x),above_tolerance=int(sum(delta>1e-10)),max_abs_error=float(delta.max()),
                         largest_at=x.loc[delta.idxmax(),'gene'],opposite_sign=int(sum(x.effect*x.t<0)),
                         adjusted_below_005=int(sum(x.adjusted<.05)))
+    df[['s3_row','group','gene','p','adjusted','recomputed_adjusted','absolute_gap']].rename(
+        columns={'p':'s3_raw_p','adjusted':'s3_adjusted_p'}).to_csv(out/'gene_adjustments.csv',index=False)
     (out/'gene_audit.json').write_text(json.dumps(results,indent=2)+'\n')
     return df
 
@@ -119,7 +126,11 @@ def pathways():
     assert W.shape==(5699,14) and len(net)==7000
     assert not set('MARC1 MARCH1 MARC2 MARCH2'.split())&set(W.index)
     results=[]
-    for group,frame in expression().groupby('group'):
+    genes=expression()
+    coords=genes[['s3_row','group','gene','t']].merge(
+        net.loc[net.source=='EGFR',['target','weight']],left_on='gene',right_on='target',validate='many_to_one')
+    coords[['s3_row','group','gene','weight','t']].to_csv(out/'egfr_coordinates.csv',index=False)
+    for group,frame in genes[['group','gene','t']].groupby('group'):
         x=frame.set_index('gene')
         weights=W.reindex(x.index,fill_value=0.)
         assert len(W.index.intersection(x.index))==5394 and np.count_nonzero(weights.values)==6651

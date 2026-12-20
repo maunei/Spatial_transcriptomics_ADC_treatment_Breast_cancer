@@ -1,3 +1,4 @@
+# Codex | 2026-12-20 18:46 Montréal | Track S3 row checks and Figure 5B
 # Codex | 2026-12-20 10:24 Montréal | Check run identity and content before combining stages
 # Codex | 2026-12-20 14:46 Montréal | Include Table S2 and Figure 5A comparisons
 import hashlib
@@ -8,11 +9,11 @@ import sys
 
 FILES = {
     '01_clinical': ['clinical.json', 'curve_agreement.json', 'survival_scenarios.png'],
-    '03_pathways': ['gene_audit.json', 'pathways.csv', 'dates.csv'],
+    '03_pathways': ['gene_audit.json','gene_adjustments.csv','egfr_coordinates.csv', 'pathways.csv', 'dates.csv'],
     '04_ranks': ['lists.csv'] + [f'{g}_{kind}.csv' for g in ('Positive','Low')
                                 for kind in ('ranks','alphabetical','omissions','stability')],
     '05_external': ['external_plot.csv', 's8.json'],
-    '06_comparison': ['comparison.json','tie_sensitivity.json','staining_wald.csv','figure5a.csv','measurements.png',
+    '06_comparison': ['comparison.json','tie_sensitivity.json','staining_wald.csv','figure5a.csv','figure5b.csv','figure5b.png','measurements.png',
                       'contributions.png','ranks.png','pathways.png'],
     '08_spatial': ['slides.csv','retention.csv','image_sensitivity.csv','whole_slide.csv'],
     '09_registration': ['registration.csv'],

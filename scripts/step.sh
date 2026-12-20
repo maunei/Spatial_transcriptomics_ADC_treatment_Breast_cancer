@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Codex | 2026-12-20 18:46 Montréal | Include the separate Figure 5B check and outputs
 # Codex | 2026-12-20 14:46 Montréal | Include Table S2 and Figure 5A comparisons
 # Codex | 2026-12-20 10:22 Montréal | Shared execution and logging for local and scheduled steps
 # Codex | 2026-12-20 13:42 Montréal | Validate installs and individual reruns
@@ -99,9 +100,11 @@ case "$step" in
         export OUTPUT_DIR="$LOGDIR/work"
         mkdir -p "$OUTPUT_DIR"
         "$PYTHON" -B scripts/receipts.py collect "$step"
+        # Codex | 2026-12-20 18:46 Montréal | Read 5B labels only after estimation
         run_task check
+        "$PYTHON" -B scripts/figure5b.py
         "$PYTHON" -B scripts/plots.py
-        cp "$OUTPUT_DIR/"{comparison.json,tie_sensitivity.json,staining_wald.csv,figure5a.csv,measurements.png,pathways.png,ranks.png,contributions.png} "$destination/"
+        cp "$OUTPUT_DIR/"{comparison.json,tie_sensitivity.json,staining_wald.csv,figure5a.csv,figure5b.csv,figure5b.png,measurements.png,pathways.png,ranks.png,contributions.png} "$destination/"
         ;;
     07_archives) get_slides ;;
     08_spatial) run_task spatial ;;
