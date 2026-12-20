@@ -1,38 +1,66 @@
 # Can the spatial analysis of resistance to trastuzumab deruxtecan be reproduced?
 
-**An independent computational workflow for Park et al., [Cell Reports Medicine 7, 103177 (2026)](https://doi.org/10.1016/j.xcrm.2026.103177).**
+**An independent reproduction of Park et al., *Spatial transcriptomics uncovers pharmacokinetic and tumor-intrinsic determinants of resistance to trastuzumab deruxtecan in breast cancer*, [Cell Reports Medicine 7, 103177 (2026)](https://doi.org/10.1016/j.xcrm.2026.103177).**
 
-**Codex · 2026-12-20 09:10 EST Montréal time.** Developed with human direction, Claude Science project planning and independent review by agy. Computing used resources of the Digital Research Alliance of Canada.
+**Codex · 2026-12-20 13:41 EST Montréal time.** Developed with human direction, Claude Science project planning and independent review by agy. Computing used resources of the Digital Research Alliance of Canada.
 
 Why might two breast tumours with similar amounts of a drug target respond differently? Park and colleagues asked whether the **locations** of target-expressing cells, blood vessels and enzymes that release the drug help explain resistance. This repository follows the evidence from patient measurements to the spatial count grids, then checks the published pathway scores and interaction rankings where the necessary inputs exist.
 
-**What worked.** Both clinical p-values in Figure 1C and the external comparison in Figure S8 agree at the precision printed in the paper. Starting from the authors’ interaction lists recovered 25 of 25 highlighted interactions for the low group and 6 of 8 for the positive group. Only 3 of those 25 low-group names still qualified in every analysis omitting one patient. All 16 slide matrices passed count checks.
+**What worked.** Both clinical p-values in Figure 1C and the external comparison in Figure S8 agree at the precision printed in the paper. Using the authors’ interaction lists, we recovered 25 of 25 highlighted interactions for the low group and 6 of 8 for the positive group. Only 3 of those 25 low-group names still qualified in every analysis omitting one patient. All 16 slide matrices passed count checks.
 
 **Where the evidence ends.** The archives identify the tissues on a slide. Four slides contain two specimens each, and we found no verified map of which bins belong to which specimen. The original reviewed fragment boundaries are also missing. This prevents a direct test of the main spatial resistance claims. A working downstream calculation from published intermediate tables cannot validate the missing upstream analysis.
 
-## Quick start
+## Run the workflow
 
-The first result needs one workbook. The full table analysis needs four workbooks, two public expression files and pathway weights. The spatial analysis is optional and substantially larger.
+**Start with the clinical route if you have one workbook.** The table route adds the gene, interaction and external comparisons. The two spatial routes can run independently of the workbooks. The complete route includes every runnable analysis.
 
-Run commands from the repository root in Bash on Linux x86-64. Install [uv](https://docs.astral.sh/uv/) for Python, and [micromamba](https://mamba.readthedocs.io/en/latest/installation/micromamba-installation.html) for the R steps. The download commands use curl. R installation also requires a working build toolchain and make. The example uses a new local software directory and keeps data and results outside version control.
+![Workflow from software setup through the two branches. Table S1, the derived tables and the external cohort lead to separate comparisons. Slide archives lead to count checks, registration and a B01 demonstration.](figures/fig_workflow.png)
 
-```bash
-bash envs/install.sh base
-source envs/activate.sh base
-bash run.sh test
-mkdir -p input
-```
+[Open the scalable diagram](figures/fig_workflow.svg) · [Numbered jobs](jobs/) · [Settings template](settings.local.yaml.example) · [Input fingerprints](config/inputs.tsv)
 
-Download the original **Table S1** workbook from the [article’s supplemental information](https://doi.org/10.1016/j.xcrm.2026.103177) into `input/mmc2.xlsx`. Use the downloaded bytes directly. Opening and saving in a spreadsheet can change identifiers and checksums.
+| Route | Job numbers | What to supply | Where to look first |
+|---|---|---|---|
+| `clinical` | 00, 01 | Table S1 | `results/01_clinical/survival_scenarios.png` |
+| `tables` | 00–06 | Tables S1, S3, S4 and S5 | `results/06_comparison/comparison.json` |
+| `spatial` | 00, 07–09 | 16 slide archives | `results/08_spatial/slides.csv` and `results/09_registration/registration.csv` |
+| `pilot` | 00, 10 | B01 only, plus a public reference | `results/10_pilot/pilot.json` |
+| `all` | 00–10 | Four workbooks and all slides | The eight numbered results folders below |
 
-```bash
-bash run.sh clinical
-cat results/clinical.json
-```
+### 1. Get the code and set the locations
 
-Open `results/survival_scenarios.png` to see how a change to one censoring assumption affects the survival curve. The scenario is reconstructed from the clinical table. The file `curve_agreement.json` compares the resulting steps to readings from Figure 1B.
+Use Bash on Linux x86-64 with Python 3.9 or later, curl and [uv](https://docs.astral.sh/uv/). For `tables` and `all` also install [micromamba](https://mamba.readthedocs.io/en/latest/installation/micromamba-installation.html) and make. Step 00 creates the analysis environment with Python 3.10.18. Step 02 sets up R 4.4.3. Only step 10 installs the larger spatial Python environment.
 
-<details><summary>Run all four workbooks, pathway scores, interaction rankings and the external comparison</summary>
+Clone the repository using its **Code** menu. From the root of the clone, copy the template once if you want to change the defaults or use Slurm. Edit only `settings.local.yaml`. Git ignores this file.
+
+~~~bash
+cp -n settings.local.yaml.example settings.local.yaml
+bash setup_and_run_all.sh plan tables
+~~~
+
+The plan prints the submission commands without creating directories, requesting resources or downloading anything. `JOB_00` and similar labels stand for future job numbers. The plan may include your local account and paths. Keep it private.
+
+<details><summary>Settings for a cluster or a workstation</summary>
+
+[Public defaults](settings.yaml) apply to every key you leave out. Supply one key and one literal value per line, with comments on separate lines. Use absolute paths or paths relative to the checkout. The reader accepts plain strings and matching single or double quotes. It does not evaluate shell expressions, expand variables or accept parent-directory traversal.
+
+| Setting | Meaning |
+|---|---|
+| `input_dir` | Original workbooks, downloads and staged members. Defaults to `input/`. |
+| `results_dir` | Numbered analytical outputs. Defaults to `results/`. Use a fresh directory for each independent run. |
+| `software_dir` | A writable location for `base/`, `r/` and `spatial/`. Defaults to `.software/`. |
+| `logs_dir` | Scheduler output and per-job snapshots. Defaults to `logs/`. |
+| `bin_dir` | Optional directory containing uv or micromamba. Otherwise the programs must be on your command search path. |
+| `slurm_account`, `partition` | Site-specific Slurm options. Leave blank to use scheduler defaults. |
+| `notify_email` | Blank disables mail. An address requests start, completion and failure messages. |
+| `modules` | Optional space-separated environment modules. If supplied, the job purges existing modules before loading the listed ones. |
+
+Use different locations for inputs, results, software and logs. All must be accessible to the compute nodes. Jobs need Bash and a bootstrap Python interpreter before loading any modules. Keep the checkout, settings and input files unchanged while a chain is running. Use a separate checkout and separate writable locations for simultaneous runs.
+
+</details>
+
+### 2. Place the original files
+
+Download the required workbooks from the [paper’s supplemental information](https://doi.org/10.1016/j.xcrm.2026.103177). Put them directly in `input_dir` with the following names. Preserve the original bytes. Opening and resaving a workbook can alter gene identifiers and will change its fingerprint.
 
 | Published input | Local file | Role |
 |---|---|---|
@@ -41,25 +69,176 @@ Open `results/survival_scenarios.png` to see how a change to one censoring assum
 | Table S4 | `mmc5.xlsx` | Ordered interactions for the positive group |
 | Table S5 | `mmc6.xlsx` | Ordered interactions for the low group |
 
-Place all four in the input directory. The R installation uses a pinned Linux environment and two checksummed Bioconductor source packages. Run the network command once in an empty input location for that file. It refuses to overwrite an existing network. The external download is independent of the spatial study.
+The external comparison retrieves GSE163882 from the Gene Expression Omnibus. Step 02 obtains the human PROGENy pathway weights through decoupleR. Step 10 retrieves the GSE176078 reference. Each step reuses existing files after verification. On clusters with restricted outbound access, prepare the software and downloads on an internet-connected Linux host sharing those locations. The [input manifest](config/inputs.tsv) identifies the expected files and hashes. A changed fingerprint stops the affected calculation. Do not bypass it to force a comparison.
 
-```bash
-bash envs/install.sh r
+### 3. Choose one command
+
+For a **local run**, these are alternatives. Use `local` on a workstation or inside an adequate allocation. Avoid heavy work on a shared login node.
+
+~~~bash
+bash setup_and_run_all.sh local clinical
+bash setup_and_run_all.sh local tables
+~~~
+
+For **Slurm**, submit once from the repository root. The launcher prints a run identifier, job numbers and ready-to-copy monitoring commands. Submission returns before execution finishes. Each dependent job waits for its prerequisites to exit successfully.
+
+~~~bash
+bash setup_and_run_all.sh submit tables
+~~~
+
+<details><summary>Run the spatial data, one slide or everything</summary>
+
+The 16 original archives total about 304.2 GB compressed. Allow at least 330 GB of free space for the archives, selected inputs and temporary work, plus software and caches. Use a persistent filesystem with room for interrupted downloads. The exact record, filename, byte count and source MD5 checksum for each archive appear in `config/slides.tsv`. Alternatively obtain the archives from the [Zenodo community](https://zenodo.org/communities/tdxd-visiumhd/records) and put them directly under your input directory with their original names.
+
+With the original archives in `input_dir`, choose one command below. The complete route also needs the four workbooks.
+
+~~~bash
+bash setup_and_run_all.sh submit pilot
+bash setup_and_run_all.sh submit spatial
+bash setup_and_run_all.sh submit all
+~~~
+
+To have the workflow download the required Zenodo archives, **add the explicit download flag**. The first example retrieves only the B01 archive, about 7.56 GB, if missing. The second can retrieve all 16. The B01 reference is a separate download. Substitute `local` for `submit` to run sequentially.
+
+~~~bash
+bash setup_and_run_all.sh submit pilot --download-slides
+bash setup_and_run_all.sh submit all --download-slides
+~~~
+
+The spatial branch can also be prepared in smaller batches after step 00. The lower-level commands below use the default paths. For custom locations export `INPUT_DIR` and `SOFTWARE_DIR` as absolute paths first.
+
+~~~bash
 source envs/activate.sh base
-bash run.sh fetch-external
-bash run.sh network
-bash run.sh tables
-bash run.sh check
-cat results/comparison.json
-```
+bash run.sh fetch-slides B01 B02
+~~~
 
-The comparison command checks for the **observed partial match** in Figure 5D. A passing check means the workflow regenerated the comparison, including the two missing names. To run individual steps use `clinical`, `genes`, `ranks`, `external` or `pathways` in place of `tables`. The last command needs the saved network. The external step needs the public data. The rankings require R and Tables S1, S4 and S5.
-
-The input manifest in `config/inputs.tsv` records SHA-256 checksums. A provider can update a file. A fingerprint failure stops the affected calculation. Preserve the old and new versions separately, check the source, and describe any recalculation as a new version. The pathway calculation is specific to the retrieved human PROGENy network of 500 targets per pathway. Its historical equivalence to the authors’ network is unknown.
+Retain the archives through step 09. Staging verifies the selected members again when it finds them locally. Registration reads three additional files per audited slide unless those files are already staged and verified.
 
 </details>
 
-## 1. Understanding the paper
+### 4. Read the comparison
+
+For `tables` and `all`, inspect `results/06_comparison/comparison.json` after step 06 succeeds. A pass means the calculation recovered the documented agreement **and the documented discrepancies**. In particular, the positive-group comparison should list PSAP and PSAP–GPR37 as paper-only names. A perfect match would require investigation.
+
+| Analysis | Comparison with the paper | What it tests |
+|---|---|---|
+| Figure 1C | Both clinical probabilities round to the printed values | Exact tests on the supplied tissue measurements |
+| Figure 1B | Progression-only events explain the plotted median, while 20.5 months in the text remains unresolved | Sensitivity to a missing event indicator |
+| Figure 5D | 6 of 8 highlighted names match | Aggregation of published positive-group lists |
+| Figure 6A | 25 of 25 match, with 3 retained in every patient omission | Agreement with a legend and dependence on the cohort |
+| Figure S8 | The external comparison rounds to 0.33 | A separate treatment setting |
+| Spatial counts | 16 slide matrices checked, 9 slides audited for registration | Input integrity and coordinate coverage |
+
+The next section gives every step and file. The scientific discussion follows the workflow, including the analyses for which key materials are unavailable.
+
+## The jobs, step by step
+
+Each row links to a Slurm job. The same analysis runs through `local` without a scheduler. The **needs** column lists upstream jobs in the complete run. The separate `pilot` route stages B01 itself and needs only 00. Each job calls the [launcher](scripts/workflow.py) and [shared runner](scripts/step.sh). Resource requests are starting values and include time for installation or file access.
+
+| Step and job | Needs | Task | Hours and minutes / memory | Main destination |
+|---|---|---|---|---|
+| [00 · base](jobs/00_base.sbatch) | — | Install base Python and test | 01:00 / 4 GiB | `.software/base/` |
+| [01 · clinical](jobs/01_clinical.sbatch) | 00 | Clinical measurements and survival | 00:15 / 4 GiB | `results/01_clinical/` |
+| [02 · network](jobs/02_network.sbatch) | 00 | Install R and verify pathway weights | 02:00 / 8 GiB | `input/progeny.csv` |
+| [03 · pathways](jobs/03_pathways.sbatch) | 02 | Gene audit and pathway regression | 00:30 / 6 GiB | `results/03_pathways/` |
+| [04 · ranks](jobs/04_ranks.sbatch) | 02 | Rank aggregation and sensitivity | 00:20 / 4 GiB | `results/04_ranks/` |
+| [05 · external](jobs/05_external.sbatch) | 00 | Independent external cohort | 00:30 / 4 GiB | `results/05_external/` |
+| [06 · comparison](jobs/06_comparison.sbatch) | 01, 03, 04, 05 | Validate comparisons and draw plots | 00:20 / 6 GiB | `results/06_comparison/` |
+| [07 · archives](jobs/07_archives.sbatch) | 00 | Verify and stage slide members | 12:00 / 4 GiB | `input/slides/` |
+| [08 · spatial](jobs/08_spatial.sbatch) | 07 | Count cutoffs and slide summaries | 02:00 / 16 GiB | `results/08_spatial/` |
+| [09 · registration](jobs/09_registration.sbatch) | 07 | Coordinate and image checks | 03:00 / 16 GiB | `results/09_registration/` |
+| [10 · pilot](jobs/10_pilot.sbatch) | 07 or 00 | One-slide cell mixture diagnostic | 04:00 / 16 GiB | `results/10_pilot/` |
+
+<details><summary>00–02 · Set up the software, test the clinical data and obtain pathway weights</summary>
+
+- **00** creates the base environment from `envs/base.txt` or reuses the one under `software_dir`. The tests exercise the scheduler plan, settings, file integrity, Kaplan–Meier examples, date repairs, mask boundaries and known distances. A failure stops dependent jobs.
+- **01** reads `mmc2.xlsx` using [study.py](scripts/study.py). It compares the exact rank tests to full enumeration. [curves.py](scripts/curves.py) reconstructs two event scenarios. In `01_clinical/`, open `clinical.json`, `curve_agreement.json` and `survival_scenarios.png`. The graph explains how one change to censoring affects the median.
+- **02** uses the explicit R environment and two checksum-verified Bioconductor sources. [network.R](scripts/network.R) retrieves weights if `progeny.csv` is absent. The resulting file in `input_dir` must match the recorded fingerprint. The package may use its static fallback. The original authors’ historical network is unknown.
+
+</details>
+
+<details><summary>03–06 · Recalculate and compare the published tables</summary>
+
+- **03** reads Table S3, checks all gene statistics and fits a joint regression using the verified pathway weights. Inspect `03_pathways/dates.csv` for the worksheet cells, `gene_audit.json` for probability and sign checks, and `pathways.csv` for both sets of 14 pathway scores.
+- **04** uses Table S1 to check the list counts in Tables S4 and S5. [rank.R](scripts/rank.R) first combines lists within patient and response, then ranks patients’ contributions together. Inspect `04_ranks/lists.csv`, the full `*_ranks.csv` files, the alternate `*_alphabetical.csv` rankings, and the `*_stability.csv` and `*_omissions.csv` sensitivity summaries. Omission numbers follow order of first appearance within each subtype.
+- **05** fetches the external series matrix and expression table. [external.py](scripts/external.py) joins by sample name and tests the selected groups. The local `05_external/` directory contains `s8.json` and the two columns needed for plotting.
+- **06** checks the run identifier and hashes from 01, 03, 04 and 05 before copying the inputs to a fresh workspace. [compare.py](scripts/compare.py) checks the rerun against transcribed targets. [plots.py](scripts/plots.py) generates the clinical and external comparison, pathway, gene contribution and rank figures. Look in `06_comparison/` for `comparison.json`, `tie_sensitivity.json` and the four figures.
+
+</details>
+
+<details><summary>07–10 · Check the spatial measurements and run the one-slide demonstration</summary>
+
+- **07** uses [inputs.py](scripts/inputs.py) and [slides.tsv](config/slides.tsv). The first staging pass checks each archive’s byte count and published MD5 checksum and extracts eight selected members per slide into `input/slides/`. It checks each member’s SHA-256 fingerprint against [members.tsv](config/members.tsv). No clinical workbook is needed.
+- **08** uses [spatial.py](scripts/spatial.py) to compare counts, gene and barcode order, positions and reported metrics. `08_spatial/` contains `slides.csv`, `retention.csv` and the exploratory `whole_slide.csv` and `image_sensitivity.csv` tables.
+- **09** uses [registration.py](scripts/registration.py) to read the three extra files per slide listed in [registration.tsv](config/registration.tsv). It compares position formats, tissue masks and image coordinate systems. Inspect `09_registration/registration.csv`. A coordinate inside an instrument image cannot identify a specimen.
+- **10** uses [pilot.py](scripts/pilot.py) with B01 and a breast cancer reference. It estimates cell mixtures and compares two rules for image coverage. See `10_pilot/pilot.json` for the diagnostic and `pilot_smoothed.parquet` for local smoothed proportions. It cannot replace the missing fragment-level calculations.
+
+</details>
+
+<details><summary>Expected folders in a clone and files after a complete run</summary>
+
+Git tracks the source, configuration, diagram and empty directory markers. Each `.gitkeep` represents a place to write files. The analytical outputs in this example appear only after execution. The diagram has its own [regeneration script](scripts/make_workflow_figure.py) using Python and the `rsvg-convert` program. You do not need that program to run the analysis.
+
+~~~text
+.
+├── README.md, README.html
+├── setup_and_run_all.sh, run.sh
+├── settings.yaml, settings.local.yaml.example
+├── config/                 file manifests and checksums
+├── envs/                   installation scripts and package versions
+├── scripts/                analysis and workflow code
+├── tests/                  launcher and scientific tests
+├── jobs/                   00_base.sbatch through 10_pilot.sbatch
+├── figures/                fig_workflow.png and fig_workflow.svg
+├── .software/              base/, r/, spatial/
+├── input/                  workbooks, public downloads, slides/, registration/
+├── logs/                   job logs and snapshots
+└── results/
+    ├── 01_clinical/         clinical.json
+    ├── 03_pathways/         gene_audit.json
+    ├── 04_ranks/            Positive_ranks.csv
+    ├── 05_external/         external_plot.csv
+    ├── 06_comparison/       comparison.json
+    ├── 08_spatial/          slides.csv
+    ├── 09_registration/     registration.csv
+    └── 10_pilot/            pilot.json
+~~~
+
+Each numbered results directory also contains `run.json` after a successful job. Files under the software, input, log and results directories stay local. A job writes its script snapshot, start and finish markers, node, run identifier and output to its own timestamped log directory. The `success` file appears only on completion.
+
+</details>
+
+<details><summary>Repeat a step, resume after a failure or check a new checkout</summary>
+
+Save the run identifier printed by the launcher. It is also in the job logs and result files. The Slurm route uses `afterok` dependencies and cancels jobs whose dependencies fail. Read the first failed job’s `run.log` and scheduler output. Fix the cause before submitting the affected steps again. The simplest recovery is to rerun the route. Existing staged members, downloads and installations can be reused. If an installation was interrupted, select a fresh `software_dir`.
+
+A numeric step runs only that job. For example, if 04 failed, use the original identifier and wait for 04 and the other table jobs to finish before submitting 06. Enter the identifier at the prompt.
+
+~~~bash
+read -r -p "Original run ID " RUN_ID
+bash setup_and_run_all.sh submit 04 --run-id "$RUN_ID"
+# After 01, 03, 04 and 05 have finished successfully
+bash setup_and_run_all.sh submit 06 --run-id "$RUN_ID"
+~~~
+
+Use the same syntax with `local` to work sequentially. A new named route generates a fresh identifier. A mixed run, incomplete result or changed file stops the comparison. Earlier files may remain in a reused directory after a failed job. Check the run identifier and completion state before interpreting any result.
+
+For a software-only check, run the launcher tests without downloading anything, then run 00 to install the base environment and execute both test suites.
+
+~~~bash
+python3 -B tests/test_launcher.py
+bash setup_and_run_all.sh local 00
+~~~
+
+The older `run.sh` interface and `jobs/run.sbatch` remain available for individual calculations. They use environment variables and a flat output directory. Keep their outputs separate from this numbered workflow, which reads the settings file (YAML) and records run identifiers.
+
+</details>
+
+## Scientific interpretation
+
+The following sections explain what each analysis contributes to the study. Two-digit step numbers refer to the jobs above. Read the sections in any order.
+
+### The study and its treatment groups
 
 Trastuzumab deruxtecan (T-DXd) is an antibody–drug conjugate. The antibody recognises human epidermal growth factor receptor 2 (HER2). A linker connects it to a toxic payload. The paper examines several points where delivery or action might differ between specimens.
 
@@ -67,24 +246,13 @@ Trastuzumab deruxtecan (T-DXd) is an antibody–drug conjugate. The antibody rec
 - **Access and release.** A vessel provides a possible route into the tissue. The paper measures distance to estimated vessel boundaries. It also asks whether ERBB2 overlaps spatially with the genes encoding cathepsins B and L, enzymes involved in linker cleavage. Expression and proximity are indirect measurements of these processes.
 - **Cell signalling.** Cells might survive exposure through other signalling pathways. The authors compare gene statistics and predicted communication between nearby cells, highlighting amphiregulin (AREG) and the epidermal growth factor receptor (EGFR).
 
-The authors called a pretreatment specimen sensitive if the patient had a complete or partial response or stable disease lasting more than six months. They classified specimens taken after progression as resistant. These labels describe treatment history and response. They do not imply that every cell in a specimen responds the same way.
+The authors called a pretreatment specimen sensitive if the patient had a complete or partial response or stable disease lasting more than six months. They classified pretreatment specimens from patients with primary refractory disease and specimens obtained after progression on treatment as resistant. These labels describe treatment history and response. They do not imply that every cell in a specimen responds the same way.
 
 The study includes 13 patients, 20 specimens and 18 specimens after quality exclusions. The authors report 46 fragments. The HER2-positive and HER2-low groups contain eight and five patients respectively. A patient can supply both sensitive and resistant specimens. A fragment contains many square measurement units called bins. Millions of bins do not provide millions of independent patient observations.
 
-## 2. Following the evidence
+### What the authors supplied
 
-| Step | Input and method | What can be concluded |
-|---|---|---|
-| 1. Clinical | Table S1, independent exact tests and survival scenarios | Direct numerical comparison for amplification and a conditional explanation of Figure 1B |
-| 2. Count grids | Space Ranger outputs, ordered barcodes, gene identifiers and coordinates | Count integrity and slide-level coverage |
-| 3. Registration | Alternative position lists, binary masks and two image coordinate systems | Placement and image coverage only |
-| 4. Cell mixtures | Public reference, cell annotation and spatial filtering | One whole-slide diagnostic on B01 |
-| 5. Spatial endpoints | Original fragment selection, masks and patient attribution required | The main spatial effects remain unresolved |
-| 6. Gene statistics | Table S3, multiple-testing audit and joint pathway regression | Downstream statistics conditional on supplied gene values |
-| 7. Interaction lists | Tables S4 and S5, two stages of rank aggregation | Agreement of selected names conditional on grouping |
-| 8. External expression | Separate public cohort and independent response comparison | A numerical check in a different treatment setting |
-
-Steps 1, 2, 3, 4 and 8 use public measurements or reference data directly. Steps 6 and 7 deliberately start from published derived tables. The code for those steps never passes their values to the spatial reconstruction.
+Steps 01, 05 and 07–10 start from public measurements or reference data. Steps 03 and 04 use published intermediate tables. They check the calculations after those tables were made. Neither table enters the spatial reconstruction.
 
 <details><summary>Which upstream scripts exist, and what does this repository implement?</summary>
 
@@ -105,7 +273,7 @@ A calculation can run correctly on a slide even when the patient comparison rema
 
 </details>
 
-## 3. Clinical results and the survival discrepancy
+### 01 · Clinical results and the survival discrepancy
 
 For Figure 1C, nine sensitive and six resistant tissue measurements had amplification data. These observations include repeat specimens from the same patient. The two-sided Mann–Whitney tests compare ranks. Enumerating all 5,005 ways to allocate 15 ranks to groups of nine and six confirmed the exact probabilities returned by the statistical software.
 
@@ -126,32 +294,9 @@ Counting the pneumonitis stop as an event instead gives 18.32 months at first cr
 
 </details>
 
-## 4. Spatial workflow
+### 07–10 · Spatial measurements
 
-<details><summary>Storage, downloads and commands for the optional large steps</summary>
-
-The 16 original archives total about 304.2 GB compressed. Allow at least 330 GB of free space for the archives, selected inputs and temporary work, plus software and caches. Use a persistent filesystem with room for interrupted downloads. The command below downloads the large archives only when explicitly invoked. The exact record, filename, byte count and source MD5 checksum for each archive appear in `config/slides.tsv`. Alternatively obtain the archives from the [Zenodo community](https://zenodo.org/communities/tdxd-visiumhd/records) and put them directly under `input/` with their original names.
-
-```bash
-source envs/activate.sh base
-bash run.sh fetch-slides
-bash run.sh spatial
-bash run.sh registration
-```
-
-With local archives, replace `fetch-slides` with `stage`. Staging reads the archives serially and verifies the selected members against `config/members.tsv`. Only regular files on the list are extracted. Repeating the command rechecks existing staged members. The registration step needs the archives again to read additional files listed in `config/registration.tsv`. For the smaller B01 demonstration alone, use these commands.
-
-```bash
-bash envs/install.sh spatial
-source envs/activate.sh spatial
-bash run.sh fetch-slides B01
-bash run.sh fetch-reference
-bash run.sh pilot
-```
-
-For locally supplied B01 replace `fetch-slides B01` with `stage B01`. The pilot uses the [GSE176078 breast cancer reference](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE176078). One reference calculation used about 5.83 GiB of peak process memory. A 16 GiB allocation gives headroom for this pilot. Large archives are read sequentially, so download and storage throughput affect the runtime considerably.
-
-</details>
+The pilot uses the [GSE176078 breast cancer reference](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE176078). One reference calculation used about 5.83 GiB of peak process memory. A 16 GiB allocation gives headroom for this pilot. Large archives are read sequentially, so download and storage throughput affect the runtime considerably.
 
 Each bin corresponds to an 8 µm square. We check the matrix against the gene list, barcode list, positions and reported summary metrics, then keep raw integer counts. The Methods retain bins with **at least ten** counts. The published plotting notebook uses **more than ten**. Across all deposited matrices, including excluded material, 4,665,743 meet the first definition and 4,569,505 meet the second. Exactly 96,238 bins account for the gap.
 
@@ -174,7 +319,7 @@ Both calculations use one pooled slide and the same initial cell estimates. Pool
 
 </details>
 
-## 5. What the spatial files cannot tell us
+### What the spatial files cannot tell us
 
 The [authors’ code at the inspected commit](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2) starts with annotated files. The deposit supplies earlier Space Ranger outputs. Notebook 2 uses pre-existing cluster labels and manually merges selected pieces. The original splitting program, curvsplit, and the reviewed assignments are unavailable. On B01 a reconstruction based on the Methods joined visibly distinct strips and divided smaller regions into many pieces. We did not accept these boundaries or adjust the method until the number matched Table S1.
 
@@ -194,7 +339,7 @@ A slide identifier and barcode locate a measurement. A core identifier links it 
 
 The missing part most likely to unlock several analyses is a de-identified table keyed by slide and barcode with pre-filter core membership, inclusion in the quality-control denominator, reviewed fragment ID and exclusion status, together with a core-to-specimen key.
 
-## 6. From gene statistics to pathways
+### 03 · From gene statistics to pathways
 
 The authors modelled expression in tumour regions, accounting for repeated fragments from a patient. We start downstream, with the gene statistics in Table S3. Positive t statistics indicate higher modelled expression in resistant fragments. They are not new effect estimates from the whole-slide counts.
 
@@ -227,7 +372,7 @@ For each group a joint linear regression predicts gene t statistics from the 14 
 
 </details>
 
-## 7. Which interactions move up the ranking?
+### 04 · Which interactions move up the ranking?
 
 The paper infers candidate communication around tumour borders. Tables S4 and S5 supply 4,932 ordered entries in 46 lists. We checked list counts by patient, response and subtype against Table S1. We do not know the precise spatial identity of each row.
 
@@ -237,7 +382,7 @@ We first combine lists within a patient and response using robust rank aggregati
 - **Figure 6A.** Both low-group sets match the published legend, including the split into 13 and 12. The three vascular endothelial growth factor pairs and three platelet-derived growth factor pairs improve in the low group. In the positive group all six lose prominence, as plotted in Figure S7C–D. The caption describes the opposite direction.
 - **Sensitivity to ties.** Alphabetically ordering exact ties after combining multiple lists within patients changed the final selection. The positive group went from 11 to 13 selected names, with 9 in common. The low group went from 25 to 31 selected names, with 25 in common. The ordering of tied names can therefore affect which signals pass the threshold.
 
-### How much does one patient matter?
+#### How much does one patient matter?
 
 We removed each patient in turn, including all their sensitive and resistant lists together. We then recomputed both ranking stages and counted which names still met the original rules. An interaction absent from both remaining arms cannot qualify.
 
@@ -256,54 +401,11 @@ The original grouping key is missing, so there may be other valid ways to group 
 
 </details>
 
-## 8. External comparison
+### 05 · External comparison
 
 [Series GSE163882](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE163882) contains pretreatment expression measurements from a separate neoadjuvant treatment setting. We matched all 222 samples by name, then selected HER2-positive samples negative for both oestrogen and progesterone receptors. Median amphiregulin expression was 0.165 transcripts per million in 18 complete responses and 0.59 in eight specimens with residual disease. The two-sided rank test gives p = 0.329946, which rounds to the printed 0.33.
 
 The direction agrees with Figure S8. The comparison provides no statistically significant evidence at the 0.05 level. It cannot establish a treatment-specific mechanism for T-DXd. The test uses raw deposited values and a tie correction. For display we use log base two of one plus the expression value, an interpretation of the displayed scale.
-
-## 9. Running and checking the workflow
-
-<details><summary>Directory layout, alternate paths and Slurm</summary>
-
-| Location | Contents |
-|---|---|
-| `README.html` | Standalone reading copy of this guide with sections expanded |
-| `config/` | Input names, source records and file fingerprints |
-| `envs/` | Python package lists, explicit R environment and source checksums |
-| `scripts/` | Original analysis, acquisition, comparison and plotting code |
-| `tests/` | Small examples, including invalid data that must be rejected |
-| `jobs/` | A generic Slurm batch template. Supply your own account or partition at submission. |
-| `input/` and `results/` | Created locally. The repository contains neither the downloaded data nor run outputs. |
-
-Set `INPUT_DIR`, `OUTPUT_DIR` and `SOFTWARE_DIR` to absolute paths before running if the defaults are unsuitable. Use a fresh output directory for each analysis version. All table commands and their final comparison must point to the same output directory. The environment scripts use Python 3.10.18 and R 4.4.3. The larger Python environment includes the base packages. Keep the numerical library path set by the activation script when using the cell annotation package.
-
-For example, after installing the environments and providing the inputs, submit from the repository root. Wait for successful completion before running a dependent step. The large download may require multiple jobs. Pass one or more slide codes to limit a download, for example `bash run.sh fetch-slides B01 B02`.
-
-```bash
-sbatch jobs/run.sbatch clinical
-sbatch jobs/run.sbatch tables
-```
-
-Run the examples separately or use different output directories. The batch script records the job ID, node, script snapshot and output log locally. It checks both the exit code and the completion message. Local use does not require Slurm.
-
-</details>
-
-<details><summary>Outputs and validation</summary>
-
-| Output | What to inspect |
-|---|---|
-| `clinical.json`, `curve_agreement.json` | Patient and tissue counts, exact tests, survival scenarios and visual comparison errors |
-| `gene_audit.json`, `dates.csv`, `pathways.csv` | Probability checks, ambiguous identifiers, scores and adjustments |
-| `Positive_ranks.csv`, `Low_ranks.csv`, `tie_sensitivity.json` | Complete ranks, selection and the effect of tie ordering |
-| `*_omissions.csv`, `*_stability.csv` | Counts per omission and per interaction. Omission numbers follow first appearance of each patient within the subtype. |
-| `s8.json`, `comparison.json` | External test and checks against published figures |
-| `slides.csv`, `retention.csv`, `registration.csv` | Coverage, both threshold conventions and position checks |
-| `whole_slide.csv`, `image_sensitivity.csv`, `pilot.json` | Exploratory analyses, separate from the study’s fragment-level results |
-
-The external step writes `external_plot.csv` with the response and expression values needed to draw the plot. Keep all locally generated files outside version control. The table workflow generates five charts locally. Open `measurements.png` for Figures 1C and S8, `survival_scenarios.png` for Figure 1B, `pathways.png` and `contributions.png` for Figures 5A–B, and `ranks.png` for selected interactions in Figures 5, 6 and S7. The test command checks checksum rejection, ambiguous gene dates, known survival curves, the count boundary, duplicated coordinates, empty vessel sets and a known distance. Successful tests establish software behaviour on those inputs. They cannot establish that an unobserved fragment label is correct.
-
-</details>
 
 <details><summary>Glossary and sources</summary>
 

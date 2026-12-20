@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1030" width="1440" height="1030" role="img" aria-labelledby="title desc">
+<!-- Codex | 2026-12-20 10:23 Montréal -->
+<title id="title">Analysis of resistance to trastuzumab deruxtecan</title>
+<desc id="desc">After step 00 the table route runs 01, 02 and 05. Step 02 enables 03 and 04. Step 06 compares the outputs. Step 07 stages slides for 08, 09 and 10. Pilot 10 also works alone after 00.</desc>
+<defs><marker id="arrow" orient="auto" markerWidth="8" markerHeight="8" refX="7" refY="4"><path d="M0 1L7 4L0 7Z" fill="#70879a"/></marker></defs>
+<g font-family="DejaVu Sans,sans-serif">
+<rect x="0" y="0" width="1440" height="1030" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="36" y="53" font-size="38" fill="#102f44" font-weight="700">Reproducing the T-DXd breast cancer study</text>
+<text x="38" y="89" font-size="23" fill="#405e73" font-weight="400">Read each branch from left to right. Numbers match the Slurm job files.</text>
+<rect x="36" y="116" width="1368" height="68" rx="14" fill="#102f44" stroke="none" stroke-width="1.5"/>
+<rect x="54" y="132" width="50" height="36" rx="8" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="63" y="158" font-size="22" fill="#102f44" font-weight="700">00</text>
+<text x="124" y="159" font-size="25" fill="white" font-weight="700">Start here</text>
+<text x="304" y="159" font-size="23" fill="#e6f2fb" font-weight="400">Install the base Python environment and run the software tests.</text>
+<rect x="36" y="204" width="1368" height="431" rx="20" fill="#ecf3fc" stroke="none" stroke-width="1.5"/>
+<text x="60" y="246" font-size="28" fill="#225a9d" font-weight="700">A   /   Tables and external cohort</text>
+<text x="925" y="244" font-size="22" fill="#225a9d" font-weight="400">Clinical route ends at step 01.</text>
+<rect x="60" y="270" width="488" height="97" rx="12" fill="white" stroke="#c6d6df" stroke-width="1.5"/>
+<rect x="76" y="285" width="49" height="34" rx="8" fill="#225a9d" stroke="none" stroke-width="1.5"/>
+<text x="85" y="309" font-size="21" fill="white" font-weight="700">01</text>
+<text x="139" y="310" font-size="24" fill="#102f44" font-weight="700">Clinical outcomes</text>
+<text x="80" y="348" font-size="21" fill="#405e73" font-weight="400">Table S1  ·  Amplification and survival</text>
+<rect x="60" y="390" width="488" height="100" rx="12" fill="white" stroke="#c6d6df" stroke-width="1.5"/>
+<rect x="76" y="405" width="49" height="34" rx="8" fill="#225a9d" stroke="none" stroke-width="1.5"/>
+<text x="85" y="429" font-size="21" fill="white" font-weight="700">02</text>
+<text x="139" y="430" font-size="24" fill="#102f44" font-weight="700">R and pathway weights</text>
+<text x="80" y="468" font-size="21" fill="#405e73" font-weight="400">PROGENy  ·  500 targets per pathway</text>
+<rect x="60" y="514" width="488" height="97" rx="12" fill="white" stroke="#c6d6df" stroke-width="1.5"/>
+<rect x="76" y="529" width="49" height="34" rx="8" fill="#225a9d" stroke="none" stroke-width="1.5"/>
+<text x="85" y="553" font-size="21" fill="white" font-weight="700">05</text>
+<text x="139" y="554" font-size="24" fill="#102f44" font-weight="700">External expression</text>
+<text x="80" y="592" font-size="21" fill="#405e73" font-weight="400">GSE163882  ·  Compare response groups</text>
+<rect x="612" y="329" width="359" height="100" rx="12" fill="white" stroke="#c6d6df" stroke-width="1.5"/>
+<rect x="628" y="344" width="49" height="34" rx="8" fill="#225a9d" stroke="none" stroke-width="1.5"/>
+<text x="637" y="368" font-size="21" fill="white" font-weight="700">03</text>
+<text x="691" y="369" font-size="24" fill="#102f44" font-weight="700">Pathway scores</text>
+<text x="632" y="407" font-size="21" fill="#405e73" font-weight="400">Table S3  ·  Gene statistics</text>
+<rect x="612" y="454" width="359" height="100" rx="12" fill="white" stroke="#c6d6df" stroke-width="1.5"/>
+<rect x="628" y="469" width="49" height="34" rx="8" fill="#225a9d" stroke="none" stroke-width="1.5"/>
+<text x="637" y="493" font-size="21" fill="white" font-weight="700">04</text>
+<text x="691" y="494" font-size="24" fill="#102f44" font-weight="700">Interaction ranks</text>
+<text x="632" y="532" font-size="21" fill="#405e73" font-weight="400">Tables S1, S4 and S5</text>
+<rect x="1042" y="270" width="337" height="341" rx="12" fill="white" stroke="#c6d6df" stroke-width="1.5"/>
+<rect x="1058" y="285" width="49" height="34" rx="8" fill="#225a9d" stroke="none" stroke-width="1.5"/>
+<text x="1067" y="309" font-size="21" fill="white" font-weight="700">06</text>
+<text x="1121" y="310" font-size="24" fill="#102f44" font-weight="700">Compare</text>
+<text x="1062" y="348" font-size="21" fill="#405e73" font-weight="400">Clinical tests</text>
+<text x="1062" y="380" font-size="21" fill="#405e73" font-weight="400">and external response</text>
+<text x="1062" y="412" font-size="21" fill="#405e73" font-weight="400"></text>
+<text x="1062" y="444" font-size="21" fill="#405e73" font-weight="400">Published interactions</text>
+<text x="1062" y="476" font-size="21" fill="#405e73" font-weight="400">and rank sensitivity</text>
+<text x="1062" y="508" font-size="21" fill="#405e73" font-weight="400"></text>
+<text x="1062" y="540" font-size="21" fill="#405e73" font-weight="400">Figures and a machine-</text>
+<text x="1062" y="572" font-size="21" fill="#405e73" font-weight="400">readable comparison</text>
+<path d="M548 310 H1028" fill="none" stroke="#70879a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M548 439 H578 V379 H600" fill="none" stroke="#70879a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M548 439 H578 V504 H600" fill="none" stroke="#70879a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M971 379 H1028" fill="none" stroke="#70879a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M971 504 H1028" fill="none" stroke="#70879a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M548 580 H1028" fill="none" stroke="#70879a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="36" y="655" width="1368" height="298" rx="20" fill="#e7f5f1" stroke="none" stroke-width="1.5"/>
+<text x="60" y="697" font-size="28" fill="#006d66" font-weight="700">B   /   Spatial data</text>
+<text x="467" y="696" font-size="22" fill="#006d66" font-weight="400">The pilot can also run after 00 using only B01 and its reference.</text>
+<rect x="60" y="727" width="377" height="201" rx="12" fill="white" stroke="#c6d6df" stroke-width="1.5"/>
+<rect x="76" y="742" width="49" height="34" rx="8" fill="#006d66" stroke="none" stroke-width="1.5"/>
+<text x="85" y="766" font-size="21" fill="white" font-weight="700">07</text>
+<text x="139" y="767" font-size="24" fill="#102f44" font-weight="700">Stage archives</text>
+<text x="80" y="805" font-size="21" fill="#405e73" font-weight="400">16 slides  ·  304.2 GB</text>
+<text x="80" y="837" font-size="21" fill="#405e73" font-weight="400">Verify selected members.</text>
+<text x="80" y="869" font-size="21" fill="#405e73" font-weight="400"></text>
+<text x="80" y="901" font-size="21" fill="#405e73" font-weight="400">Downloads require opt-in.</text>
+<rect x="499" y="725" width="880" height="59" rx="12" fill="white" stroke="#bfdad5" stroke-width="1.5"/>
+<rect x="515" y="737" width="49" height="35" rx="8" fill="#006d66" stroke="none" stroke-width="1.5"/>
+<text x="524" y="762" font-size="21" fill="white" font-weight="700">08</text>
+<text x="579" y="763" font-size="23" fill="#102f44" font-weight="700">Count grids</text>
+<text x="891" y="763" font-size="21" fill="#405e73" font-weight="400">16 slides  ·  Compare both cutoffs</text>
+<path d="M437 827 H465 V755 H487" fill="none" stroke="#70879a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="499" y="798" width="880" height="59" rx="12" fill="white" stroke="#bfdad5" stroke-width="1.5"/>
+<rect x="515" y="810" width="49" height="35" rx="8" fill="#006d66" stroke="none" stroke-width="1.5"/>
+<text x="524" y="835" font-size="21" fill="white" font-weight="700">09</text>
+<text x="579" y="836" font-size="23" fill="#102f44" font-weight="700">Image registration</text>
+<text x="891" y="836" font-size="21" fill="#405e73" font-weight="400">9 slides  ·  Check bin locations</text>
+<path d="M437 827 H465 V828 H487" fill="none" stroke="#70879a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="499" y="871" width="880" height="59" rx="12" fill="white" stroke="#bfdad5" stroke-width="1.5"/>
+<rect x="515" y="883" width="49" height="35" rx="8" fill="#006d66" stroke="none" stroke-width="1.5"/>
+<text x="524" y="908" font-size="21" fill="white" font-weight="700">10</text>
+<text x="579" y="909" font-size="23" fill="#102f44" font-weight="700">B01 pilot</text>
+<text x="891" y="909" font-size="21" fill="#405e73" font-weight="400">GSE176078  ·  Mixtures and distance</text>
+<path d="M437 827 H465 V901 H487" fill="none" stroke="#70879a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="39" y="998" font-size="23" fill="#914119" font-weight="700">Limit</text>
+<text x="127" y="998" font-size="22" fill="#405e73" font-weight="400">Specimen assignments and reviewed fragment boundaries are needed for spatial response tests.</text>
+</g></svg>

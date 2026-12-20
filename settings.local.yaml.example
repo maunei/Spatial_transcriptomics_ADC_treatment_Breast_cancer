@@ -1,0 +1,14 @@
+# Codex | 2026-12-20 10:21 Montréal | Copy to settings.local.yaml and edit that ignored file.
+# One key per line. Delete a line to use the public default. No shell expansion.
+# Shared, writable locations, either absolute or relative to the checkout.
+input_dir: input
+results_dir: results
+software_dir: .software
+logs_dir: logs
+bin_dir: ""
+# Fill in your compute account, partition and notification address if needed.
+slurm_account: ""
+partition: ""
+notify_email: ""
+# Space-separated module names loaded after a purge. Leave blank for no module operations.
+modules: ""

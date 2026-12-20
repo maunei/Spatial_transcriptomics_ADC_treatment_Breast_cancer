@@ -1,0 +1,13 @@
+# Codex | 2026-12-20 10:21 Montréal | Public defaults. Keep your overrides in settings.local.yaml.
+# Relative locations start at the checkout root. Use shared storage for Slurm.
+input_dir: input
+results_dir: results
+software_dir: .software
+logs_dir: logs
+# Optional directory containing uv and micromamba. Leave blank to search PATH.
+bin_dir: ""
+# Optional cluster settings. A blank address disables mail.
+slurm_account: ""
+partition: ""
+notify_email: ""
+modules: ""
