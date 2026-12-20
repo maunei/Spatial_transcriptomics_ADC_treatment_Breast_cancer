@@ -12,7 +12,8 @@ run_python() { "$py" -B -u "$ROOT/scripts/$1" "${@:2}"; }
 run_r() { env -u LD_LIBRARY_PATH -u R_HOME "${RSCRIPT:-Rscript}" --vanilla "$ROOT/scripts/$1"; }
 mkdir -p "$INPUT_DIR" "$OUTPUT_DIR"
 case "${1:-}" in
-  fetch-external|fetch-reference|fetch-slides|stage) run_python inputs.py "$@" ;;
+  # Codex | 2026-12-20 14:45 Montréal | Optional standalone workbook staging
+  fetch-workbooks|fetch-external|fetch-reference|fetch-slides|stage) run_python inputs.py "$@" ;;
   network) run_r network.R ;;
   clinical) run_python study.py clinical; run_python curves.py ;;
   genes) run_python study.py genes ;;
@@ -25,6 +26,6 @@ case "${1:-}" in
   pilot) run_python pilot.py ;;
   check) run_python compare.py ;;
   test) "$py" -B "$ROOT/tests/test_workflow.py" ;;
-  *) echo 'Select test, clinical, genes, external, ranks, pathways, tables, stage, spatial, registration, pilot, check, network or fetch-{external,reference,slides}' >&2;exit 2 ;;
+  *) echo 'Select test, clinical, genes, external, ranks, pathways, tables, stage, spatial, registration, pilot, check, network or fetch-{workbooks,external,reference,slides}' >&2;exit 2 ;;
 esac
 echo "Completed $1"

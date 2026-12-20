@@ -3,6 +3,59 @@
 import json,sys
 import numpy as np,pandas as pd
 from inputs import out
+# Codex | 2026-12-20 14:57 Montréal | Compare only after the models have run.
+def published_checks(pathways):
+    from math import erfc, sqrt
+    from study import sheet
+    rows=dict(sheet(3))
+    assert [rows[13][k] for k in 'ABCDEF']==['Stratum','beta','SE_robust','p_robust','SE_MD','p_MD']
+    wald=[]
+    for i in (14,15):
+        r=rows[i]
+        for label,se,p in [('robust','C','D'),('small sample','E','F')]:
+            z=abs(float(r['B'])/float(r[se]))
+            value=erfc(z/sqrt(2))
+            wald.append(dict(stratum=r['A'],method=label,beta=float(r['B']),se=float(r[se]),
+                             table_p=float(r[p]),computed_p=value))
+    assert len(wald)==4 and all(round(r['computed_p'],3)==r['table_p'] for r in wald)
+    pd.DataFrame(wald).to_csv(out/'staining_wald.csv',index=False)
+
+    # Figure 5A, PDF p. 10. The 1140 x 565 upper-left crop of the native
+    # 1820 x 2491 image has the same origin. Read x from zero, without scaling.
+    # Allow 0.1 units for visual reading. Treat printed NKkB as NFkB.
+    # For each panel record axis ticks as (pixel x, value), then the plotted
+    # names and x centres from top to bottom. VEF in the left panel is taken
+    # as VEGF, the remaining member of the 14-pathway model.
+    panels={
+        'Positive':([(163.5,-3),(406.5,6)],
+           'PI3K EGFR MAPK Trail WNT TNFa Estrogen NFkB p53 VEGF Hypoxia TGFb Androgen JAK-STAT',
+           [410.5,364,336,299,294,252.5,250,234,213,205,199.5,196.5,195.5,112.5]),
+        'Low':([(697,-2),(972.5,8)],
+           'TGFb JAK-STAT Estrogen EGFR TNFa MAPK p53 WNT VEGF Hypoxia Androgen NFkB PI3K Trail',
+           [961.5,955,863,859,839.5,818,810,809.5,805,788.5,754.5,743,694.5,658.5])}
+    results=[]
+    for group,(ticks,labels,centres) in panels.items():
+        (a,u),(b,v)=ticks
+        scores=pathways[pathways.group==group].set_index('pathway').score
+        assert len(centres)==14 and set(scores.index)==set(labels.split())
+        for n,(label,x) in enumerate(zip(labels.split(),centres),1):
+            estimate=u+(x-a)*(v-u)/(b-a)
+            results.append(dict(group=group,pathway=label,plot_order=n,x_pixel=x,
+                                plot_estimate=estimate,rerun=scores[label],
+                                absolute_gap=abs(scores[label]-estimate)))
+    pd.DataFrame(results).to_csv(out/'figure5a.csv',index=False)
+    # Record discrepancies without altering any scores or fitting to the plot.
+    gap=max(x['absolute_gap'] for x in results)
+    order={}
+    for group in panels:
+        values=[r['rerun'] for r in results if r['group']==group]
+        order[group]=values==sorted(values,reverse=True)
+    print('Figure 5A largest gap to an approximate plot reading',gap)
+    assert all(order.values()) and gap<=0.1, 'Check Figure 5A order and approximate plot agreement'
+    return {'Table_S2':dict(wald_tests=wald,matched_to_three_decimals=len(wald)),
+            'Figure_5A':dict(dots=len(results),order_matches=order,source='visual estimates',
+                             max_absolute_gap=float(gap),reading_tolerance=0.1)}
+
 def load(name):
     return json.loads((out/(name+'.json')).read_text())
 def clinical(c):
@@ -34,6 +87,7 @@ def run():
     assert pathways.groupby('group').size().to_dict()=={'Positive':14,'Low':14}
     assert len(pathways)==28 and not pathways.duplicated(['group','pathway']).any()
     assert np.isfinite(pathways[['score','p','padj']]).all().all() and pathways.padj.between(0,1).all()
+    comparison.update(published_checks(pathways))
     # Transcribed legend names. Never supplied to the aggregation or estimation stages.
     pos=set('AREG-EGFR PSAP PSAP-GPR37 PTN PTN-SDC1 PTN-SDC2 PTN-SDC3 PTN-SDC4'.split())
     left=set('C3-C3AR1 CCL COMPLEMENT CSF CSF1-CSF1R GDF GDF15-TGFBR2 MIF-CD74_CD44 MIF-CD74_CXCR4 PDGFB-PDGFRA PDGFC-PDGFRA PTN PTN-SDC4'.split())

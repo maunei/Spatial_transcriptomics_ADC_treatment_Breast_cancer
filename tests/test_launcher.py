@@ -42,7 +42,8 @@ class Launcher(unittest.TestCase):
             self.assertIn('afterok:JOB_01:JOB_03:JOB_04:JOB_05',plan.stdout)
             self.assertEqual(invoke('plan','all','--download-slides').stdout.count('--download-slides'),2)
             self.assertIn('Missing Patient_',invoke('local','pilot').stderr)
-            self.assertIn('mmc2.xlsx',invoke('local','tables').stderr)
+            # Codex | 2026-12-20 14:45 Montréal | Empty inputs are valid before automatic retrieval.
+            self.assertEqual(invoke('plan','tables').stdout.count('sbatch --parsable'),7)
             self.assertIn('Pass --run-id',invoke('local','06').stderr)
             self.assertEqual(list(base.iterdir()),[cfg])
     def test_standalone_registration_inputs(self):

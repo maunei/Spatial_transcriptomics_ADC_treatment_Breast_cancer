@@ -10,6 +10,42 @@ from curves import curve
 from spatial import mask_counts
 from pilot import raster,mask,distance
 
+# Codex | 2026-12-20 14:53 Montréal | Exercise workbook retrieval without network access
+import hashlib
+from unittest.mock import patch
+
+class Workbooks(unittest.TestCase):
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path=Path(tmp.name)/'mmc2.xlsx'
+        self.payload=b'expected workbook'
+        row=dict(file=self.path.name,sha256=hashlib.sha256(self.payload).hexdigest(),url='https://example.org/')
+        for mock in (patch.object(inputs,'data',self.path.parent),patch.object(inputs,'config',return_value=[row])):
+            mock.start()
+            self.addCleanup(mock.stop)
+
+    def test_unexpected_response(self):
+        with patch.object(inputs,'fetch',side_effect=lambda url,path:path.write_bytes(b'<html>')):
+            with self.assertRaisesRegex(ValueError,'Nothing was installed'):
+                inputs.verified(self.path.name)
+        self.assertEqual(list(self.path.parent.iterdir()),[])
+
+    def test_reuse(self):
+        with patch.object(inputs,'fetch',side_effect=lambda url,path:path.write_bytes(self.payload)) as fetch:
+            for _ in range(2):
+                self.assertEqual(inputs.verified(self.path.name).read_bytes(),self.payload)
+            fetch.assert_called_once()
+
+    def test_concurrent_install_preserves_existing_file(self):
+        def race(url,path):
+            path.write_bytes(self.payload)
+            self.path.write_bytes(b'other copy')
+        with patch.object(inputs,'fetch',side_effect=race):
+            with self.assertRaisesRegex(ValueError,'Checksum differs'):
+                inputs.verified(self.path.name)
+        self.assertEqual(self.path.read_bytes(),b'other copy')
+
 class Workflow(unittest.TestCase):
     def test_checksum(self):
         saved=inputs.data

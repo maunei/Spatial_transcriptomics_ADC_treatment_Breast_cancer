@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1030" width="1440" height="1030" role="img" aria-labelledby="title desc">
-<!-- Codex | 2026-12-20 10:23 Montréal -->
+<!-- Codex | 2026-12-20 14:56 Montréal -->
 <title id="title">Analysis of resistance to trastuzumab deruxtecan</title>
 <desc id="desc">After step 00 the table route runs 01, 02 and 05. Step 02 enables 03 and 04. Step 06 compares the outputs. Step 07 stages slides for 08, 09 and 10. Pilot 10 also works alone after 00.</desc>
 <defs><marker id="arrow" orient="auto" markerWidth="8" markerHeight="8" refX="7" refY="4"><path d="M0 1L7 4L0 7Z" fill="#70879a"/></marker></defs>
@@ -11,7 +11,7 @@
 <rect x="54" y="132" width="50" height="36" rx="8" fill="#ffffff" stroke="none" stroke-width="1.5"/>
 <text x="63" y="158" font-size="22" fill="#102f44" font-weight="700">00</text>
 <text x="124" y="159" font-size="25" fill="white" font-weight="700">Start here</text>
-<text x="304" y="159" font-size="23" fill="#e6f2fb" font-weight="400">Install the base Python environment and run the software tests.</text>
+<text x="304" y="159" font-size="23" fill="#e6f2fb" font-weight="400">Install Python and test the workflow. Each job retrieves its inputs.</text>
 <rect x="36" y="204" width="1368" height="431" rx="20" fill="#ecf3fc" stroke="none" stroke-width="1.5"/>
 <text x="60" y="246" font-size="28" fill="#225a9d" font-weight="700">A   /   Tables and external cohort</text>
 <text x="925" y="244" font-size="22" fill="#225a9d" font-weight="400">Clinical route ends at step 01.</text>
@@ -44,14 +44,14 @@
 <rect x="1058" y="285" width="49" height="34" rx="8" fill="#225a9d" stroke="none" stroke-width="1.5"/>
 <text x="1067" y="309" font-size="21" fill="white" font-weight="700">06</text>
 <text x="1121" y="310" font-size="24" fill="#102f44" font-weight="700">Compare</text>
-<text x="1062" y="348" font-size="21" fill="#405e73" font-weight="400">Clinical tests</text>
-<text x="1062" y="380" font-size="21" fill="#405e73" font-weight="400">and external response</text>
+<text x="1062" y="348" font-size="21" fill="#405e73" font-weight="400">Clinical and external</text>
+<text x="1062" y="380" font-size="21" fill="#405e73" font-weight="400">tests  ·  S2 arithmetic</text>
 <text x="1062" y="412" font-size="21" fill="#405e73" font-weight="400"></text>
-<text x="1062" y="444" font-size="21" fill="#405e73" font-weight="400">Published interactions</text>
-<text x="1062" y="476" font-size="21" fill="#405e73" font-weight="400">and rank sensitivity</text>
+<text x="1062" y="444" font-size="21" fill="#405e73" font-weight="400">Pathway scores vs. 5A</text>
+<text x="1062" y="476" font-size="21" fill="#405e73" font-weight="400">and interaction ranks</text>
 <text x="1062" y="508" font-size="21" fill="#405e73" font-weight="400"></text>
-<text x="1062" y="540" font-size="21" fill="#405e73" font-weight="400">Figures and a machine-</text>
-<text x="1062" y="572" font-size="21" fill="#405e73" font-weight="400">readable comparison</text>
+<text x="1062" y="540" font-size="21" fill="#405e73" font-weight="400">Four diagnostic plots</text>
+<text x="1062" y="572" font-size="21" fill="#405e73" font-weight="400">and comparison tables</text>
 <path d="M548 310 H1028" fill="none" stroke="#70879a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M548 439 H578 V379 H600" fill="none" stroke="#70879a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M548 439 H578 V504 H600" fill="none" stroke="#70879a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>

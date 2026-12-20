@@ -13,9 +13,31 @@ def sha(path):
     with path.open('rb') as fp:
         for chunk in iter(lambda:fp.read(2**20),b''):h.update(chunk)
     return h.hexdigest()
+# Codex | 2026-12-20 14:57 Montréal | Retrieve original workbooks without replacing user files.
+def workbook(record):
+    name=record['file']
+    data.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=data) as tmp:
+        candidate=Path(tmp)/name
+        print('Retrieving',name,flush=True)
+        try:
+            fetch(record['url'],candidate)
+        except subprocess.CalledProcessError as error:
+            raise RuntimeError(f'Could not download {name}. Retry or stage the original file from {record["url"]}') from error
+        if sha(candidate)!=record['sha256']:
+            raise ValueError(f'Publisher response for {name} does not match the original workbook. Nothing was installed. Check access and version.')
+        # Parallel clinical and rank jobs can need S1 at the same time.
+        try:
+            os.link(candidate,data/name)
+        except FileExistsError:
+            pass  # verified() checks the winning copy below.
+        except OSError as exc:
+            raise RuntimeError(f'Cannot install {name} with a hard link. Choose a writable input_dir supporting hard links or stage the original from {record["url"]}.') from exc
+
 def verified(name):
     r,=[r for r in config('inputs') if r['file']==name]
     path=data/name
+    if name.endswith('.xlsx') and not path.exists():workbook(r)
     if not path.is_file():raise FileNotFoundError(f'Provide {name} from {r["url"]} in INPUT_DIR')
     if sha(path)!=r['sha256']:raise ValueError(f'Checksum differs for {name}. Check source and version.')
     return path
@@ -71,7 +93,11 @@ def stage(r):
     print('Verified',code,flush=True)
 if __name__=='__main__':
     mode=sys.argv[1]
-    if mode in ('stage','fetch-slides'):
+    if mode=='fetch-workbooks':
+        for record in config('inputs'):
+            if record['file'].endswith('.xlsx'):
+                verified(record['file'])
+    elif mode in ('stage','fetch-slides'):
         table=config('slides')
         assert len(table)==16
         requested=sys.argv[2:] or [r['slide'] for r in table]

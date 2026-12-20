@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Codex | 2026-12-20 10:23 Montréal | Regenerate the README diagram with Python and librsvg
+# Codex | 2026-12-20 14:56 Montréal | Regenerate the README diagram with Python and librsvg
 from pathlib import Path
 from html import escape
 import subprocess
@@ -10,7 +10,7 @@ out = root/'figures'
 out.mkdir(exist_ok=True)
 ink, muted, blue, teal = '#102f44', '#405e73', '#225a9d', '#006d66'
 sv = ['''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1030" width="1440" height="1030" role="img" aria-labelledby="title desc">
-<!-- Codex | 2026-12-20 10:23 Montréal -->
+<!-- Codex | 2026-12-20 14:56 Montréal -->
 <title id="title">Analysis of resistance to trastuzumab deruxtecan</title>
 <desc id="desc">After step 00 the table route runs 01, 02 and 05. Step 02 enables 03 and 04. Step 06 compares the outputs. Step 07 stages slides for 08, 09 and 10. Pilot 10 also works alone after 00.</desc>
 <defs><marker id="arrow" orient="auto" markerWidth="8" markerHeight="8" refX="7" refY="4"><path d="M0 1L7 4L0 7Z" fill="#70879a"/></marker></defs>
@@ -39,7 +39,7 @@ rect(36,116,1368,68,ink)
 rect(54,132,50,36,'#ffffff',8)
 text(63,158,'00',22,ink,700)
 text(124,159,'Start here',25,'white',700)
-text(304,159,'Install the base Python environment and run the software tests.',23,'#e6f2fb')
+text(304,159,'Install Python and test the workflow. Each job retrieves its inputs.',23,'#e6f2fb')
 rect(36,204,1368,431,'#ecf3fc',20)
 text(60,246,'A   /   Tables and external cohort',28,blue,700)
 text(925,244,'Clinical route ends at step 01.',22,blue)
@@ -49,7 +49,7 @@ card(5,60,514,488,97,'External expression',['GSE163882  ·  Compare response gro
 card(3,612,329,359,100,'Pathway scores',['Table S3  ·  Gene statistics'])
 card(4,612,454,359,100,'Interaction ranks',['Tables S1, S4 and S5'])
 card(6,1042,270,337,341,'Compare',[
-    'Clinical tests', 'and external response', '', 'Published interactions', 'and rank sensitivity', '', 'Figures and a machine-', 'readable comparison'])
+    'Clinical and external', 'tests  ·  S2 arithmetic', '', 'Pathway scores vs. 5A', 'and interaction ranks', '', 'Four diagnostic plots', 'and comparison tables'])
 arrow('M548 310 H1028')
 arrow('M548 439 H578 V379 H600')
 arrow('M548 439 H578 V504 H600')

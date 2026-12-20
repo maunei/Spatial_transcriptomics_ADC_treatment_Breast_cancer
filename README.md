@@ -1,43 +1,445 @@
-# Can the spatial analysis of resistance to trastuzumab deruxtecan be reproduced?
+# Why do some breast tumours resist trastuzumab deruxtecan?
 
 **An independent reproduction of Park et al., *Spatial transcriptomics uncovers pharmacokinetic and tumor-intrinsic determinants of resistance to trastuzumab deruxtecan in breast cancer*, [Cell Reports Medicine 7, 103177 (2026)](https://doi.org/10.1016/j.xcrm.2026.103177).**
 
-**Codex · 2026-12-20 13:43 EST Montréal time.** Developed with human direction, Claude Science project planning and independent review by agy. Computing used resources of the Digital Research Alliance of Canada.
+Codex · 2026-12-20 14:58 EST Montréal · Under human direction, with planning by Claude Science and independent review by agy.
 
-Why might two breast tumours with similar amounts of a drug target respond differently? Park and colleagues asked whether the **locations** of target-expressing cells, blood vessels and enzymes that release the drug help explain resistance. This repository follows the evidence from patient measurements to the spatial count grids, then checks the published pathway scores and interaction rankings where the necessary inputs exist.
+Trastuzumab deruxtecan (T-DXd) carries a drug to cells displaying human epidermal growth factor receptor 2 (HER2). Park and colleagues asked why measuring how much HER2 a tumour has might miss part of the story. Can the drug reach the tumour cells from a nearby vessel? Are the cells that can release the drug close enough to expose their neighbours? Which signals might help cells survive?
 
-**What worked.** Both clinical p-values in Figure 1C and the external comparison in Figure S8 agree at the precision printed in the paper. Using the authors’ interaction lists, we recovered 25 of 25 highlighted interactions for the low group and 6 of 8 for the positive group. Only 3 of those 25 low-group names still qualified in every analysis omitting one patient. All 16 slide matrices passed count checks.
+The authors studied **13 patients, 20 specimens and 46 tissue fragments**. We recalculated the two amplification tests from the recorded measurements, recovered most of the highlighted interaction names from the supplied lists and checked the pathway scores against the published graph. The most important missing information is the map from each measurement to a specimen and a reviewed fragment. Without it we cannot repeat the comparison of tumour-to-vessel distances between sensitive and resistant tissue.
 
-**Where the evidence ends.** The archives identify the tissues on a slide. Four slides contain two specimens each, and we found no verified map of which bins belong to which specimen. The original reviewed fragment boundaries are also missing. This prevents a direct test of the main spatial resistance claims. A working downstream calculation from published intermediate tables cannot validate the missing upstream analysis.
+| What the paper reports | What this workflow finds | Starting material |
+|---|---|---|
+| Figure 1C reports p = 0.776 and 0.607 | 0.775624 and 0.606993, matching both after rounding | Tissue measurements in Table S1 |
+| Figure 5A highlights PI3K and EGFR signalling in HER2-positive disease | PI3K 6.17 and EGFR 4.44. All 28 scores agree with the plotted positions to the precision of a visual reading. | Gene statistics in Table S3 and public pathway weights |
+| Figures 5D and 6A highlight 8 and 25 interaction names | We recover 6 of 8 names in HER2-positive and 25 of 25 in HER2-low disease. Only 3 of the latter 25 qualify in every leave-one-patient-out analysis. | Ordered lists in Tables S4 and S5 |
+| Figure S8 reports p = 0.33 | 0.329946 for amphiregulin expression | An independent breast cancer cohort |
+| Figures 2–4 and 7 compare spatial measurements | We checked all 16 count matrices and tested the distance calculation on one slide. Fragment assignments, staining measurements and the drug-distribution model remain unavailable. | Deposited slide data, an external cell atlas and a new implementation |
 
-## Run the workflow
+## Run everything
 
-**Start with the clinical route if you have one workbook.** The table route adds the gene, interaction and external comparisons. The two spatial routes can run independently of the workbooks. The complete route includes every runnable analysis.
+The launcher installs software, retrieves and verifies the inputs and populates `results/`. **Start with the tables** to check the numerical comparisons without downloading the slides. The complete route also processes **about 304 GB of compressed slide archives**. Allow at least 330 GB for data and temporary files, plus space for the software and caches.
 
-![Workflow from software setup through the two branches. Table S1, the derived tables and the external cohort lead to separate comparisons. Slide archives lead to count checks, registration and a B01 demonstration.](figures/fig_workflow.png)
+### Get the code and choose where to work
 
-[Open the scalable diagram](figures/fig_workflow.svg) · [Numbered jobs](jobs/) · [Settings template](settings.local.yaml.example) · [Input fingerprints](config/inputs.tsv)
-
-| Route | Job numbers | What to supply | Where to look first |
-|---|---|---|---|
-| `clinical` | 00, 01 | Table S1 | `results/01_clinical/survival_scenarios.png` |
-| `tables` | 00–06 | Tables S1, S3, S4 and S5 | `results/06_comparison/comparison.json` |
-| `spatial` | 00, 07–09 | 16 slide archives | `results/08_spatial/slides.csv` and `results/09_registration/registration.csv` |
-| `pilot` | 00, 10 | B01 only, plus a public reference | `results/10_pilot/pilot.json` |
-| `all` | 00–10 | Four workbooks and all slides | The eight numbered results folders below |
-
-### 1. Get the code and set the locations
-
-Use Bash on Linux x86-64 with Python 3.9 or later, curl and [uv](https://docs.astral.sh/uv/). For `tables` and `all` also install [micromamba](https://mamba.readthedocs.io/en/latest/installation/micromamba-installation.html) and make. Step 00 creates the analysis environment with Python 3.10.18. Step 02 sets up R 4.4.3. Only step 10 installs the larger spatial Python environment.
-
-Clone the repository using its **Code** menu. From the root of the clone, copy the template once if you want to change the defaults or use Slurm. Edit only `settings.local.yaml`. Git ignores this file.
+Use Linux x86-64 with Git, Bash, Python 3.9 or newer, curl, make and internet access. The submission commands use Slurm. A local option is below. Use the editor to fill in your cluster account and shared storage paths. The default paths are inside the clone. Access to the repository is required while it is private.
 
 ~~~bash
-cp -n settings.local.yaml.example settings.local.yaml
-bash setup_and_run_all.sh plan tables
+git clone https://github.com/maunei/Spatial_transcriptomics_ADC_treatment_Breast_cancer.git
+cd Spatial_transcriptomics_ADC_treatment_Breast_cancer
+cp settings.local.yaml.example settings.local.yaml
+nano settings.local.yaml
 ~~~
 
-The plan prints the submission commands without creating directories, requesting resources or downloading anything. `JOB_00` and similar labels stand for future job numbers. The plan may include your local account and paths. Keep it private.
+### Choose one run
+
+**Tables only** · Steps 00–06 cover the clinical register, pathway scores, ranked interactions, external expression study and comparisons with the paper.
+
+~~~bash
+bash setup_and_run_all.sh submit tables
+~~~
+
+**Complete workflow** · Steps 00–10 include everything above, all 16 slide checks, image registration checks and the single-slide demonstration.
+
+~~~bash
+bash setup_and_run_all.sh submit all --download-slides
+~~~
+
+The launcher prints the run identifier, job numbers and monitoring commands. Slurm starts each job once its prerequisites succeed. You can close the terminal after submission. **No manual workbook preparation is required.** The 304 GB download needs the explicit flag shown above. The tables route finishes when step 06 succeeds. For the complete route, check that steps 06, 08, 09 and 10 all succeeded.
+
+<details><summary>Run on a workstation, try one result or preview the jobs</summary>
+
+After cloning and changing directory as above, choose one command. The local commands run in the foreground. Use a workstation or compute allocation for calculations.
+
+~~~bash
+# First result from Table S1. No R or slide archives.
+bash setup_and_run_all.sh local clinical
+
+# All table comparisons and the separate expression cohort.
+bash setup_and_run_all.sh local tables
+
+# Inspect the Slurm dependency plan without submitting or downloading.
+bash setup_and_run_all.sh plan all --download-slides
+
+# Stage and check the slides without the table analyses.
+bash setup_and_run_all.sh submit spatial --download-slides
+
+# Estimate cell mixtures and measure distances on one slide only.
+bash setup_and_run_all.sh submit pilot --download-slides
+
+# Complete analysis without Slurm.
+bash setup_and_run_all.sh local all --download-slides
+~~~
+
+The pilot needs the B01 archive (about 7.56 GB) and the public cell atlas. If you already have the slide archives, put them in the input directory and omit `--download-slides`. The workflow still retrieves missing workbooks, weights and cohort data as needed. Use separate result directories for independent runs.
+
+</details>
+
+## Overview of the analysis
+
+![Workflow from clinical, gene and interaction tables to their comparisons, and from spatial count matrices to image checks and a single-slide demonstration.](figures/fig_workflow.png)
+
+The upper branch asks which numbers we can recover from the available measurements and tables. The lower branch asks how far we can get starting from the original spatial counts. **The two branches start at different points in the authors’ analysis.** Agreement in the upper branch cannot establish that the missing tissue boundaries were correct.
+
+- **00–02** install the software, analyse the clinical measurements and retrieve pathway weights.
+- **03–06** use the supplied gene statistics and interaction lists, analyse the external cohort and compare the results with the paper.
+- **07–10** start from the deposited slides. Our one-slide calculation illustrates the method. The missing fragment map prevents a comparison across patients.
+
+<details><summary>Map of steps, Slurm jobs, scripts, dependencies and outputs</summary>
+
+Each numbered job uses the same [runner](scripts/step.sh) as the local commands. The [launcher](scripts/workflow.py) sets the dependencies. Step 10 can also run directly after 00 on the pilot route, where it stages B01 itself.
+
+| Step and job | Needs | Main calculation | Program | Main output |
+|---|---|---|---|---|
+| [00 · base](jobs/00_base.sbatch) | — | Install base Python and test | [install.sh](envs/install.sh) | `.software/base/` |
+| [01 · clinical](jobs/01_clinical.sbatch) | 00 | Clinical measurements and survival | [study.py](scripts/study.py) · [curves.py](scripts/curves.py) | `results/01_clinical/` |
+| [02 · network](jobs/02_network.sbatch) | 00 | Install R and verify pathway weights | [network.R](scripts/network.R) | `input/progeny.csv` |
+| [03 · pathways](jobs/03_pathways.sbatch) | 02 | Gene audit and pathway regression | [study.py](scripts/study.py) | `results/03_pathways/` |
+| [04 · ranks](jobs/04_ranks.sbatch) | 02 | Rank aggregation and sensitivity | [study.py](scripts/study.py) · [rank.R](scripts/rank.R) | `results/04_ranks/` |
+| [05 · external](jobs/05_external.sbatch) | 00 | Independent external cohort | [external.py](scripts/external.py) | `results/05_external/` |
+| [06 · comparison](jobs/06_comparison.sbatch) | 01, 03, 04, 05 | Validate comparisons and draw plots | [compare.py](scripts/compare.py) · [plots.py](scripts/plots.py) | `results/06_comparison/` |
+| [07 · archives](jobs/07_archives.sbatch) | 00 | Verify and stage slide members | [inputs.py](scripts/inputs.py) | `input/slides/` |
+| [08 · spatial](jobs/08_spatial.sbatch) | 07 | Count cutoffs and slide summaries | [spatial.py](scripts/spatial.py) | `results/08_spatial/` |
+| [09 · registration](jobs/09_registration.sbatch) | 07 | Coordinate and image checks | [registration.py](scripts/registration.py) | `results/09_registration/` |
+| [10 · pilot](jobs/10_pilot.sbatch) | 07 or 00 | One-slide cell mixture diagnostic | [pilot.py](scripts/pilot.py) | `results/10_pilot/` |
+
+</details>
+
+## 1. What can we reproduce from the six supplementary tables?
+
+**None of the six workbooks can be regenerated in full from earlier public measurements.** Two contain observations or laboratory details. Others already contain the results of models or spatial calculations. We distinguish recalculating a column, using a table to obtain a later result, and checking a statement against a plotted value.
+
+| Supplement | What it contains | What we recomputed | What is still missing |
+|---|---|---|---|
+| S1 · Clinical register | Treatment histories, responses, amplification and tissue counts | Response totals, paired counts and both Figure 1C tests. A censoring scenario explains Figure 1B. | Original event flags and the clinical source records |
+| S2 · Staining sensitivity | Region subsampling summaries and two fitted models | **Four of four** model p-values from the supplied coefficients and standard errors, to three decimals | Region measurements and cluster membership for refitting and resampling |
+| S3 · Gene statistics | Model output for 18,085 genes in each group | **All 36,170 adjusted probabilities** from the raw p-values. We also calculated pathway scores from the t statistics. | Tumour counts per fragment, grouping keys and the original model inputs |
+| S4 · HER2-positive interactions | Ranked names within each list | Second-stage comparisons with the highlighted names in Figure 5D | Cell locations, reviewed borders and the original list grouping |
+| S5 · HER2-low interactions | Ranked names within each list | Both published sets of 13 and 12 names in Figure 6A | The same upstream information as S4 |
+| S6 · Staining protocol | Antibodies, dilutions and fluorescent labels | No numerical result to regenerate. This is a laboratory reference. | It contains no cell locations or measured staining outcomes. |
+
+<details><summary>Which data underlie the boxes, dots and curves?</summary>
+
+A boxplot summarises a set of observations. A published p-value alone cannot recover the values inside the box. The following distinctions determine whether the same distribution can be drawn.
+
+| Display | Source of each observation | Scope of the rerun |
+|---|---|---|
+| 1B · Survival curves | One time per patient in S1 | Conditional reconstruction because an event and a censored observation can have the same time |
+| 1C · Amplification boxes and points | S1 columns V and X, grouped by column Q | The individual measurements, group sizes, medians and test probabilities are available. Point jitter and styling can differ. |
+| 2B–C, 2E–F, 3B and 3D · Expression, clustering, vessel distance and overlap | One summary per reviewed fragment | S1 provides counts of fragments. It does not contain the values plotted for each fragment. |
+| 3F · Payload distribution | Predictions from the drug model | The executable and complete specification are missing. |
+| 4 · Staining | Tumour and vessel measurements in individual regions | S2 summarises sensitivity tests and S6 describes reagents. Neither supplies the plotted region values. |
+| 5A–B · Pathways and gene contributions | S3 gene statistics joined to pathway weights | Scores and gene coordinates can be recalculated. Exact author pathway scores are unavailable. |
+| 5D and 6A · Interaction ranks | S4 and S5 ordered lists | Compare highlighted names and directions after aggregation. The line plots do not supply every underlying score. |
+| 5F · Amphiregulin by fragment | Tumour expression per fragment | The single gene-level test in S3 cannot recover the two distributions. |
+| S8 · External amphiregulin comparison | Pretreatment expression in GSE163882 | The observations and rank test can be reconstructed. The display transformation is inferred. |
+
+</details>
+
+## 2. From the clinical register to the first comparisons
+
+- **Target distribution.** A tumour with HER2-positive cells distributed throughout might expose nearby cells to released drug. The authors call this the bystander effect. Their spatial statistics ask whether expression of ERBB2, the gene encoding HER2, clusters locally.
+- **Access and release.** A vessel provides a possible route into the tissue. The paper measures distance to estimated vessel boundaries. It also asks whether ERBB2 overlaps spatially with the genes encoding cathepsins B and L, enzymes involved in linker cleavage. Expression and proximity are indirect measurements of these processes.
+- **Cell signalling.** Cells might survive exposure through other signalling pathways. The authors compare gene statistics and predicted communication between nearby cells, highlighting amphiregulin (AREG) and the epidermal growth factor receptor (EGFR).
+
+The authors called a pretreatment specimen sensitive if the patient had a complete or partial response or stable disease lasting more than six months. They classified pretreatment specimens from patients with primary refractory disease and specimens obtained after progression on treatment as resistant. These labels describe treatment history and response. They do not imply that every cell in a specimen responds the same way.
+
+The study includes 13 patients, 20 specimens and 18 specimens after quality exclusions. The authors report 46 fragments. The HER2-positive and HER2-low groups contain eight and five patients respectively. A patient can supply both sensitive and resistant specimens. A fragment contains many square measurement units called bins. Millions of bins do not provide millions of independent patient observations.
+
+For Figure 1C, nine sensitive and six resistant tissue measurements had amplification data. These observations include repeat specimens from the same patient. The two-sided Mann–Whitney tests compare ranks. Column X of S1 gives the ratio, column V the copy number and column Q the treatment-response group. Enumerating all 5,005 ways to allocate 15 ranks to groups of nine and six confirmed the exact probabilities returned by the statistical software.
+
+| Measurement | Sensitive median | Resistant median | Recomputed p | Printed p |
+|---|---|---|---|---|
+| HER2 to CEP17 ratio | 4.37 | 1.75 | 0.775624 | 0.776 |
+| HER2 copy number | 9.4 | 5.575 | 0.606993 | 0.607 |
+
+The first measurement uses a chromosome 17 reference probe (CEP17). The data provide little evidence for a difference in these two measures. They do not establish equivalence. Seven of eight HER2-positive patients and four of five HER2-low patients met the response definition. For stable disease we used the recorded progression-free time to check the six-month criterion.
+
+<details><summary>Why 23.0 months can appear in the figure and why 20.5 remains unexplained</summary>
+
+Table S1 gives progression-free times and reasons for stopping treatment. The original event indicators are unavailable. As a diagnostic assumption we counted a recorded progression as an event and censored the ongoing treatment and the pneumonitis stop. The Kaplan–Meier estimate then first reaches or crosses 50% at **23.0 months** in the positive group and **5.46 months** in the low group. This agrees with the graph’s 23.0 and 5.5 months after rounding.
+
+The positive curve has six downward steps and two visible censor marks, near 11.6 and 30.5 months. The low curve has five downward steps. All reconstructed step times are within 0.05 months of the values visually transcribed from Figure 1B. The plotting comparison uses the same graph that motivated the scenario, so this is an explanation of the figure. It cannot verify event status independently.
+
+Counting the pneumonitis stop as an event instead gives 18.32 months at first crossing and 20.66 months using the midpoint of a plateau at exactly 50%. We enumerated all 128 positive-group event patterns with ongoing treatment censored. Neither convention yielded the **20.5 months** in the text from the supplied times. The patterns are logical possibilities with no assigned probabilities. We made no survival significance test. The table has five patients with pre- and post-treatment specimens before exclusions and three after exclusions. The paper’s text mentions four.
+
+</details>
+
+## 3. From Table S3 to the pathway dots
+
+The authors modelled expression in tumour regions, accounting for repeated fragments from a patient. We start downstream, with the gene statistics in Table S3. Positive t statistics indicate higher modelled expression in resistant fragments. They are not new effect estimates from the whole-slide counts.
+
+For each of the two clinical groups, all 18,085 rows passed a sign check between the effect and t statistic. Recomputing Benjamini–Hochberg adjustments from the published probabilities gave a largest absolute difference of 6.44e-15. No individual gene met an adjusted 0.05 threshold. A pathway can still show a signal if many genes change together.
+
+<details><summary>How many adjusted values agree with column F of S3?</summary>
+
+We used the raw p-values in column E and compared each recalculated value with column F in the same row. Here is a compact summary of the gene audit.
+
+| Group | Values checked | Absolute differences above 0.0000000001 | Largest difference | Gene at that row |
+|---|---|---|---|---|
+| Low | 18085 | 0 | 6.33e-15 | DNAJB12 |
+| Positive | 18085 | 0 | 6.44e-15 | PDGFB |
+
+These tiny differences are consistent with numerical rounding. This checks the adjustment procedure. Verifying the raw p-values would require the data used to fit the authors’ gene models.
+
+</details>
+
+Step 03 uses [PROGENy](https://doi.org/10.1038/s41467-017-02391-6) weights retrieved with [decoupleR](https://bioconductor.org/packages/decoupleR/). Each weight describes how a gene tends to respond to activity in a pathway. A positive score means that the observed differences align with that pathway’s expected response in resistant tissue. This is an inference from gene expression.
+
+**How close are the pathway scores?** Figure 5A gives a horizontal scale and a dot for each pathway. Table S3 supplies the gene statistics used to calculate those scores. It contains no column of final pathway scores. Below, the first number in each pair is an approximate reading of the published dot and the second is our computed value.
+
+| Pathway | HER2-positive plot ≈ | Rerun | HER2-low plot ≈ | Rerun |
+|---|---|---|---|---|
+| PI3K | 6.1 | 6.167 | -2.1 | -2.084 |
+| EGFR | 4.4 | 4.439 | 3.9 | 3.884 |
+| MAPK | 3.4 | 3.394 | 2.4 | 2.378 |
+| TGFb | -1.8 | -1.773 | 7.6 | 7.586 |
+| JAK-STAT | -4.9 | -4.888 | 7.4 | 7.364 |
+| WNT | 1.8 | 1.851 | 2.1 | 2.089 |
+
+The authors highlight PI3K and EGFR in the positive group. In our calculation both scores are positive and pass the adjusted threshold there. EGFR also has a positive score in the low group. The gene encoding its ligand amphiregulin has t = 3.365 in the positive group and 0.592 in the low group. The low-group WNT, vascular endothelial growth factor and hypoxia scores are positive with adjusted probabilities above 0.05. Comparing separate group scores does not directly test a difference between groups.
+
+<details><summary>How we read the plot and how to interpret the differences</summary>
+
+Step 06 compares the two sets of 14 scores after estimation. We read dot centres on the upper-left 1,140 × 565 pixel crop of the 1,820 × 2,491 pixel image on PDF page 10. The crop preserves the original scale and origin. We count horizontal pixels from zero at the left edge. In the positive panel the −3 and 6 ticks fall at 163.5 and 406.5 pixels. In the low panel the −2 and 8 ticks fall at 697 and 972.5. Linear interpolation gives about 0.037 and 0.036 score units per pixel. We interpret the positive panel’s labels VEF and NKkB as VEGF and NFkB, respectively, by reference to the 14 model names.
+
+The order agrees in both panels. Faint or overlapping dots and tick locations make a one- or two-pixel reading difference plausible. Allow roughly 0.05–0.1 score units for visual comparison. All 28 values pass the 0.1-unit check. This tolerance describes the precision of the graph. It cannot establish exact numerical equality. The [comparison script](scripts/compare.py) includes the readings. The regression uses no plot coordinates.
+
+The adjusted probabilities below are our calculations. The paper does not provide an exact numerical benchmark for each one.
+
+| Pathway | Positive group score | Adjusted p | Low group score | Adjusted p |
+|---|---|---|---|---|
+| Androgen | -1.811 | 0.133 | 0.087 | 0.931 |
+| EGFR | 4.439 | 4.23e-05 | 3.884 | 0.000361 |
+| Estrogen | 0.215 | 0.83 | 4.020 | 0.000273 |
+| Hypoxia | -1.672 | 0.147 | 1.311 | 0.222 |
+| JAK-STAT | -4.888 | 7.2e-06 | 7.364 | 1.3e-12 |
+| MAPK | 3.394 | 0.00242 | 2.378 | 0.0349 |
+| NFkB | -0.377 | 0.824 | -0.317 | 0.809 |
+| PI3K | 6.167 | 9.98e-09 | -2.084 | 0.0521 |
+| TGFb | -1.773 | 0.133 | 7.586 | 4.85e-13 |
+| TNFa | 0.292 | 0.829 | 3.168 | 0.00359 |
+| Trail | 2.019 | 0.122 | -3.388 | 0.00198 |
+| VEGF | -1.468 | 0.199 | 1.917 | 0.0704 |
+| WNT | 1.851 | 0.133 | 2.089 | 0.0521 |
+| p53 | -1.158 | 0.314 | 2.100 | 0.0521 |
+
+</details>
+
+<details><summary>How the date error and pathway background are handled</summary>
+
+We read the original Excel cell types and serial values. Twenty of the 28 date cells can be mapped to DEC1 or MARCH3 through MARCH11 using the measured gene panel. March 1 could mean MARC1 or MARCH1. March 2 could mean MARC2 or MARCH2. These eight ambiguous rows retain anonymous cell keys. Neither the candidate names nor the anonymous keys have exact matches in the weight table. We preserve their observed statistics in the regression background.
+
+For each group a joint linear regression predicts gene t statistics from the 14 pathway weight columns and an intercept. We matched 6,651 of 7,000 nonzero weights by literal symbol. Unmatched genes receive zero weights. The score is the coefficient divided by its standard error. We adjust across the 14 tests within each group. During development we verified all 28 scores to within 2 × 10⁻¹² against a separate decoupleR calculation. The distributed workflow fits the model in Python. The network we retrieved was the static PROGENy fallback supplied through OmnipathR. The workflow checks its fingerprint before inference. It uses decoupleR for network retrieval and does not repeat this independent validation. This checks the calculation on the same inputs. The original authors’ network snapshot and raw fragment-level statistics cannot be recovered from this check.
+
+</details>
+
+## 4. Which interaction names can be recovered?
+
+The paper infers candidate communication around tumour borders. Tables S4 and S5 supply 4,932 ordered entries in 46 lists. We checked list counts by patient, response and subtype against Table S1. We do not know the precise spatial identity of each row.
+
+We first combine lists within a patient and response using [RobustRankAggreg](https://cran.r-project.org/package=RobustRankAggreg). This grouping is an assumption because the original grouping key is missing. A patient with both specimen types can contribute to both arms. We then aggregate patients in each arm. A smaller numerical rank means greater prominence. To qualify, the resistant score must be below 0.05, the sensitive score at least 0.05 and the resistant rank smaller.
+
+- **Figure 5D.** We select 11 names for the positive group. Among the first eight, 6 match the plotted names. PSAP and PSAP–GPR37 have resistant scores of 0.199 and 0.193. Their ranks improve, but their scores miss the threshold. EGF and GAS6–MERTK appear in the rerun’s first eight.
+- **Figure 6A.** Both low-group sets match the published legend, including the split into 13 and 12. The three vascular endothelial growth factor pairs and three platelet-derived growth factor pairs move up in the low group, as shown in Figures 6B–C. In the positive group all six lose prominence, as plotted in Figure S7C–D. The caption describes the opposite direction.
+- **Sensitivity to ties.** Alphabetically ordering exact ties after combining multiple lists within patients changed the final selection. The positive group went from 11 to 13 selected names, with 9 in common. The low group went from 25 to 31 selected names, with 25 in common. The ordering of tied names can therefore affect which signals pass the threshold.
+
+### How much does one patient matter?
+
+We removed each patient in turn, including all their sensitive and resistant lists together. We then recomputed both ranking stages and counted which names still met the original rules. An interaction absent from both remaining arms cannot qualify.
+
+| Group | Patients omitted one at a time | Selected with all patients | Original names retained per run | Original names retained in every run | Runs selecting AREG–EGFR |
+|---|---|---|---|---|---|
+| Positive | 8 | 11 | 6–11 | 5 | 5 of 8 |
+| Low | 5 | 25 | 8–25 | 3 | 0 of 5 |
+
+An independent Python calculation starting from the same within-patient orders confirmed the selection frequencies for all 844 group-by-name combinations. A close match to a printed list can coexist with substantial dependence on which patients contributed. Each omission can change the number of lists, the names available for ranking and the scores. These counts describe sensitivity to patient inclusion. They are neither confidence levels nor independent tests of a drug mechanism.
+
+<details><summary>What the scores mean</summary>
+
+Robust rank aggregation asks how surprising an item’s ordered positions across lists would be under random ordering. A singleton retains its original order in the first stage. We use the package’s tie ordering there and average tied ranks in the final comparison. An absent name receives the arm size plus one as its rank and 1.5 as a placeholder score. This placeholder is not a probability.
+
+The original grouping key is missing, so there may be other valid ways to group lists. The comparison cannot identify the reason for the two different labels. We preserve the full union of names. We did not reproduce a plotting-only row removal based on an unexplained difference of −304. The ranking does not directly demonstrate signalling between cells.
+
+</details>
+
+## 5. Two other breast cancer datasets, two different jobs
+
+**GSE163882 supplies a separate response comparison in step 05.** The [multicentre study of response to chemotherapy before surgery](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE163882) measured gene expression in pretreatment biopsies. It supplies the observations for Figure S8. These are different patients from the T-DXd study.
+
+We matched all 222 samples by name, then selected HER2-positive samples negative for both oestrogen and progesterone receptors. Median amphiregulin expression was 0.165 transcripts per million in 18 complete responses and 0.59 in eight specimens with residual disease. The two-sided rank test gives p = 0.329946, which rounds to the printed 0.33.
+
+The direction agrees with Figure S8. The comparison provides no statistically significant evidence at the 0.05 level. It cannot establish a treatment-specific mechanism for T-DXd. The test uses raw deposited values and a tie correction. For display we use log base two of one plus the expression value, an interpretation of the displayed scale.
+
+**GSE176078 supplies a cell atlas in step 10.** Wu and colleagues’ [single-cell and spatial atlas of human breast cancers](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE176078) includes single-cell profiles from 26 primary tumours. We use 100,064 annotated cells from that atlas to learn what nine cell types look like in expression data. The slide being analysed, B01, comes from **Park and colleagues’ T-DXd study**. No response labels from the atlas are assigned to the slide.
+
+A small square on the slide may contain material from several cells. [TACCO](https://doi.org/10.1038/s41587-023-01657-3) estimates their proportions by comparing expression in the square with the reference profiles. We installed the released Python package `tacco==0.3.0` and called `tacco.tl.annotate`. The [TACCO source repository](https://github.com/simonwm/tacco) documents the implementation. The workflow uses the released package directly without cloning the source repository.
+
+## 6. What the slide data establish
+
+Steps 07–09 use the 16 slides deposited by Park and colleagues. Step 10 uses B01 to illustrate how a distance is measured.
+
+Each bin corresponds to an 8 µm square. We check the matrix against the gene list, barcode list, positions and reported summary metrics, then keep raw integer counts. The Methods retain bins with **at least ten** counts. The published plotting notebook uses **more than ten**. Across all deposited matrices, including excluded material, 4,665,743 meet the first definition and 4,569,505 meet the second. Exactly 96,238 bins account for the gap.
+
+Only one of the eleven eligible single-tissue slides retains 90% or more of deposited tissue bins under the strict rule. The authors’ Figure S13 uses sample-specific inputs. Reproducing it requires knowing which bins belonged to each core before applying a threshold. The later position files supply the same coordinates and tissue flags, with no extra core labels.
+
+**Image coverage.** On the four shared slides and six slides with image exceptions, counting the overlap once gives nine slides. We checked 6,320,196 grid positions. Of the retained bins, 13,609 centres fall outside at least one microscope image. All 13,609 of those centres project into the separate CytAssist instrument images with the supplied coordinate transforms. This establishes where their centres fall. It does not establish whether the bins contain tissue or whose tissue they contain.
+
+<details><summary>Two exploratory checks that do not require the reviewed fragment labels</summary>
+
+**Whole-slide expression.** On the eleven eligible single-tissue slides we summed counts across all cell types, divided by the total count in the same bins and multiplied by one million. We repeated this using only centres inside both microscope images. The largest absolute percentage change across the four genes on eleven slides was 0.58% for CTSL on B10. Whole-slide averages can conceal local effects. They cannot substitute for a tumour-specific comparison.
+
+**Cell mixtures and distance.** For B01 the cell annotation method TACCO uses the expression profiles of 100,064 reference cells to estimate nine cell-type proportions in each retained bin. We applied one missing-aware three-by-three median pass. Otsu’s method separates each estimated abundance into two classes. Binary erosion identifies the edge of the high-abundance class. We converted coordinates to micrometres and measured from each tumour-class bin to the nearest endothelial edge, checking a sample by direct distance calculations.
+
+| B01 input | Bins | Estimated tumour bins | Vessel edge bins | Mean distance in µm |
+|---|---|---|---|---|
+| All retained | 130,966 | 52,780 | 24,516 | 10.750 |
+| Inside both images | 130,948 | 52,777 | 24,509 | 10.746 |
+
+Both calculations use one pooled slide and the same initial cell estimates. Pooling mixes normal and tumour strips when setting thresholds. A nearest edge can even lie on the other side of an empty gap. The small difference between the two means only tests the influence of image coverage here. We do not estimate a patient response effect from these numbers.
+
+</details>
+
+## 7. Staining and the importance of repeated measurements
+
+The direction of measurement matters. In Figure 3 the authors start at each tumour bin and find the nearest vessel. In Figure 4A they start at a stained endothelial cell and find the nearest tumour cell. A single vessel next to a large tumour can be close to a tumour cell even if many cells deep inside that tumour are far from the vessel.
+
+The staining analysis found greater median distances in resistant tissue. The authors report **p = 0.006** for a Mann–Whitney test across 65 regions from ten patients. The HER2-positive subset contains 57 regions from seven patients. Since regions from one patient can resemble each other, the authors also examined how the result changes when they account for repeated observations.
+
+Table S2 gives coefficients and two estimates of uncertainty for a repeated-measures analysis using generalised estimating equations (GEE). Step 06 divides each coefficient by its standard error and evaluates a two-sided normal probability. These four checks reproduce the probability columns of the two model rows. The individual observations needed to estimate the coefficients and repeat the region subsampling are unavailable.
+
+| Stratum | Standard error method | Coefficient | Standard error | S2 p | Rerun p |
+|---|---|---|---|---|---|
+| Total | robust | 3.754 | 2.438 | 0.124 | 0.123612 |
+| Total | small sample | 3.754 | 3.387 | 0.268 | 0.267708 |
+| HER2 positive | robust | 1.635 | 2.105 | 0.437 | 0.437323 |
+| HER2 positive | small sample | 1.635 | 3.342 | 0.625 | 0.624680 |
+
+None of these four probabilities falls below 0.05. Reproducing their arithmetic does not verify the original region-level test or its assumptions.
+
+## 8. What would it take to repeat the spatial comparisons?
+
+The [authors’ code at the inspected commit](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2) starts with annotated files. The deposit supplies earlier Space Ranger outputs. Notebook 2 uses pre-existing cluster labels and manually merges selected pieces. The original splitting program, curvsplit, and the reviewed assignments are unavailable. On B01 a reconstruction based on the Methods joined visibly distinct strips and divided smaller regions into many pieces. We did not accept these boundaries or adjust the method until the number matched Table S1.
+
+A slide identifier and barcode locate a measurement. A core identifier links it to a specimen. A reviewed fragment identifier defines the area within which a tumour mask, vessel edge or neighbourhood is measured. These links serve different purposes. Missing any one can change the question being tested. B13–B16 have two specimens each, including every resistant HER2-low specimen. Assigning a patient from the order of names in an archive or from a similar-looking expression pattern would make the result unreliable.
+
+| Paper section | Measurement or claim | Why it cannot be evaluated fully here |
+|---|---|---|
+| Figures 2B–C | Higher tumour ERBB2 in the positive group and lower expression in its resistant specimens | Tumour-specific pooled expression requires the reviewed fragments and cell masks |
+| Figures 2E–F, S3 and S14 | More dispersed ERBB2 in sensitive tissue | Moran’s I and Geary’s C depend on which bins are neighbours inside each tumour region |
+| Figures 3B and S4 | Greater distance to vessels in resistant tissue | The B01 diagnostic cannot provide the patient-level comparison |
+| Figures 3D and S5 | Less overlap of ERBB2 with cathepsin genes in resistant low-group tissue | The 55 µm grid and overlap components need the original fragment area and specimen key |
+| Figures 3F and S15 | Lower predicted tumour-to-neighbouring-tissue payload ratio in resistant low-group tissue | The distribution engine and its complete specification are unavailable. A replacement pharmacokinetic model would be a separate research project. |
+| Figure 4 and Table S2 | Staining comparison across 65 regions from ten patients, reported p = 0.006 | Individual cell coordinates and region measurements are missing. A reported regional p-value is insufficient to repeat patient adjustment. |
+| Figures 5E–G, 6 and S10 | Cell-specific signalling and expression | The interaction lists support a rank comparison only. Cell annotations, helper functions and original region membership are incomplete. |
+| Figures 7, S11 and S12 | Vessel distances increased by 12.8%, 17.9% and 33.4% in three pairs. The authors also examined immune composition and late-specimen exclusions. | The response models need the same missing fragment-level endpoints and region definitions |
+| Figures S6 and S9 | Independent trial and cell-viability experiments | The separate spatial cohort and raw cell-assay replicates are unavailable |
+
+The missing part most likely to unlock several analyses is a de-identified table keyed by slide and barcode with pre-filter core membership, inclusion in the quality-control denominator, reviewed fragment ID and exclusion status, together with a core-to-specimen key.
+
+## 9. What did we use from the authors’ scripts?
+
+The [original repository](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2) provides parts of the analysis. We preserved the originals and tested adapted sections of R scripts 9 and 10 separately. **Every command in this guide runs our implementation.** No author notebook, local directory structure or separate clone is required.
+
+<details><summary>Original file numbers, adaptations and corresponding jobs</summary>
+
+The first column uses the authors’ numbering. The last column uses this repository’s numbering.
+
+| Author material | What the code expects or does | How we handled it |
+|---|---|---|
+| Clinical figures and S8 | No complete pipeline from the supplied tables to the displays | 01 and 05 implement the rank tests, event scenarios and external cohort selection independently. |
+| Notebook 1 | Counts detected molecules in an annotated object, applies a strict cutoff and summarises retention | 07–08 read the deposited matrices directly and count both cutoff rules. Testing the original logic on a substitute object cannot validate the original specimen assignments. |
+| Notebook 2 | Merges selected cluster labels after splitting tissue | 09 checks coordinates and image registration. We cannot reconstruct the reviewed merges from the deposited positions. |
+| Notebook 3 and helper | Filters estimated cell fractions on a grid | 10 estimates fractions anew with TACCO and implements the median filter. The original cell estimates are missing. |
+| Notebooks 4–5 | Measure spatial correlation and distance to vessel edges within regions | 10 implements a distance example on pooled B01. We cannot recover fragment-level Moran’s I, Geary’s C or distance tests. |
+| Notebooks 6–7 | Convert to a coarser grid and measure overlap with STopover | The original tissue boundaries needed to compare overlap by response are missing. |
+| Notebook 8 | Calls a separate payload distribution model | The call does not supply the model implementation. We did not simulate drug concentrations. |
+| R script 9 | Pools tumour counts, fits gene models and runs pathway inference | For a separate check we redirected the downstream R code to S3 and a fixed network. Step 03 uses the supplied t statistics, retains ambiguous rows in the background and fits the regression in Python. The original gene model remains untested. |
+| Notebook and R script 10 | Use COMMOT to infer communication from gene expression and spatial distance, then combine ranked lists | We adapted the R input reader to S4–S5, checked for missing lists and handled empty lists explicitly. Step 04 implements the two ranking stages with separate patient and response keys and tests alternative tie orders. It cannot regenerate spatial predictions. |
+| Notebook 11 | Fits repeated-measures models to calculated endpoints | Those endpoint tables are missing. The S2 arithmetic check in 06 only uses the published model summary. |
+
+</details>
+
+## Practical reference
+
+<details><summary>Expected files after a complete run</summary>
+
+The clone contains the code, configuration, job scripts and workflow diagram. With the default settings the workflow adds `.software/` for installations, `input/` for source files, `logs/` for job records and `results/` for analysis outputs. Jobs 00, 02 and 07 prepare software or inputs. Each of the other eight jobs creates a result folder and a `run.json` record of the run and file fingerprints.
+
+~~~bash
+tree -L 1 -a -I .git
+tree -L 2 results
+~~~
+
+Example of the second listing for the full route. The tables route creates the first five folders.
+
+~~~text
+results/
+├── 01_clinical/
+│   ├── clinical.json
+│   ├── curve_agreement.json
+│   ├── survival_scenarios.png
+│   └── run.json
+├── 03_pathways/
+│   ├── gene_audit.json
+│   ├── pathways.csv
+│   ├── dates.csv
+│   └── run.json
+├── 04_ranks/
+│   ├── lists.csv
+│   ├── Positive_ranks.csv
+│   ├── Positive_alphabetical.csv
+│   ├── Positive_omissions.csv
+│   ├── Positive_stability.csv
+│   ├── Low_ranks.csv
+│   ├── Low_alphabetical.csv
+│   ├── Low_omissions.csv
+│   ├── Low_stability.csv
+│   └── run.json
+├── 05_external/
+│   ├── external_plot.csv
+│   ├── s8.json
+│   └── run.json
+├── 06_comparison/
+│   ├── comparison.json
+│   ├── tie_sensitivity.json
+│   ├── staining_wald.csv
+│   ├── figure5a.csv
+│   ├── measurements.png
+│   ├── contributions.png
+│   ├── ranks.png
+│   ├── pathways.png
+│   └── run.json
+├── 08_spatial/
+│   ├── slides.csv
+│   ├── retention.csv
+│   ├── image_sensitivity.csv
+│   ├── whole_slide.csv
+│   └── run.json
+├── 09_registration/
+│   ├── registration.csv
+│   └── run.json
+└── 10_pilot/
+    ├── pilot.json
+    ├── pilot_smoothed.parquet
+    └── run.json
+~~~
+
+In a test of the tables route, the local and Slurm runs produced 25 identical analysis files, excluding run records.
+
+For example, each row in `figure5a.csv` records the group, pathway, position in the plot, horizontal pixel coordinate, estimated score, computed score and absolute gap. PI3K in the positive group is the first dot at pixel 410.5, roughly 6.1–6.2 on the axis, compared with 6.167 in the rerun. The same folder’s `comparison.json` summarises the ordering and tolerance check alongside the four S2 tests, the clinical and external comparisons and the interaction matches.
+
+</details>
+
+<details><summary>Automatic software installation, downloads and integrity checks</summary>
+
+Step 00 installs a managed Python environment. Steps 02 and 10 add R and the spatial packages when needed. [Installation instructions in the script](envs/install.sh) include the versions and fingerprints of the uv and micromamba installers used when those programs are missing. The jobs need network access and writable shared storage.
+
+Each calculation fetches its missing workbooks from the publisher. Tables S1–S6 correspond to `mmc2.xlsx` through `mmc7.xlsx` in order. The default analysis uses S1–S5. S6 is optional. To cache all six after step 00 with default paths, run `bash run.sh fetch-workbooks`. The [input manifest](config/inputs.tsv) gives the original URLs and SHA-256 fingerprints. If a site blocks downloads, stage unchanged originals under the listed filenames in `input_dir`. Existing workbooks with different fingerprints stop the calculation. Automatic installation uses hard links within each destination directory to avoid overwriting an existing file. On filesystems without hard links, provide uv and micromamba in `bin_dir` and stage the original workbooks in `input_dir`.
+
+The [slide manifest](config/slides.tsv) gives the records, archive names, sizes and checksums. The workflow verifies the required members and retains the downloaded archives. The largest transfer is separate from the clinical, pathway and ranking analyses. The one-slide pilot used about 5.83 GiB peak process memory in a reference run. It requests 16 GiB.
+
+</details>
 
 <details><summary>Settings for a cluster or a workstation</summary>
 
@@ -49,164 +451,12 @@ The plan prints the submission commands without creating directories, requesting
 | `results_dir` | Numbered analytical outputs. Defaults to `results/`. Use a fresh directory for each independent run. |
 | `software_dir` | A writable location for `base/`, `r/` and `spatial/`. Defaults to `.software/`. |
 | `logs_dir` | Scheduler output and per-job snapshots. Defaults to `logs/`. |
-| `bin_dir` | Optional directory containing uv or micromamba. Otherwise the programs must be on your command search path. |
+| `bin_dir` | Optional directory containing uv or micromamba. Missing tools are installed automatically. |
 | `slurm_account`, `partition` | Site-specific Slurm options. Leave blank to use scheduler defaults. |
 | `notify_email` | Blank disables mail. An address requests start, completion and failure messages. |
 | `modules` | Optional space-separated environment modules. If supplied, the job purges existing modules before loading the listed ones. |
 
 Use different locations for inputs, results, software and logs. All must be accessible to the compute nodes. Jobs need Bash and a bootstrap Python interpreter before loading any modules. Keep the checkout, settings and input files unchanged while a chain is running. Use a separate checkout and separate writable locations for simultaneous runs.
-
-</details>
-
-### 2. Place the original files
-
-Download the required workbooks from the [paper’s supplemental information](https://doi.org/10.1016/j.xcrm.2026.103177). Put them directly in `input_dir` with the following names. Preserve the original bytes. Opening and resaving a workbook can alter gene identifiers and will change its fingerprint.
-
-| Published input | Local file | Role |
-|---|---|---|
-| Table S1 | `mmc2.xlsx` | Clinical measurements and specimen register |
-| Table S3 | `mmc4.xlsx` | Gene-level statistics from the authors’ model |
-| Table S4 | `mmc5.xlsx` | Ordered interactions for the positive group |
-| Table S5 | `mmc6.xlsx` | Ordered interactions for the low group |
-
-The external comparison retrieves GSE163882 from the Gene Expression Omnibus. Step 02 obtains the human PROGENy pathway weights through decoupleR. Step 10 retrieves the GSE176078 reference. Each step reuses existing files after verification. On clusters with restricted outbound access, prepare the software and downloads on an internet-connected Linux host sharing those locations. The [input manifest](config/inputs.tsv) identifies the expected files and hashes. A changed fingerprint stops the affected calculation. Do not bypass it to force a comparison.
-
-### 3. Choose one command
-
-For a **local run**, these are alternatives. Use `local` on a workstation or inside an adequate allocation. Avoid heavy work on a shared login node.
-
-~~~bash
-bash setup_and_run_all.sh local clinical
-bash setup_and_run_all.sh local tables
-~~~
-
-For **Slurm**, submit once from the repository root. The launcher prints a run identifier, job numbers and ready-to-copy monitoring commands. Submission returns before execution finishes. Each dependent job waits for its prerequisites to exit successfully.
-
-~~~bash
-bash setup_and_run_all.sh submit tables
-~~~
-
-<details><summary>Run the spatial data, one slide or everything</summary>
-
-The 16 original archives total about 304.2 GB compressed. Allow at least 330 GB of free space for the archives, selected inputs and temporary work, plus software and caches. Use a persistent filesystem with room for interrupted downloads. The exact record, filename, byte count and source MD5 checksum for each archive appear in `config/slides.tsv`. Alternatively obtain the archives from the [Zenodo community](https://zenodo.org/communities/tdxd-visiumhd/records) and put them directly under your input directory with their original names.
-
-With the original archives in `input_dir`, choose one command below. The complete route also needs the four workbooks.
-
-~~~bash
-bash setup_and_run_all.sh submit pilot
-bash setup_and_run_all.sh submit spatial
-bash setup_and_run_all.sh submit all
-~~~
-
-To have the workflow download the required Zenodo archives, **add the explicit download flag**. The first example retrieves only the B01 archive, about 7.56 GB, if missing. The second can retrieve all 16. The B01 reference is a separate download. Substitute `local` for `submit` to run sequentially.
-
-~~~bash
-bash setup_and_run_all.sh submit pilot --download-slides
-bash setup_and_run_all.sh submit all --download-slides
-~~~
-
-The spatial branch can also be prepared in smaller batches after step 00. The lower-level commands below use the default paths. For custom locations export `INPUT_DIR` and `SOFTWARE_DIR` as absolute paths first.
-
-~~~bash
-source envs/activate.sh base
-bash run.sh fetch-slides B01 B02
-~~~
-
-Retain the archives through step 09. Staging verifies the selected members again when it finds them locally. Registration reads three additional files per audited slide unless those files are already staged and verified.
-
-</details>
-
-### 4. Read the comparison
-
-For `tables` and `all`, inspect `results/06_comparison/comparison.json` after step 06 succeeds. A pass means the calculation recovered the documented agreement **and the documented discrepancies**. In particular, the positive-group comparison should list PSAP and PSAP–GPR37 as paper-only names. A perfect match would require investigation.
-
-| Analysis | Comparison with the paper | What it tests |
-|---|---|---|
-| Figure 1C | Both clinical probabilities round to the printed values | Exact tests on the supplied tissue measurements |
-| Figure 1B | Progression-only events explain the plotted median, while 20.5 months in the text remains unresolved | Sensitivity to a missing event indicator |
-| Figure 5D | 6 of 8 highlighted names match | Aggregation of published positive-group lists |
-| Figure 6A | 25 of 25 match, with 3 retained in every patient omission | Agreement with a legend and dependence on the cohort |
-| Figure S8 | The external comparison rounds to 0.33 | A separate treatment setting |
-| Spatial counts | 16 slide matrices checked, 9 slides audited for registration | Input integrity and coordinate coverage |
-
-The next section gives every step and file. The scientific discussion follows the workflow, including the analyses for which key materials are unavailable.
-
-## The jobs, step by step
-
-Each row links to a Slurm job. The same analysis runs through `local` without a scheduler. The **needs** column lists upstream jobs in the complete run. The separate `pilot` route stages B01 itself and needs only 00. Each job calls the [launcher](scripts/workflow.py) and [shared runner](scripts/step.sh). Resource requests are starting values and include time for installation or file access.
-
-| Step and job | Needs | Task | Hours and minutes / memory | Main destination |
-|---|---|---|---|---|
-| [00 · base](jobs/00_base.sbatch) | — | Install base Python and test | 01:00 / 4 GiB | `.software/base/` |
-| [01 · clinical](jobs/01_clinical.sbatch) | 00 | Clinical measurements and survival | 00:15 / 4 GiB | `results/01_clinical/` |
-| [02 · network](jobs/02_network.sbatch) | 00 | Install R and verify pathway weights | 02:00 / 8 GiB | `input/progeny.csv` |
-| [03 · pathways](jobs/03_pathways.sbatch) | 02 | Gene audit and pathway regression | 00:30 / 6 GiB | `results/03_pathways/` |
-| [04 · ranks](jobs/04_ranks.sbatch) | 02 | Rank aggregation and sensitivity | 00:20 / 4 GiB | `results/04_ranks/` |
-| [05 · external](jobs/05_external.sbatch) | 00 | Independent external cohort | 00:30 / 4 GiB | `results/05_external/` |
-| [06 · comparison](jobs/06_comparison.sbatch) | 01, 03, 04, 05 | Validate comparisons and draw plots | 00:20 / 6 GiB | `results/06_comparison/` |
-| [07 · archives](jobs/07_archives.sbatch) | 00 | Verify and stage slide members | 12:00 / 4 GiB | `input/slides/` |
-| [08 · spatial](jobs/08_spatial.sbatch) | 07 | Count cutoffs and slide summaries | 02:00 / 16 GiB | `results/08_spatial/` |
-| [09 · registration](jobs/09_registration.sbatch) | 07 | Coordinate and image checks | 03:00 / 16 GiB | `results/09_registration/` |
-| [10 · pilot](jobs/10_pilot.sbatch) | 07 or 00 | One-slide cell mixture diagnostic | 04:00 / 16 GiB | `results/10_pilot/` |
-
-<details><summary>00–02 · Set up the software, test the clinical data and obtain pathway weights</summary>
-
-- **00** creates the base environment from `envs/base.txt` or reuses the one under `software_dir`. The tests exercise the scheduler plan, settings, file integrity, Kaplan–Meier examples, date repairs, mask boundaries and known distances. A failure stops dependent jobs.
-- **01** reads `mmc2.xlsx` using [study.py](scripts/study.py). It compares the exact rank tests to full enumeration. [curves.py](scripts/curves.py) reconstructs two event scenarios. In `01_clinical/`, open `clinical.json`, `curve_agreement.json` and `survival_scenarios.png`. The graph explains how one change to censoring affects the median.
-- **02** uses the explicit R environment and two checksum-verified Bioconductor sources. [network.R](scripts/network.R) retrieves weights if `progeny.csv` is absent. The resulting file in `input_dir` must match the recorded fingerprint. The package may use its static fallback. The original authors’ historical network is unknown.
-
-</details>
-
-<details><summary>03–06 · Recalculate and compare the published tables</summary>
-
-- **03** reads Table S3, checks all gene statistics and fits a joint regression using the verified pathway weights. Inspect `03_pathways/dates.csv` for the worksheet cells, `gene_audit.json` for probability and sign checks, and `pathways.csv` for both sets of 14 pathway scores.
-- **04** uses Table S1 to check the list counts in Tables S4 and S5. [rank.R](scripts/rank.R) first combines lists within patient and response, then ranks patients’ contributions together. Inspect `04_ranks/lists.csv`, the full `*_ranks.csv` files, the alternate `*_alphabetical.csv` rankings, and the `*_stability.csv` and `*_omissions.csv` sensitivity summaries. Omission numbers follow order of first appearance within each subtype.
-- **05** fetches the external series matrix and expression table. [external.py](scripts/external.py) joins by sample name and tests the selected groups. The local `05_external/` directory contains `s8.json` and the two columns needed for plotting.
-- **06** checks the run identifier and hashes from 01, 03, 04 and 05 before copying the inputs to a fresh workspace. [compare.py](scripts/compare.py) checks the rerun against transcribed targets. [plots.py](scripts/plots.py) generates the clinical and external comparison, pathway, gene contribution and rank figures. Look in `06_comparison/` for `comparison.json`, `tie_sensitivity.json` and the four figures.
-
-</details>
-
-<details><summary>07–10 · Check the spatial measurements and run the one-slide demonstration</summary>
-
-- **07** uses [inputs.py](scripts/inputs.py) and [slides.tsv](config/slides.tsv). The first staging pass checks each archive’s byte count and published MD5 checksum and extracts eight selected members per slide into `input/slides/`. It checks each member’s SHA-256 fingerprint against [members.tsv](config/members.tsv). No clinical workbook is needed.
-- **08** uses [spatial.py](scripts/spatial.py) to compare counts, gene and barcode order, positions and reported metrics. `08_spatial/` contains `slides.csv`, `retention.csv` and the exploratory `whole_slide.csv` and `image_sensitivity.csv` tables.
-- **09** uses [registration.py](scripts/registration.py) to read the three extra files per slide listed in [registration.tsv](config/registration.tsv). It compares position formats, tissue masks and image coordinate systems. Inspect `09_registration/registration.csv`. A coordinate inside an instrument image cannot identify a specimen.
-- **10** uses [pilot.py](scripts/pilot.py) with B01 and a breast cancer reference. It estimates cell mixtures and compares two rules for image coverage. See `10_pilot/pilot.json` for the diagnostic and `pilot_smoothed.parquet` for local smoothed proportions. It cannot replace the missing fragment-level calculations.
-
-</details>
-
-<details><summary>Expected folders in a clone and files after a complete run</summary>
-
-Git tracks the source, configuration, diagram and empty directory markers. Each `.gitkeep` represents a place to write files. The analytical outputs in this example appear only after execution. The diagram has its own [regeneration script](scripts/make_workflow_figure.py) using Python and the `rsvg-convert` program. You do not need that program to run the analysis.
-
-~~~text
-.
-├── README.md, README.html
-├── setup_and_run_all.sh, run.sh
-├── settings.yaml, settings.local.yaml.example
-├── config/                 file manifests and checksums
-├── envs/                   installation scripts and package versions
-├── scripts/                analysis and workflow code
-├── tests/                  launcher and scientific tests
-├── jobs/                   00_base.sbatch through 10_pilot.sbatch
-├── figures/                fig_workflow.png and fig_workflow.svg
-├── .software/              base/, r/, spatial/
-├── input/                  workbooks, public downloads, slides/, registration/
-├── logs/                   job logs and snapshots
-└── results/
-    ├── 01_clinical/         clinical.json
-    ├── 03_pathways/         gene_audit.json
-    ├── 04_ranks/            Positive_ranks.csv
-    ├── 05_external/         external_plot.csv
-    ├── 06_comparison/       comparison.json
-    ├── 08_spatial/          slides.csv
-    ├── 09_registration/     registration.csv
-    └── 10_pilot/            pilot.json
-~~~
-
-The two full Slurm rehearsals used local copies of verified archives, staged members, pathway weights and public expression files. All 30 analytical files in the eight results folders matched the earlier calculations byte for byte. These checks cover the scientific outputs and reuse of existing data. Download time and network access depend on your site.
-
-Each numbered results directory also contains `run.json` after a successful job. Files under the software, input, log and results directories stay local. A job writes its script snapshot, start and finish markers, node, run identifier and output to its own timestamped log directory. The `success` file appears only on completion.
 
 </details>
 
@@ -236,186 +486,22 @@ The older `run.sh` interface and `jobs/run.sbatch` remain available for individu
 
 </details>
 
-## Scientific interpretation
-
-The following sections explain what each analysis contributes to the study. Two-digit step numbers refer to the jobs above. Read the sections in any order.
-
-### The study and its treatment groups
-
-Trastuzumab deruxtecan (T-DXd) is an antibody–drug conjugate. The antibody recognises human epidermal growth factor receptor 2 (HER2). A linker connects it to a toxic payload. The paper examines several points where delivery or action might differ between specimens.
-
-- **Target distribution.** A tumour with positive cells distributed throughout might expose nearby cells to released drug. The authors call this the bystander effect. Their spatial statistics ask whether expression of ERBB2, the gene encoding HER2, clusters locally.
-- **Access and release.** A vessel provides a possible route into the tissue. The paper measures distance to estimated vessel boundaries. It also asks whether ERBB2 overlaps spatially with the genes encoding cathepsins B and L, enzymes involved in linker cleavage. Expression and proximity are indirect measurements of these processes.
-- **Cell signalling.** Cells might survive exposure through other signalling pathways. The authors compare gene statistics and predicted communication between nearby cells, highlighting amphiregulin (AREG) and the epidermal growth factor receptor (EGFR).
-
-The authors called a pretreatment specimen sensitive if the patient had a complete or partial response or stable disease lasting more than six months. They classified pretreatment specimens from patients with primary refractory disease and specimens obtained after progression on treatment as resistant. These labels describe treatment history and response. They do not imply that every cell in a specimen responds the same way.
-
-The study includes 13 patients, 20 specimens and 18 specimens after quality exclusions. The authors report 46 fragments. The HER2-positive and HER2-low groups contain eight and five patients respectively. A patient can supply both sensitive and resistant specimens. A fragment contains many square measurement units called bins. Millions of bins do not provide millions of independent patient observations.
-
-### What the authors supplied
-
-Steps 01, 05 and 07–10 start from public measurements or reference data. Steps 03 and 04 use published intermediate tables. They check the calculations after those tables were made. Neither table enters the spatial reconstruction.
-
-<details><summary>Which upstream scripts exist, and what does this repository implement?</summary>
-
-The numbering below follows the authors’ source files. The workflow in this repository uses independently written code and leaves the upstream repository unchanged.
-
-| Upstream material | Available starting point | What runs here |
-|---|---|---|
-| Clinical and external comparisons | Table S1 and public expression measurements. No complete figure-generation workflow. | Independent rank tests, graphical survival scenarios and external sample selection |
-| Notebooks 1–2 | Quality filtering and label merges. The original annotated objects and splitting program are missing. | Matrix validation, counts under both threshold rules and a registration audit |
-| Notebook 3 and its helper | Filtering code. The original cell estimates and full annotation workflow are missing. | A new B01 cell mixture calculation and median filter using the public reference |
-| Notebooks 4–5 | Spatial statistics and vessel calculations. Reviewed regions are missing. | A pooled B01 distance diagnostic only |
-| Notebooks 6–8 | Grid conversion, overlap code and a call to a separate drug model | No fragment-level overlap result or simulation. The drug model itself is missing. |
-| Script 9 | Gene model and pathway inference. Table S3 contains the gene statistics. | Independent gene checks and pathway regression using those statistics |
-| Notebook and script 10 | Spatial communication and aggregation code. Tables S4–S5 contain ordered lists. | New aggregation from those lists and sensitivity to ties and patient inclusion |
-| Notebook 11 | Statistical analysis code that expects precomputed endpoints | No patient model without a verified table of fragment endpoints |
-
-A calculation can run correctly on a slide even when the patient comparison remains impossible. For example, a known coordinate pair lets us check a distance in micrometres. A comparison by response also needs to establish which tumour and vessel regions came from the same specimen.
-
-</details>
-
-### 01 · Clinical results and the survival discrepancy
-
-For Figure 1C, nine sensitive and six resistant tissue measurements had amplification data. These observations include repeat specimens from the same patient. The two-sided Mann–Whitney tests compare ranks. Enumerating all 5,005 ways to allocate 15 ranks to groups of nine and six confirmed the exact probabilities returned by the statistical software.
-
-| Measurement | Sensitive median | Resistant median | Recomputed p | Printed p |
-|---|---|---|---|---|
-| HER2 to CEP17 ratio | 4.37 | 1.75 | 0.775624 | 0.776 |
-| HER2 copy number | 9.4 | 5.575 | 0.606993 | 0.607 |
-
-The first measurement uses a chromosome 17 reference probe (CEP17). The data provide little evidence for a difference in these two measures. They do not establish equivalence. Seven of eight HER2-positive patients and four of five HER2-low patients met the response definition. For stable disease we used the recorded progression-free time to check the six-month criterion.
-
-<details><summary>Why 23.0 months can appear in the figure and why 20.5 remains unexplained</summary>
-
-Table S1 gives progression-free times and reasons for stopping treatment. The original event indicators are unavailable. As a diagnostic assumption we counted a recorded progression as an event and censored the ongoing treatment and the pneumonitis stop. The Kaplan–Meier estimate then first reaches or crosses 50% at **23.0 months** in the positive group and **5.46 months** in the low group. This agrees with the graph’s 23.0 and 5.5 months after rounding.
-
-The positive curve has six downward steps and two visible censor marks, near 11.6 and 30.5 months. The low curve has five downward steps. All reconstructed step times are within 0.05 months of the values visually transcribed from Figure 1B. The plotting comparison uses the same graph that motivated the scenario, so this is an explanation of the figure. It cannot verify event status independently.
-
-Counting the pneumonitis stop as an event instead gives 18.32 months at first crossing and 20.66 months using the midpoint of a plateau at exactly 50%. We enumerated all 128 positive-group event patterns with ongoing treatment censored. Neither convention yielded the **20.5 months** in the text from the supplied times. The patterns are logical possibilities with no assigned probabilities. We made no survival significance test. The table has five patients with pre- and post-treatment specimens before exclusions and three after exclusions. The paper’s text mentions four.
-
-</details>
-
-### 07–10 · Spatial measurements
-
-The pilot uses the [GSE176078 breast cancer reference](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE176078). One reference calculation used about 5.83 GiB of peak process memory. A 16 GiB allocation gives headroom for this pilot. Large archives are read sequentially, so download and storage throughput affect the runtime considerably.
-
-Each bin corresponds to an 8 µm square. We check the matrix against the gene list, barcode list, positions and reported summary metrics, then keep raw integer counts. The Methods retain bins with **at least ten** counts. The published plotting notebook uses **more than ten**. Across all deposited matrices, including excluded material, 4,665,743 meet the first definition and 4,569,505 meet the second. Exactly 96,238 bins account for the gap.
-
-Only one of the eleven eligible single-tissue slides retains 90% or more of deposited tissue bins under the strict rule. The authors’ Figure S13 uses sample-specific inputs. Reproducing it requires knowing which bins belonged to each core before applying a threshold. The later position files supply the same coordinates and tissue flags, with no extra core labels.
-
-**Image coverage.** On the four shared slides and six slides with image exceptions, counting the overlap once gives nine slides. We checked 6,320,196 grid positions. Of the retained bins, 13,609 centres fall outside at least one microscope image. All 13,609 of those centres project into the separate CytAssist instrument images with the supplied coordinate transforms. This establishes where their centres fall. It does not establish whether the bins contain tissue or whose tissue they contain.
-
-<details><summary>Two exploratory checks that do not require the reviewed fragment labels</summary>
-
-**Whole-slide expression.** On the eleven eligible single-tissue slides we summed counts across all cell types, divided by the total count in the same bins and multiplied by one million. We repeated this using only centres inside both microscope images. The largest absolute percentage change across the four genes on eleven slides was 0.58% for CTSL on B10. Whole-slide averages can conceal local effects. They cannot substitute for a tumour-specific comparison.
-
-**Cell mixtures and distance.** For B01 the cell annotation method TACCO uses the expression profiles of 100,064 reference cells to estimate nine cell-type proportions in each retained bin. We applied one missing-aware three-by-three median pass. Otsu’s method separates each estimated abundance into two classes. Binary erosion identifies the edge of the high-abundance class. We converted coordinates to micrometres and measured from each tumour-class bin to the nearest endothelial edge, checking a sample by direct distance calculations.
-
-| B01 input | Bins | Estimated tumour bins | Vessel edge bins | Mean distance in µm |
-|---|---|---|---|---|
-| All retained | 130,966 | 52,780 | 24,516 | 10.750 |
-| Inside both images | 130,948 | 52,777 | 24,509 | 10.746 |
-
-Both calculations use one pooled slide and the same initial cell estimates. Pooling mixes normal and tumour strips when setting thresholds. A nearest edge can even lie on the other side of an empty gap. The small difference between the two means only tests the influence of image coverage here. We do not estimate a patient response effect from these numbers.
-
-</details>
-
-### What the spatial files cannot tell us
-
-The [authors’ code at the inspected commit](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2) starts with annotated files. The deposit supplies earlier Space Ranger outputs. Notebook 2 uses pre-existing cluster labels and manually merges selected pieces. The original splitting program, curvsplit, and the reviewed assignments are unavailable. On B01 a reconstruction based on the Methods joined visibly distinct strips and divided smaller regions into many pieces. We did not accept these boundaries or adjust the method until the number matched Table S1.
-
-A slide identifier and barcode locate a measurement. A core identifier links it to a specimen. A reviewed fragment identifier defines the area within which a tumour mask, vessel edge or neighbourhood is measured. These links serve different purposes. Missing any one can change the question being tested. B13–B16 have two specimens each, including every resistant HER2-low specimen. Assigning a patient from the order of names in an archive or from a similar-looking expression pattern would make the result unreliable.
-
-| Paper section | Measurement or claim | Why it cannot be evaluated fully here |
-|---|---|---|
-| Figures 2B–C | Higher tumour ERBB2 in the positive group and lower expression in its resistant specimens | Tumour-specific pooled expression requires the reviewed fragments and cell masks |
-| Figures 2E–F, S3 and S14 | More dispersed ERBB2 in sensitive tissue | Moran’s I and Geary’s C depend on which bins are neighbours inside each tumour region |
-| Figures 3B and S4 | Greater distance to vessels in resistant tissue | The B01 diagnostic cannot provide the patient-level comparison |
-| Figures 3D and S5 | Less overlap of ERBB2 with cathepsin genes in resistant low-group tissue | The 55 µm grid and overlap components need the original fragment area and specimen key |
-| Figures 3F and S15 | Lower predicted tumour-to-neighbouring-tissue payload ratio in resistant low-group tissue | The distribution engine and its complete specification are unavailable. A replacement pharmacokinetic model would be a separate research project. |
-| Figure 4 and Table S2 | Staining comparison across 65 regions from ten patients, reported p = 0.006 | Individual cell coordinates and region measurements are missing. A reported regional p-value is insufficient to repeat patient adjustment. |
-| Figures 5E–G, 6 and S10 | Cell-specific signalling and expression | The interaction lists support a rank comparison only. Cell annotations, helper functions and original region membership are incomplete. |
-| Figures 7, S11 and S12 | Vessel distances increased by 12.8%, 17.9% and 33.4% in three pairs. The authors also examined immune composition and late-specimen exclusions. | The response models need the same missing fragment-level endpoints and region definitions |
-| Figures S6 and S9 | Independent trial and cell-viability experiments | The separate spatial cohort and raw cell-assay replicates are unavailable |
-
-The missing part most likely to unlock several analyses is a de-identified table keyed by slide and barcode with pre-filter core membership, inclusion in the quality-control denominator, reviewed fragment ID and exclusion status, together with a core-to-specimen key.
-
-### 03 · From gene statistics to pathways
-
-The authors modelled expression in tumour regions, accounting for repeated fragments from a patient. We start downstream, with the gene statistics in Table S3. Positive t statistics indicate higher modelled expression in resistant fragments. They are not new effect estimates from the whole-slide counts.
-
-For each of the two clinical groups, all 18,085 rows passed a sign check between the effect and t statistic. Recomputing Benjamini–Hochberg adjustments from the published probabilities gave a largest absolute difference of 6.44e-15. No individual gene met an adjusted 0.05 threshold. A pathway can still show a signal if many genes change together.
-
-| Pathway | Positive group score | Adjusted p | Low group score | Adjusted p |
-|---|---|---|---|---|
-| Androgen | -1.811 | 0.133 | 0.087 | 0.931 |
-| EGFR | 4.439 | 4.23e-05 | 3.884 | 0.000361 |
-| Estrogen | 0.215 | 0.83 | 4.020 | 0.000273 |
-| Hypoxia | -1.672 | 0.147 | 1.311 | 0.222 |
-| JAK-STAT | -4.888 | 7.2e-06 | 7.364 | 1.3e-12 |
-| MAPK | 3.394 | 0.00242 | 2.378 | 0.0349 |
-| NFkB | -0.377 | 0.824 | -0.317 | 0.809 |
-| PI3K | 6.167 | 9.98e-09 | -2.084 | 0.0521 |
-| TGFb | -1.773 | 0.133 | 7.586 | 4.85e-13 |
-| TNFa | 0.292 | 0.829 | 3.168 | 0.00359 |
-| Trail | 2.019 | 0.122 | -3.388 | 0.00198 |
-| VEGF | -1.468 | 0.199 | 1.917 | 0.0704 |
-| WNT | 1.851 | 0.133 | 2.089 | 0.0521 |
-| p53 | -1.158 | 0.314 | 2.100 | 0.0521 |
-
-The authors highlight PI3K and EGFR in the positive group. Both scores are positive and pass the adjusted threshold there. EGFR also has a positive score in the low group. The gene encoding its ligand amphiregulin has t = 3.365 in the positive group and 0.592 in the low group. The low-group WNT, vascular endothelial growth factor and hypoxia scores are positive with adjusted probabilities above 0.05. Comparing separate group scores does not directly test a difference between groups.
-
-<details><summary>How the date error and pathway background are handled</summary>
-
-We read the original Excel cell types and serial values. Twenty of the 28 date cells can be mapped to DEC1 or MARCH3 through MARCH11 using the measured gene panel. March 1 could mean MARC1 or MARCH1. March 2 could mean MARC2 or MARCH2. These eight ambiguous rows retain anonymous cell keys. Neither the candidate names nor the anonymous keys have exact matches in the weight table. We preserve their observed statistics in the regression background.
-
-For each group a joint linear regression predicts gene t statistics from the 14 pathway weight columns and an intercept. We matched 6,651 of 7,000 nonzero weights by literal symbol. Unmatched genes receive zero weights. The score is the coefficient divided by its standard error. We adjust across the 14 tests within each group. During development we verified all 28 scores to within 2 × 10⁻¹² against a separate decoupleR calculation. The distributed workflow fits the model in Python. It uses decoupleR for network retrieval and does not repeat this independent validation. This checks the calculation on the same inputs. The original authors’ network snapshot and raw fragment-level statistics cannot be recovered from this check.
-
-</details>
-
-### 04 · Which interactions move up the ranking?
-
-The paper infers candidate communication around tumour borders. Tables S4 and S5 supply 4,932 ordered entries in 46 lists. We checked list counts by patient, response and subtype against Table S1. We do not know the precise spatial identity of each row.
-
-We first combine lists within a patient and response using robust rank aggregation. A patient with both specimen types can contribute to both arms. We then aggregate patients in each arm. A smaller numerical rank means greater prominence. To qualify, the resistant score must be below 0.05, the sensitive score at least 0.05 and the resistant rank smaller.
-
-- **Figure 5D.** We select 11 names for the positive group. Among the first eight, 6 match the plotted names. PSAP and PSAP–GPR37 have resistant scores of 0.199 and 0.193. Their ranks improve, but their scores miss the threshold. EGF and GAS6–MERTK appear in the rerun’s first eight.
-- **Figure 6A.** Both low-group sets match the published legend, including the split into 13 and 12. The three vascular endothelial growth factor pairs and three platelet-derived growth factor pairs improve in the low group. In the positive group all six lose prominence, as plotted in Figure S7C–D. The caption describes the opposite direction.
-- **Sensitivity to ties.** Alphabetically ordering exact ties after combining multiple lists within patients changed the final selection. The positive group went from 11 to 13 selected names, with 9 in common. The low group went from 25 to 31 selected names, with 25 in common. The ordering of tied names can therefore affect which signals pass the threshold.
-
-#### How much does one patient matter?
-
-We removed each patient in turn, including all their sensitive and resistant lists together. We then recomputed both ranking stages and counted which names still met the original rules. An interaction absent from both remaining arms cannot qualify.
-
-| Group | Patients omitted one at a time | Selected with all patients | Original names retained per run | Original names retained in every run | Runs selecting AREG–EGFR |
-|---|---|---|---|---|---|
-| Positive | 8 | 11 | 6–11 | 5 | 5 of 8 |
-| Low | 5 | 25 | 8–25 | 3 | 0 of 5 |
-
-An independent Python calculation starting from the same within-patient orders confirmed the selection frequencies for all 844 group-by-name combinations. A close match to a printed list can coexist with substantial dependence on which patients contributed. Each omission can change the number of lists, the names available for ranking and the scores. These counts describe sensitivity to patient inclusion. They are neither confidence levels nor independent tests of a drug mechanism.
-
-<details><summary>What the scores mean</summary>
-
-Robust rank aggregation asks how surprising an item’s ordered positions across lists would be under random ordering. A singleton retains its original order in the first stage. We use the package’s tie ordering there and average tied ranks in the final comparison. An absent name receives the arm size plus one as its rank and 1.5 as a placeholder score. This placeholder is not a probability.
-
-The original grouping key is missing, so there may be other valid ways to group lists. The comparison cannot identify the reason for the two different labels. We preserve the full union of names. We did not reproduce a plotting-only row removal based on an unexplained difference of −304. The ranking does not directly demonstrate signalling between cells.
-
-</details>
-
-### 05 · External comparison
-
-[Series GSE163882](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE163882) contains pretreatment expression measurements from a separate neoadjuvant treatment setting. We matched all 222 samples by name, then selected HER2-positive samples negative for both oestrogen and progesterone receptors. Median amphiregulin expression was 0.165 transcripts per million in 18 complete responses and 0.59 in eight specimens with residual disease. The two-sided rank test gives p = 0.329946, which rounds to the printed 0.33.
-
-The direction agrees with Figure S8. The comparison provides no statistically significant evidence at the 0.05 level. It cannot establish a treatment-specific mechanism for T-DXd. The test uses raw deposited values and a tie correction. For display we use log base two of one plus the expression value, an interpretation of the displayed scale.
-
 <details><summary>Glossary and sources</summary>
 
 - **HER2** is human epidermal growth factor receptor 2. ERBB2 is its gene. EGFR is epidermal growth factor receptor.
 - **AREG** is amphiregulin. The gene symbols for cathepsin B (CTSB) and cathepsin L (CTSL) appear in the whole-slide check.
 - **PI3K** denotes phosphoinositide 3-kinase. The pathway labels include mitogen-activated protein kinase (MAPK), Janus kinase (JAK), signal transducer and activator of transcription (STAT), the Wingless-related signalling family (WNT) and vascular endothelial growth factor (VEGF). PROGENy is the pathway weight collection.
 - **PSAP** denotes prosaposin. GPR37 is G protein-coupled receptor 37. Other labels include epidermal growth factor (EGF), growth arrest specific 6 (GAS6) and the Mer receptor tyrosine kinase (MERTK).
+- **PDGFB** is the gene encoding the B chain of platelet-derived growth factor. **COMMOT** is the authors’ tool for inferring cell communication from spatial data.
 - The annotation tool (TACCO) estimates the contributions of reference cell types to observed expression. A spatial bin can contain material from several cells.
+- **CEP17** is a chromosome 17 reference probe. The HER2/CEP17 ratio compares the numbers of signals from the two probes.
+- **Censoring** means that follow-up stops without an observed event. A Kaplan–Meier curve estimates the proportion still event-free over time.
+- **GEE** stands for generalised estimating equations, a way to account for correlated observations. **β** is a fitted coefficient and **SE** its standard error. A Wald test compares the coefficient with zero relative to this uncertainty.
+- **Adjusted p** accounts for testing many hypotheses together. We use the Benjamini–Hochberg procedure to control the false discovery rate. A **t statistic** expresses an estimate relative to its uncertainty.
+- **TGFb** denotes transforming growth factor beta, **TNFa** tumour necrosis factor alpha and **NFkB** nuclear factor kappa B. TRAIL is the tumour necrosis factor-related apoptosis-inducing ligand.
+- **GEO** is the Gene Expression Omnibus. A GSE identifier refers to a series of deposited samples. **TPM** means transcripts per million.
+- A **core** is a tissue sample on a slide. A **fragment** is a separately analysed piece. A barcode identifies a spatial bin on a slide. **ROI** means region of interest.
+- **Slurm** schedules computational jobs. A **YAML** settings file stores options such as folder locations. **CSV** and **TSV** are text tables with comma and tab separators, respectively.
 - Storage is quoted in decimal gigabytes (GB) and memory in binary gibibytes (GiB). A file fingerprint uses the Secure Hash Algorithm (SHA) with 256 bits. Each local job has an identifier (ID).
 - **T-DXd** is trastuzumab deruxtecan. The time stamp uses Eastern Standard Time (EST).
 - Primary sources are [Park et al. and the supplement](https://doi.org/10.1016/j.xcrm.2026.103177), the [upstream code](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2), the [spatial archives](https://zenodo.org/communities/tdxd-visiumhd/records), [reference cells](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE176078) and [external expression cohort](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE163882). Cite the study and data sources when using this workflow. The upstream scripts and paper figures are not redistributed here.

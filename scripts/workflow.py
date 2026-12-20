@@ -126,12 +126,7 @@ def main():
     if args.download_slides and not any(n in (7,10) for n,_ in steps):
         parser.error('This route does not use slides')
     if args.mode!='plan':
-        required=set()
-        for n,_ in steps:
-            required.update({1:[2],3:[4],4:[2,5,6],6:[2,4]}.get(n,[]))
-        missing=[f'mmc{k}.xlsx' for k in sorted(required) if not (Path(cfg['input_dir'])/f'mmc{k}.xlsx').is_file()]
-        if missing:
-            parser.error('Place these original workbooks in input_dir first: '+', '.join(missing))
+        # Codex | 2026-12-20 14:45 Montréal | Tasks fetch missing workbooks after setup.
         if not args.download_slides and any(n in (7,10) for n,_ in steps):
             import csv
             with (ROOT/'config/slides.tsv').open() as fp:
