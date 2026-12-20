@@ -1,0 +1,26 @@
+# Codex | 2026-12-20 08:42 Montréal
+*
+!*/
+!.gitignore
+!README.md
+!README.html
+!scripts/*.py
+!scripts/*.R
+!tests/*.py
+!docs/*.md
+!config/*.tsv
+!envs/*.txt
+!jobs/*.sbatch
+!run.sh
+data/
+input/
+output/
+results/
+logs/
+.venv/
+__pycache__/
+!envs/*.sha256
+!envs/*.sh
+!scripts/*.sh
+!CITATION.cff
+.software/

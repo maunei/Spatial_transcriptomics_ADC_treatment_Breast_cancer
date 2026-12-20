@@ -1,0 +1,10 @@
+# Codex | 2026-12-20 08:42 Montréal | Source inventory
+file	sha256	url
+mmc2.xlsx	055feab2bd21b695eb4881f5c316d95b6e48d16d796f7267bb9ea4977d09ef92	https://doi.org/10.1016/j.xcrm.2026.103177
+mmc4.xlsx	42e2410b4f4bbd876f13e4088bf9a176becc99b4c1d8fde2939eb5b30856d460	https://doi.org/10.1016/j.xcrm.2026.103177
+mmc5.xlsx	b222208622827e580cf8ede4ec09ad33bdd65ea24f2022e4cea11879b80c89bb	https://doi.org/10.1016/j.xcrm.2026.103177
+mmc6.xlsx	43564e23460b955e696ab857a31e257d4705a507a76855b36d3bd853b1c3ce87	https://doi.org/10.1016/j.xcrm.2026.103177
+GSE163882_series_matrix.txt.gz	2f4ac77047e853b5ee25c3c2c53231cce3f3809612210393b63271999d0e060a	https://ftp.ncbi.nlm.nih.gov/geo/series/GSE163nnn/GSE163882/matrix/GSE163882_series_matrix.txt.gz
+GSE163882_all.data.tpms_222Samples.csv.gz	b3b6eee8efb07449e4007ba0f476f67b640488d1064b0bff22eea63a5a43fd18	https://ftp.ncbi.nlm.nih.gov/geo/series/GSE163nnn/GSE163882/suppl/GSE163882_all.data.tpms_222Samples.csv.gz
+GSE176078_Wu_etal_2021_BRCA_scRNASeq.tar.gz	c64894a9d50ec8af645b97e3e2685bde9389da24ef0004e9f66f9114c6474f57	https://ftp.ncbi.nlm.nih.gov/geo/series/GSE176nnn/GSE176078/suppl/GSE176078_Wu_etal_2021_BRCA_scRNASeq.tar.gz
+progeny.csv	ca0ae1ae4d3f6717ed126a6d6443f0a45c8ba515056d1b2befc9b3ce3b88f2e9	R
