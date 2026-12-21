@@ -2,7 +2,7 @@
 
 **An independent reproduction of Park et al., *Spatial transcriptomics uncovers pharmacokinetic and tumor-intrinsic determinants of resistance to trastuzumab deruxtecan in breast cancer*, [Cell Reports Medicine 7, 103177 (2026)](https://doi.org/10.1016/j.xcrm.2026.103177).**
 
-Under human direction, Claude Science developed the initial plan. Codex led the reproduction, wrote and ran the analysis code, and prepared this report. Agy provided independent review. Project owner’s model labels are **Claude Sonnet 5.5 (high)** for Claude Science, **Codex GPT-6.3-Astra High** for Codex and **Antigravity/Gemini Neon (High)** for agy.
+Under human direction, Claude Science developed the initial plan. Codex led the reproduction and wrote and ran the analysis code. Agy provided independent review. Project owner’s model labels are **Claude Sonnet 5.5 (high)** for Claude Science, **Codex GPT-6.3-Astra High** for Codex and **Antigravity/Gemini Neon (High)** for agy.
 
 ## What did the paper find?
 
