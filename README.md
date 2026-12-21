@@ -2,7 +2,7 @@
 
 **An independent reproduction of Park et al., *Spatial transcriptomics uncovers pharmacokinetic and tumor-intrinsic determinants of resistance to trastuzumab deruxtecan in breast cancer*, [Cell Reports Medicine 7, 103177 (2026)](https://doi.org/10.1016/j.xcrm.2026.103177).**
 
-Codex · 2026-12-20 20:39 EST · Montréal · Under human direction, with planning by Claude Science and independent review by agy. Project owner’s model labels are **Claude Sonnet 5.5 (high)** for Claude Science, **Codex GPT-6.3-Astra High** for Codex and **Antigravity/Gemini Neon (High)** for agy.
+Codex · 2026-12-20 22:16 EST · Montréal · Under human direction, with planning by Claude Science and independent review by agy. Project owner’s model labels are **Claude Sonnet 5.5 (high)** for Claude Science, **Codex GPT-6.3-Astra High** for Codex and **Antigravity/Gemini Neon (High)** for agy.
 
 Trastuzumab deruxtecan (T-DXd) carries a drug to cells displaying human epidermal growth factor receptor 2 (HER2). Park and colleagues asked why measuring how much HER2 a tumour has might miss part of the story. Can the drug reach the tumour cells from a nearby vessel? Are the cells that can release the drug close enough to expose their neighbours? Which signals might help cells survive?
 
@@ -10,7 +10,7 @@ The authors studied **13 patients, 20 specimens and 46 tissue fragments**. We re
 
 **[From a breast biopsy to a published figure](AUTHORS_WORKFLOW.md)** · [Download the illustrated HTML edition](AUTHORS_WORKFLOW.html)
 
-Follow Park and colleagues from the patient record and tissue section to the figures. The guide explains what each experiment measured, [which original observations and decisions are missing](AUTHORS_WORKFLOW.md#essential) and [which files each author script reads and produces](AUTHORS_WORKFLOW.md#scripts). It shows why we can recover the AREG point in Figure 5B but need the original fragment measurements for Figure 5F.
+Start with [Patient 1’s two biopsies](AUTHORS_WORKFLOW.md#clinic). Follow four example locations from a count matrix to a tumour measurement, then trace [how Table S3 becomes Figure 5A](AUTHORS_WORKFLOW.md#genes). Each step names the files the authors used or produced, what is available and what we could test. The guide ends with [the missing records](AUTHORS_WORKFLOW.md#essential) and [a reference for the authors’ scripts](AUTHORS_WORKFLOW.md#scripts).
 
 | What the paper reports | What this workflow finds | Starting material |
 |---|---|---|

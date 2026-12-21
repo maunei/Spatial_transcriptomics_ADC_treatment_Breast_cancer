@@ -1,116 +1,28 @@
 # From a breast biopsy to a published figure
 
-Codex · 2026-12-20 20:39 EST · Montréal · Under human direction, with planning by Claude Science and independent review by agy. Project owner’s model labels are **Claude Sonnet 5.5 (high)** for Claude Science, **Codex GPT-6.3-Astra High** for Codex and **Antigravity/Gemini Neon (High)** for agy.
+Codex · 2026-12-20 22:16 EST · Montréal · Under human direction, with planning by Claude Science and independent review by agy. Project owner’s model labels are **Claude Sonnet 5.5 (high)** for Claude Science, **Codex GPT-6.3-Astra High** for Codex and **Antigravity/Gemini Neon (High)** for agy.
 
-**How did Park and colleagues turn tissue into evidence about treatment resistance?** They combined clinical histories with measurements of where genes were expressed in each biopsy. The decisive step was linking every measured location to the right piece of tissue and every piece to the right clinical history. The public files preserve many measurements on either side of that step. They leave some of the links unspecified.
+Patient 1 contributed two biopsies. One was collected before treatment and the other after the cancer progressed. The team measured gene expression in both. To compare them, the investigators had to find the pieces of tissue belonging to each biopsy, locate the tumour within each piece and decide which measurements to combine. The second biopsy shared a slide with tissue from **a different patient**.
 
-The clearest example is a slide carrying tissue from two people. One specimen was sensitive and the other resistant. We can open the slide, count RNA molecules and locate them on the image. Which counts should enter each response group? The archive names both specimens. It does not identify the owner of each location. A reliable answer requires the study team’s annotation.
+That detail explains much of what we could reproduce. We can open that slide and locate the genes. We cannot reliably assign the measurements to the two patients from the archive name alone. Further along in the analysis, the authors published tables that let us pick up the calculation again. This guide follows the measurements through those steps, including what information is lost each time a result is summarized.
 
-This guide follows the authors’ scientific workflow as reconstructed from [the paper](https://doi.org/10.1016/j.xcrm.2026.103177), its [supplementary figures](https://ars.els-cdn.com/content/image/1-s2.0-S266637912600594X-mmc1.pdf), [deposited data](https://zenodo.org/communities/tdxd-visiumhd/records) and [published code](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2). We distinguish what the Methods describe, what the code actually reads and writes, and what our analysis could check. A **fundamental record** preserves something we cannot infer uniquely, such as whose tissue was mounted on a slide. A **derived file** records a calculation, such as the estimated tumour map. A derived file can be an essential input to the next script. Script numbers here belong to **Park and colleagues**. Our own job numbers appear in the [reproduction README](README.md).
+[Clinical records](#clinic) · [Spatial experiment](#slides) · [Tissue identities](#identity) · [Cell maps](#maps) · [Expression and distances](#measure) · [Gene statistics](#genes) · [Communication](#signals) · [Staining](#staining) · [Missing records](#essential) · [Files and scripts](#scripts)
 
-[What the study team would need to supply](#essential) · [How the scripts fit together](#scripts) · [Where the supplementary tables enter](#tables) · [Figure comparisons](FIGURE_COMPARISONS.md)
+**How to read the filenames.** Linked author programs are the actual files in the [published code revision](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2). A filename that the code writes tells us what the next step expects. We say explicitly when the file itself was unavailable. Names marked **proposed** are ours, to describe information missing from the release. **Our check** identifies the starting point, result and limit of our reproduction. Our own output paths begin with `results/`.
 
-<details><summary>Jump to a stage in the experiment</summary>
+![The study starts with tissue and clinical records. Original tissue assignments connect these observations to cell maps. The analysis branches into distances, gene expression and predicted interactions. Tables S3 to S5 let readers resume two branches downstream.](figures/authors_workflow.png)
 
-1. [Patients and biopsies](#step-1)
-2. [Spatial counts](#step-2)
-3. [Specimen links](#step-3)
-4. [Cell maps](#step-4)
-5. [Fragment measurements](#step-5)
-6. [Genes and pathways](#step-6)
-7. [Interactions](#step-7)
-8. [Patient comparisons](#step-8)
-9. [Other experiments](#step-9)
+<a id="clinic"></a>
 
-</details>
+## 1. A patient can contribute to both sides of the comparison
 
-![The clinic supplies treatment labels and the experiment supplies spatial counts. The missing specimen and fragment assignments precede tumour maps, distance measurements, gene statistics and interaction lists.](figures/authors_workflow.png)
+Trastuzumab deruxtecan (T-DXd) carries a drug on an antibody directed against human epidermal growth factor receptor 2 (HER2). [Park and colleagues](https://doi.org/10.1016/j.xcrm.2026.103177) asked why some breast tumours resist treatment. The amount of HER2 is one possibility. The distance the drug travels from a vessel, the distribution of its target and the signals that help cells survive offer other explanations.
 
-<a id="step-1"></a>
+At the clinic, the investigators recorded what happened during treatment. The team knew when each biopsy was taken, how the patient responded and when the disease progressed. They classified pretreatment tissue as sensitive after a complete or partial response or stable disease lasting more than six months. Pretreatment tissue from a patient with primary refractory disease and tissue obtained after progression on treatment entered the resistant group. This explains how two specimens from one person can carry different response labels.
 
-## 1. Start with the patient, then the specimen
+The published record is [`mmc2.xlsx`](https://ars.els-cdn.com/content/image/1-s2.0-S266637912600594X-mmc2.xlsx) · Table S1. Characteristics of patients and samples included for spatial transcriptomics analysis. Open `mmc2.xlsx` at row 3. Patient 1’s best response is recorded as SD (stable disease), and the progression-free interval is 13.39 months. That explains why the pretreatment specimen met the study’s sensitivity rule. The first two columns distinguish `Tissue_id` from `Patient_id`. The clinical and pathology observations came first. Other columns, including the number of fragments that survived review, could only be filled in later. **The first supplementary table already mixes original observations with results of the spatial analysis.**
 
-Trastuzumab deruxtecan (T-DXd) combines an antibody directed against human epidermal growth factor receptor 2 (HER2) with a drug that can kill cells. Two tumours can have similar amounts of HER2 and still differ in how the drug reaches its target. How far must it travel from a blood vessel? Is the target concentrated in one patch or spread across the tumour? Are genes associated with releasing the drug expressed nearby? Could other signalling pathways help cells survive?
-
-To ask these questions, the investigators needed two kinds of evidence for each biopsy. The treatment record tells them what happened to the patient. The tissue measurements tell them what was present in that particular specimen. A spatial map alone cannot establish response.
-
-The study followed **13 patients** who contributed **20 specimens**. After quality exclusions, **18 specimens** contributed **46 analysed fragments**. The archive contains **16 slides** because some slides carried more than one specimen. A patient could contribute tissue at several times. Treating every fragment as a separate patient would overstate the number of independent observations.
-
-| Unit | What it means here | Example from the study |
-|---|---|---|
-| Patient | A person with a treatment history | `Patient_1` contributed tissue at two times |
-| Specimen | Material from a particular biopsy | `Patient_1_1` before treatment and `Patient_1_2` after progression |
-| Slide | A physical support carrying sections for spatial profiling | B14 includes material from Patient 1 and Patient 3 |
-| Core | A labelled tissue sample within the slide layout | The code distinguishes `C00` and `C01` on B14 |
-| Fragment | A reviewed region used to calculate a tissue measurement | S1 gives four for `Patient_1_1` |
-| Bin | One square of the spatial measurement grid | At the analysis resolution each side is 8 µm, or eight micrometres |
-
-**There are two ways to organize the same material.** The clinical record follows patient → specimen. The spatial record follows slide → core → fragment → bin. The core-to-specimen key connects them. Patient 1 spans B01 and B14, while B14 contains material from two patients.
-
-**How a response label arose.** The investigators classified pretreatment tissue as sensitive when patients had a complete or partial response or stable disease lasting more than six months. Pretreatment tissue from patients with primary refractory disease and tissue collected after progression on treatment entered the resistant group. A response label belongs to a specimen in this comparison. An individual patient can contribute to both groups.
-
-### What the different measurements contribute
-
-| Evidence | Observation | Use in the paper |
-|---|---|---|
-| Clinical follow-up | Treatment dates or intervals, response, progression and follow-up | Group assignment in Figure 1A and progression-free survival in 1B |
-| Routine immunohistochemistry (IHC) | Protein staining for HER2, oestrogen and progesterone receptors | Clinical groups, specimen scores and additional adjustment |
-| Silver in situ hybridization (ISH) | HER2 gene copies and the ratio to a chromosome 17 reference probe (CEP17) | Amplification measurements in Figure 1C |
-| Haematoxylin and eosin (H&E) microscopy | Tissue architecture in the section used for spatial profiling | Registration and visual inspection of the inferred cell maps |
-| Multiplex IHC on separate sections | Several protein markers and nuclei imaged together | A second way to measure the relationship between tumours and vessels in Figure 4 |
-
-The clinical HER2 classification, the HER2 protein stain, the number of gene copies and the local abundance of *ERBB2* RNA answer different questions. *ERBB2* is the gene encoding HER2. Counting RNA does not recover a pathology score. In Figure 1A, for example, the clinical group and the staining score of a particular specimen can legitimately have different colours.
-
-<details><summary>Why the same workbook supports a direct test in Figure 1C and only a scenario in Figure 1B</summary>
-
-S1 (`mmc2.xlsx`) contains individual response labels in column Q, copy numbers in V and ratios in X. The 9 sensitive and 6 resistant observations include repeated specimens from the same patient. We can group the observations and run the two-sided Mann–Whitney tests. Our probabilities are 0.775624 for the ratio and 0.606993 for copy number. They round to the printed 0.776 and 0.607. Verification of how a pathologist obtained those measurements would require the original readings or images.
-
-A Kaplan–Meier survival curve needs both a time and an event indicator. Two patients observed for the same time can affect the curve differently if one progresses while the other is last observed without progression. S1 omits the original event flags. Guided by 1B, we treated recorded progression as an event and treated ongoing treatment and the pneumonitis stop as censored. This gives the plotted medians of 23.0 and 5.5 months after rounding. The 20.5 months in the text remains unexplained. Only the original event records, analysis population and reporting rule could settle the discrepancy.
-
-</details>
-
-<a id="step-2"></a>
-
-## 2. What the spatial experiment produced
-
-The team selected preserved breast cancer tissue, checked RNA quality and imaged 5 µm sections stained with H&E. The Visium high-definition (HD) assay used the CytAssist instrument, a probe panel and sequencing on an Illumina NovaSeq. The section thickness of 5 µm and the width of an 8 µm square on its surface describe different dimensions.
-
-A spatial barcode identifies a location. A unique molecular identifier (UMI) helps count captured molecules without counting multiple copies of the same tagged molecule as independent observations. Space Ranger 3.0.1 aligned reads and counted expression at spatial positions. The paper describes manual registration in Loupe, which connects grid positions to the image.
-
-**The most useful public starting point is the count matrix with its barcode and coordinate files.** The matrix and the aligned read file are both derived from sequencing. They become starting material for later analyses. A reader starting here can study spatial expression without repeating alignment. A reader auditing the original alignment would need information from an earlier stage.
-
-### Open a real archive
-
-Take [`Patient_1_1.tar.gz` on Zenodo](https://doi.org/10.5281/zenodo.18603581), slide B01. In a Space Ranger output folder, look under `binned_outputs/square_008um/` for the matrix and its spatial coordinates. The [archive inventory](config/slides.tsv) maps every slide to its record and filename.
-
-| Deposited file | What one reads from it | What it cannot establish on its own |
-|---|---|---|
-| `filtered_feature_bc_matrix.h5` | Counts indexed by gene and barcode | Which bins the authors ultimately included in a fragment |
-| `filtered_feature_bc_matrix/matrix.mtx.gz`, `features.tsv.gz` and `barcodes.tsv.gz` in that folder | Sparse counts with separate lists naming the rows and columns, an alternative representation of the matrix | Which cell types contributed the RNA |
-| `spatial/tissue_positions.parquet` | Barcode, tissue flag, grid row and column, image position | Core identity and final reviewed fragment assignment |
-| `spatial/scalefactors_json.json` and the slide images `tissue_hires_image.png` and `tissue_lowres_image.png` | How to draw measurements over tissue at different image scales | Treatment history or the pathologist’s decisions |
-| `metrics_summary.csv` | Run-level quality measures | Which cells or fragments later entered a statistical model |
-| `possorted_genome_bam.bam` | Reads after alignment, in a binary alignment file | A complete record of the initial sequencer output and manual registration |
-
-Our inventory of 16 archives found an aligned BAM file in each, no files named as FASTQ sequencing reads and no AnnData (`.h5ad`) objects. The paper refers to raw sequencing data. This inventory describes what we could identify in the inspected archives. An original read-level rerun would call for the original sequencing files or a verified equivalent, library and barcode metadata, reference versions and the exact registration inputs. These are unnecessary for beginning at the deposited counts.
-
-<details><summary>Worked example · What can we measure today on B01?</summary>
-
-For each retained barcode we can retrieve the count for *ERBB2* and add the counts across the slide. With the Methods threshold of at least ten total counts per bin, we obtained the following values. They are our calculations from the deposited data.
-
-| Scope | Retained bins | Total counts across genes | ERBB2 counts | ERBB2 counts per million |
-|---|---:|---:|---:|---:|
-| B01, all retained bins | 130,966 | 13,620,760 | 3,836 | 281.629 |
-
-Divide the ERBB2 count by the total count and multiply by a million. The result in `results/08_spatial/whole_slide.csv` includes multiple tissue fragments and cell types. To get the four tumour measurements for this specimen, we must know which bins belong to each fragment and which of those were designated tumour. Both the numerator and denominator would change. Dividing the slide result by four cannot recover those measurements.
-
-</details>
-
-<a id="step-3"></a>
-
-## 3. Which piece of tissue did each count come from?
-
-Here is the practical obstacle. These are real records from S1 matched to the deposited archive names. The last column gives the number of fragments reported by the authors.
+Here are three real specimens. We joined S1 to the deposited [archive names in `slides.tsv`](config/slides.tsv) to show the slide alongside the clinical record.
 
 | Specimen | Slide | Collection | HER2 | Response | Fragments |
 |---|---|---|---|---|---|
@@ -118,255 +30,408 @@ Here is the practical obstacle. These are real records from S1 matched to the de
 | `Patient_1_2` | B14 | Post T-DXd | Low | Resistant | 2 |
 | `Patient_3` | B14 | Pre T-DXd | Low | Sensitive | 4 |
 
-Open `Patient_1_2-Patient_3.tar.gz`. Both specimens on B14 belong to the HER2-low group. One is resistant, the other sensitive. Notebook 2 separates `core_name` values `C00` and `C01` and uses `orig_cluster` within each. The two specimen names in the archive filename cannot tell us which barcodes constitute each core or reliably link each core to a specimen. Assigning names by their order in the archive could reverse the comparison.
+Read down the first two rows to follow one patient over time. Read the last two to see why grouping by slide would combine a resistant and a sensitive biopsy. Overall, 13 patients contributed 20 specimens. After quality exclusions, 18 specimens contributed 46 analysed fragments. A single biopsy can contribute several fragments and thousands of measurement locations. The number of independent patients stays the same.
 
-This matters beyond one slide. B13–B16 each contain two specimens. Every resistant HER2-low specimen is on a shared slide. Dropping all shared slides would remove an entire arm of that comparison.
+### What could already be plotted before analysing the RNA?
 
-### Quality control comes before the final fragment table
+Routine immunohistochemistry (IHC) showed staining for HER2 and the oestrogen and progesterone receptors. In situ hybridization (ISH) supplied HER2 gene copy numbers and a ratio to a chromosome 17 reference probe (CEP17). These are different measurements from the abundance of RNA from *ERBB2*, the gene encoding HER2. A gene copy number cannot tell us the location of that RNA within a biopsy.
 
-The team filtered sparse bins and normalized expression with Scanpy. Figure S13 concerns the fraction of bins that survive filtering. Its denominator is the original set of bins in each tissue under consideration. Once we receive only retained bins, even a perfect final fragment label cannot tell us how many bins were discarded.
+**Our check · [Figure 1A](FIGURE_COMPARISONS.md#fig-1A) and [Figure 1C](FIGURE_COMPARISONS.md#fig-1C).** We followed the specimen timing and response in `mmc2.xlsx`. They support the Methods, although the primary and acquired resistance colours in the published key appear reversed. Separately, three staining scores of 1% or 2% appear as white tiles. A 10% cutoff would explain those tiles, but we lack the original plotting rule.
 
-The Methods retain bins with **at least ten** total counts. Notebook 1 tests **more than ten** at that cutoff. Across the deposited matrices, including excluded material, 96,238 bins lie exactly at ten. We tested both rules. Neither recovered the reported retention pattern using all deposited tissue bins as the denominator. We need the original pre-filter core membership to compare like with like.
+For 1C, [our `study.py`](scripts/study.py) groups columns V and X by response in Q. The 9 sensitive and 6 resistant observations include repeat specimens from some patients. Our two-sided Mann–Whitney tests give p = 0.606993 for copy number and 0.775624 for the ratio, matching the printed 0.607 and 0.776 after rounding. The medians and tests are in `results/01_clinical/clinical.json`. We checked the comparison from the recorded scores. Independently scoring the tissue would require the pathology images and original counting records.
 
-### A count of fragments does not locate their boundaries
+**Why [Figure 1B](FIGURE_COMPARISONS.md#fig-1B) is different.** A Kaplan–Meier curve needs the follow-up time and whether progression or another qualifying event occurred. Someone last seen without an event contributes observation time but causes no downward step. S1 lacks the exact event indicators. A **proposed, unavailable** `survival_events.csv` would contain patient ID, analysis time, event flag and inclusion decision. With [`curves.py`](scripts/curves.py) we tested a graph-guided scenario that counts recorded progression as an event and censors ongoing treatment and the pneumonitis stop. It yields 23.0 and 5.5 months after rounding, as plotted. The 20.5 months in the text remains unexplained. See `results/01_clinical/curve_agreement.json`.
 
-The Methods describe density-based clustering of spatial positions with HDBSCAN, selection of elongated regions, tracing their boundaries and splitting at changes in curvature. Curvsplit is listed as software. Notebook 2 starts after initial labels exist and records several choices about which pieces to keep or combine.
+<a id="slides"></a>
 
-On B01 the code keeps candidate subclusters 2, 3, 4, 5, 6, 9 and 10 where present. It combines 3 with 2 and 5 with 4. We can read these instructions, but the number 3 has meaning only if we have the same original cluster map. A fresh run may give the same physical region a different number. The list of allowed labels also cannot establish which labels actually occurred.
+## 2. What the instrument adds to the biopsy record
 
-Our exploratory split on B01 produced 18 candidates. Some distinct strips were joined and other regions split too finely. The authors report four final fragments after review. Those are different stages. We rejected the attempted boundaries. Forcing the count to four would still leave many possible maps.
+The clinic could say how the patient did. To ask *where* the target was expressed, the team cut sections from preserved tumour blocks. For the spatial assay they acquired a haematoxylin and eosin (H&E) image of a 5 µm thick section. This shows the tissue architecture. The Visium high-definition (HD) assay, with CytAssist and sequencing on an Illumina NovaSeq, gave molecular measurements linked to locations on that section.
 
-<details><summary>What a useful annotation delivery would contain</summary>
+A spatial barcode identifies a location within a capture area. A unique molecular identifier (UMI) helps count a captured RNA molecule once even when many copies of it were sequenced. Space Ranger 3.0.1 processed the reads and quantified expression at spatial positions. Manual registration in Loupe related those positions to the image.
 
-One de-identified table could hold many of the links. The same information in several linked files would work equally well. The fields below describe a proposed delivery. They do not imply that the authors used these exact column names.
+The team could now choose a grid resolution for analysis. They used **8 × 8 µm squares called bins**. The 8 µm measures a side on the surface. The earlier 5 µm was the thickness of the section.
 
-| Record | Minimum information | Why it matters |
-|---|---|---|
-| Each location **before** the count cutoff | Slide or capture area, resolution, barcode, core, eligible for the original denominator, retained or excluded and why | A barcode can recur on another slide. Count curves require the excluded locations too. |
-| Tissue ownership | Slide and core to specimen, patient, collection time and clinical group | Resolve shared slides without using expression patterns as a guess |
-| Fragment history | Original cluster, subcluster, final fragment or exclusion, reviewed splits and merges | Recover final boundaries and, where needed, rerun the published merge instructions |
-| Analysis identity | Final fragment to `batch`, `sample_id`, biological patient, paired specimens and interaction-list row | Identify the units entering a repeated-measures model and the two ranking stages |
-| Region choices | Any manually selected fields, exclusions or masks and their coordinate system | Recreate examples and human decisions that a count matrix cannot encode |
+### Open Patient 1’s pretreatment slide
 
-For a new analysis the final labels may suffice. To reproduce how the original team chose those labels, the earlier labels and review history matter too. The team could also supply spatial polygons with transforms and a precise rule for assigning bins on boundaries.
+The [`Patient_1_1.tar.gz` archive](https://doi.org/10.5281/zenodo.18603581) contains slide B01. In its Space Ranger directory, start at `binned_outputs/square_008um/`. The following files are **present**.
+
+| File | What it contributes to the same measurement |
+|---|---|
+| `filtered_feature_bc_matrix.h5` | Select a gene and a barcode to obtain its RNA count for that bin. |
+| `filtered_feature_bc_matrix/matrix.mtx.gz`, `features.tsv.gz` and `barcodes.tsv.gz` | An alternative representation of those counts. The two lists identify the genes and locations indexed in the sparse matrix. |
+| `spatial/tissue_positions.parquet` | Match the barcode to its grid row and column, tissue flag and position on the image. |
+| `spatial/scalefactors_json.json`, plus the slide’s `tissue_hires_image.png` and `tissue_lowres_image.png` | Place the point over the tissue at the appropriate image scale. |
+| `metrics_summary.csv` at the slide level | Compare run-level quality measurements with the count data. |
+
+The result of joining the first and third files can be read as a table with one row per bin. The files store it more efficiently. The **small invented example** below follows the same four locations through the next few sections. The example uses letters for barcodes and shows only two genes. None of its values describe a patient.
+
+| Bin | Grid row | Grid column | ERBB2 counts | AREG counts | Total counts across all genes |
+|---|---:|---:|---:|---:|---:|
+| A | 0 | 0 | 6 | 0 | 80 |
+| B | 0 | 1 | 4 | 1 | 120 |
+| C | 0 | 2 | 1 | 1 | 95 |
+| D | 1 | 0 | 0 | 0 | 6 |
+
+At this point we can colour the squares by gene count. We cannot yet tell whether an ERBB2 count came from a tumour region or whether two neighbouring bins should enter the same patient comparison.
+
+**Our check.** We inspected all 16 [Zenodo archives](https://zenodo.org/communities/tdxd-visiumhd/records) and used [`spatial.py`](scripts/spatial.py) to check the deposited matrices. Each archive included aligned reads in `possorted_genome_bam.bam`. We found no FASTQ files or annotated `.h5ad` objects in the archive listings. Both the alignment and count matrix are already **derived** files. They let us begin at counts. To audit the work before that point we would also need the original reads or a verified equivalent, the library and reference configuration and the registration inputs.
+
+<a id="identity"></a>
+
+## 3. Give each location a specimen and a fragment
+
+**Finding a point on an image and assigning it to a patient are separate operations.** On 9 slides we checked the deposited coordinate transforms using [`registration.py`](scripts/registration.py). The centres of 13,609 retained bins fell outside at least one microscope image. All of those centres mapped inside the corresponding instrument images (`spatial/cytassist_image.tiff`). We recorded that in `results/09_registration/registration.csv`. This tells us where to look. It still cannot identify the biopsy at that position.
+
+The next step joins two records that use different identifiers. The clinical record follows **patient → specimen**. The spatial record follows **slide → core → fragment → bin**. A core here is tissue tracked separately on the same slide. The core-to-specimen key connects the two records.
+
+Patient 1’s second biopsy illustrates the problem. [`Patient_1_2-Patient_3.tar.gz`](https://doi.org/10.5281/zenodo.18603581) contains B14. The published code uses `C00` and `C01` on this slide. Which barcodes belong to each core, and which core came from which biopsy? The two names in the archive cannot answer both questions. The distinction is consequential. All resistant HER2-low specimens were on shared slides. Dropping those slides would remove one side of the comparison.
+
+### Why the first notebook already needs missing information
+
+[`1_Quality control and filtering.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/1.Quality%20control%20and%20filtering/1_Quality%20control%20and%20filtering.ipynb) reads `clinical.csv` and `h5ad/{sample}.h5ad`. AnnData (`.h5ad`) is a container in which the expression matrix can travel together with its coordinates and annotations. The notebook expects columns including `Sample_ID` and `Core` in the clinical file, and `core_name` and `total_counts` for the bins. The authors refer readers to S1 for clinical information. Saving the spreadsheet as a comma-separated file and converting the counts into AnnData would still leave the physical assignment unresolved.
+
+A **proposed, unavailable** `bin_annotations.tsv` could preserve the assignments and decisions as one table. It would need a row for each original location, keyed by slide, resolution and barcode. Here is what it would add to our invented example. The fragment column would be filled in after review.
+
+| Bin | Core | Specimen | Eligible for quality check? | Retained? | Reviewed fragment |
+|---|---|---|---|---|---|
+| A | North | Example only | Yes | Yes | Blue |
+| B | North | Example only | Yes | Yes | Blue |
+| C | North | Example only | Yes | Yes | Blue |
+| D | North | Example only | Yes | No | Excluded |
+
+The three retained bins in this example belong to one fragment, called Blue. Bin D still belongs in the starting count even though it was later removed. Without a record of such bins, the fraction that passed quality control cannot be recovered from the final labels. This is the issue in [Figure S13](FIGURE_COMPARISONS.md#fig-S13).
+
+**Our check.** The Methods retain bins with at least ten counts. Notebook 1 plots the fraction strictly above each cutoff. Across the deposited matrices, including excluded material, 96,238 bins have exactly ten. We tried both rules in `results/08_spatial/retention.csv`. Using all deposited tissue bins as the denominator, only one of eleven eligible single-tissue slides reached 90% under either rule. We cannot assume these denominators equal the authors’ pre-filter core populations.
+
+### Why four reported fragments are insufficient to draw four boundaries
+
+The team next had to decide which locations form a continuous piece of tissue. The Methods describe density-based spatial clustering with HDBSCAN, followed by tracing elongated pieces and finding changes in the curvature of their outlines. The authors name Curvsplit for the original splitting step. Their repository does not supply that implementation or the original cluster map.
+
+[`2_Tissue fragment and segmentation.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/2.Tissue%20fragment%20and%20segmentation/2_Tissue%20fragment%20and%20segmentation.ipynb) shows the subsequent review. On B01 it selects certain existing `subcluster` labels, merging 3 into 2 and 5 into 4. On B14 it separates the cores and uses `orig_cluster`. A new clustering run can assign the number 3 to an entirely different piece. The visible instructions cannot determine which bins originally bore that number.
+
+**Our check · [Figure S1C](FIGURE_COMPARISONS.md#fig-S1C).** Our B01 attempt produced 18 candidate pieces before review. Some distinct strips were joined and other areas split too finely. S1 gives four final fragments. We rejected these candidate boundaries. Even a split with exactly four pieces could put the boundaries in the wrong places.
+
+Notebook 2 also reveals a second dependency. It opens `h5ad_segmented_mf/`, where the letters `mf` refer to median filtering. That folder is written by **notebook 3**. Before returning to the fragment files we need to understand what the team filtered.
+
+<a id="maps"></a>
+
+## 4. From counts to a tumour outline
+
+A location can contain part of a cell or material from several cells. To estimate where the tumour and vessels were, the team needed examples of the gene patterns characteristic of different cell types. Those examples came from a second experiment, Wu and colleagues’ [breast cancer single-cell atlas GSE176078](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE176078). The public reference file is `GSE176078_Wu_etal_2021_BRCA_scRNASeq.tar.gz`. Park’s own biopsies supply every location being classified.
+
+### Estimate a mixture at each retained location
+
+The Methods describe `tacco.tl.annotate`. TACCO uses optimal transport to match a location’s expression pattern to a mixture of reference profiles. The nine categories were malignant, normal epithelial, cancer-associated fibroblast, perivascular-like, T, B, plasma, myeloid and endothelial cells. The team also inspected the resulting cell maps over the H&E images. An endothelial signal helps locate a possible vessel. It cannot tell how much blood flowed through it.
+
+No complete script creating these estimates from the Zenodo counts accompanies the release. We know what the next notebook expects because [`3_median_filtering.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/3.Segmentation%20of%20tumor%20cells%20and%20vessel%20area%20in%20spatial%20transcriptomic%20data/3_median_filtering.ipynb) opens `h5ad_segmented/*_segmented.h5ad` and reads `obsm['tacco_annotation']` and named cell fractions. Those input objects were unavailable.
+
+### Turn the mixture into areas and edges
+
+The notebook treats each cell-type map as an image. It replaces a bin’s value with the median of available values in a 3 × 3 neighbourhood. An isolated high value can disappear, while a broad patch of high values tends to persist. The new fields have names such as `Cancer_Epithelial_filtered` and `Endothelial_filtered`. The file written is `h5ad_segmented_mf/*_mf.h5ad`.
+
+We can now return to notebook 2. It reads these smoothed maps with the original cluster labels and writes `h5ad_batch/`, including `B01.h5ad` and the separate `B14_C00.h5ad` and `B14_C01.h5ad`. An object may hold several pieces, distinguished by the field `batch`. These files are named in the code and absent from the deposit.
+
+When the downstream notebooks select one fragment at a time, they call [`processing.py`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/3.Segmentation%20of%20tumor%20cells%20and%20vessel%20area%20in%20spatial%20transcriptomic%20data/processing.py). Its `find_cell_areas` function uses Otsu’s method to divide intensities into two groups. The bins above the threshold form a **mask**, a yes/no map. Shrinking the mask by binary erosion and keeping the removed rim identifies its edge. The code does this separately for tumour and endothelial areas.
+
+**Continuing the invented example.** These are illustrative fractions before smoothing and illustrative classifications after processing a larger field. The other seven types are combined for readability. The surrounding bins needed to determine the thresholds and edges are omitted.
+
+| Bin | Malignant fraction | Endothelial fraction | Other types | Final classification in this example |
+|---|---:|---:|---:|---|
+| A | 0.85 | 0.01 | 0.14 | Tumour |
+| B | 0.72 | 0.04 | 0.24 | Tumour |
+| C | 0.02 | 0.88 | 0.10 | Vessel edge |
+
+The original counts still travel with these labels. Bins A and B will contribute to tumour expression. Bin C gives us a vessel edge to measure from. D was removed before the maps were made. We now have a choice between summing the counts and keeping their locations. The authors needed both.
+
+**Our check · [Figure 1D](FIGURE_COMPARISONS.md#fig-1D).** [Our `pilot.py`](scripts/pilot.py) used the actual B01 matrix and the public reference to estimate cell mixtures and smooth the maps. Our `results/10_pilot/pilot_smoothed.parquet` contains the cancer and endothelial estimates. B01 is experimental tissue from Park’s study. We cannot identify the specific field in 1D or recover the authors’ final assignments. Our new map serves only the distance demonstration below. None of the clinical, gene-statistic or interaction-list checks uses it.
+
+<a id="measure"></a>
+
+## 5. One tumour map gives two different kinds of measurement
+
+### Pool the counts to find how much of a gene the tumour expresses
+
+[`4_Cancer_area_detection_and_Spatial_autocorrelation.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/4.Spatial%20autocorrelation%20of%20HER2%20expression%20in%20cancer%20cell%20areas/4_Cancer_area_detection_and_Spatial_autocorrelation.ipynb) reads the `h5ad_batch/` objects, selects each `batch` and uses `select_specific_cell` to extract tumour bins. It pools the original counts of each gene across those bins. The result is called **tumour pseudobulk** because a set of individual spatial measurements becomes one expression profile per fragment.
+
+Return to A and B. Their ERBB2 counts are 6 and 4, and their total counts across genes are 80 and 120. The denominator must come from the same two bins as the numerator. Counting C would add RNA from the estimated vessel area. Including D would undo the quality filter.
+
+| Step in the invented fragment | ERBB2 | AREG |
+|---|---:|---:|
+| Pooled count | 10 | 1 |
+| Divide by all 200 counts and multiply by one million | 50,000 | 5,000 |
+| Log-transformed expression | 10.820 | 8.517 |
+
+For each gene the code divides the pooled count by the total across genes and multiplies by one million to obtain counts per million (CPM). It then applies the natural logarithm of one plus CPM. Repeating this for every gene fills one fragment row. Repeating it for all fragments creates **`pseudobulk_cancer.csv`**. Notebook 4 also writes tumour-only objects in `h5ad_cancer/`. Neither output was supplied.
+
+The *ERBB2* column gives the observations for Figures 2B–C. Park and colleagues report higher tumour ERBB2 in HER2-positive than HER2-low specimens, and lower expression in resistant than sensitive fragments within the positive group. The *AREG* column gives the amphiregulin observations for Figure 5F. All gene columns together will later be used to make Table S3.
+
+**Our check with actual counts.** For B01 we can carry out the arithmetic across the entire retained slide. In `results/08_spatial/whole_slide.csv` we found 3,836 ERBB2 counts among 13,620,760 counts across all genes in 130,966 bins. That is **281.629 CPM** before taking logarithms. This includes many cell types across four reported fragments. Dividing by four cannot recover four tumour measurements. Each needs its own selected bins and its own denominator.
+
+### Keep the coordinates to find whether expression is concentrated
+
+Two pieces of tissue can have identical totals and very different patterns. The drawing below keeps the number of high and low bins fixed. Only their positions change.
+
+![Illustration with six high ERBB2 bins in each field. On the left they touch in one patch. On the right they are separated. Pooling erases this difference.](figures/erbb2_neighbours.png)
+
+A molecule released near a target-bearing cell may affect neighbouring cells. This proposed bystander effect gives the spatial arrangement biological relevance. The paper asks whether target expression is more dispersed in sensitive tissue.
+
+Notebook 4 returns to the tumour bins with coordinates intact. It uses Squidpy to construct a grid neighbourhood requesting four neighbours. **Moran’s I** measures the tendency of nearby values to vary together. **Geary’s C** emphasizes differences between neighbours. The authors report lower Moran’s I and higher Geary’s C in sensitive tissue, consistent with more dispersed expression. They adjust for the fragment’s overall ERBB2 expression because abundance itself can affect clustering.
+
+This is where two outputs first meet. A second file, **`results_df_spatial.csv`**, combines the pooled ERBB2 value (`bulk_her2`), spatial measurements (`moran_i`, `geary_c`) and metadata from `clinical.csv`. This original table is missing. A complete pseudobulk matrix alone would still lack the neighbours needed for Figures 2E–F, S3 and S14.
+
+<details><summary>Two preparation steps to check before running notebook 4</summary>
+
+The Methods describe Scanpy normalization to 10,000 counts per bin. Notebooks 4, 5 and 7 call `normalize_total` with a target of 1,000 at their processing stage. These values concern scaling individual bins. The pseudobulk calculation separately calls for untouched counts, summed first and then normalized across a fragment. Notebook 4 assigns `adata.X` to `adata.layers['counts']` without making an explicit copy. If normalization changes the shared object in place, that layer could change too. We would preserve a separate copy and check it directly against the input matrix.
+
+The released notebook appends selected tumour objects to `flt_adata_list` and later iterates over `adata_list_fin` without a visible assignment connecting the two. It also builds `sample_id` from fragment labels, while the next notebook merges on `batch`. A reader can repair a variable reference after verifying the intended content. Recovering which fragments came from the same patient requires the original key.
 
 </details>
 
-<a id="step-4"></a>
+## 6. How far would the drug have to travel, and where might it be released?
 
-## 4. From gene counts to a map of cells
+### Measure a distance before comparing patients
 
-The spatial experiment estimates RNA abundance in small squares. A square can sample part of a cell or material from several cells. To locate likely cancer cells and blood vessels, the team needed a way to interpret the mixture.
+[`5_Calculate the cancer vessel diatance.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/4.Spatial%20autocorrelation%20of%20HER2%20expression%20in%20cancer%20cell%20areas/5_Calculate%20the%20cancer%20vessel%20diatance.ipynb) starts with the same fragment objects, including the tissue around the tumour. A tumour-only object could have discarded the vessel we need. The notebook identifies vessel edges, converts image coordinates to micrometres with `microns_per_pixel` and builds a spatial index called a k-d tree. For each tumour bin the tree finds the closest vessel-edge bin.
 
-**Why use an outside dataset?** Wu and colleagues’ [GSE176078 breast cancer atlas](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE176078) supplies examples of expression in known cell types. Park’s biopsies supply the measurements being classified. The atlas has no role in deciding whether a patient responded to T-DXd.
+In the **invented example**, A, B and C lie on the same row, 8 µm between adjacent centres. If C is the nearest vessel edge for both tumour bins, A is 16 µm away and B is 8 µm away. Their mean is **12 µm**. The fragment now has a single number that could be plotted as a dot in Figure 3B.
 
-The Methods describe TACCO, an annotation method that uses optimal transport to estimate a mixture of reference profiles at each bin. The nine groups were malignant, normal epithelial, cancer-associated fibroblast, perivascular-like, T, B, plasma, myeloid and endothelial cells. An estimated fraction is evidence about composition. Even a high endothelial fraction does not directly measure blood flow.
+For the first time we can put the results of both calculations side by side. This row combines values that the authors’ workflow stores in different files. It is still the invented fragment.
 
-| Transformation | What the investigators would have after this step | Where the step appears |
-|---|---|---|
-| Compare spatial RNA with reference profiles using `tacco.tl.annotate` | A set of estimated cell fractions per bin | Methods. Notebook 3 expects `tacco_annotation` and per-bin values to exist already. |
-| Inspect maps against H&E | A check that estimated cell types agree with visible anatomy | Methods. Specific review decisions are unavailable. |
-| Apply a missing-value-aware median filter over a 3 × 3 neighbourhood | A smoother intensity map for each cell type | Notebook 3 writes `*_filtered` fields |
-| Apply Otsu’s threshold separately to tumour and endothelial intensities | A yes/no map, called a mask, for each area | `processing.py`, called from notebooks 4 and 5 |
-| Shrink the mask by binary erosion and retain the removed rim | Boundary bins, used as reference points for distances and surrounding regions | `processing.py` |
+| Fragment | Tumour bins | ERBB2, log of 1 + CPM | AREG, log of 1 + CPM | Mean distance |
+|---|---|---:|---:|---:|
+| Blue | A and B | 10.820 | 8.517 | 12 µm |
 
-The distinction matters for **Figure 1D**. We can calculate a new map from experimental B01 counts and the same public atlas. We cannot identify the published field precisely or verify its final cell assignments. Our B01 map supports a demonstration of the distance calculation in 3A. It contributes no measurements to our clinical, pathway or interaction comparisons.
+Repeat this for the other fragments and attach their response labels. Reading down an expression column gives the observations for a gene comparison. Reading down the last column gives the observations for the vessel comparison.
 
-<details><summary>Why converting the Zenodo files to AnnData is only the first step</summary>
+Notebook 5 calls this number `dist_cancer_area`. It also measures distances for tumour-edge bins and tumour bins expressing ERBB2. It joins them to `results_df_spatial.csv` by `batch` and writes **`results_df_spatial_vessel.csv`**. The output is missing. The paper reports greater distances in resistant tissue.
 
-An AnnData file (`.h5ad`) stores a matrix together with information about the observations and genes. In this analysis each observation is a bin. `X` can hold expression, `obs` can hold labels such as `core_name` and `batch`, `obsm` can hold coordinates or a set of cell-type estimates, and `layers` can preserve counts separately from transformed expression.
+**Our check · [Figure 3A](FIGURE_COMPARISONS.md#fig-3A).** Our B01 calculation classified 52,780 tumour bins and 24,516 vessel-edge bins. The mean distance was **10.750 µm** in `results/10_pilot/pilot.json`. We checked a sample of nearest distances by calculating them directly. Pooling the slide changes the threshold and can let a vessel on another strip become the nearest edge. This tests the method, leaving the fragment comparison in 3B unverified.
 
-It is straightforward in principle to join a deposited count matrix to its positions by barcode. That creates an object with counts and positions. A field such as `obs['subcluster']` requires additional work or the original assignments. A field such as `obsm['tacco_annotation']` requires cell-type inference. The file extension tells us nothing about which of those decisions have already been made.
+### Locate genes associated with releasing the drug
 
-</details>
+Reaching the tumour is one step. The linker that holds the drug to its antibody must also be cleaved. The authors asked how often ERBB2-rich regions coincide with regions expressing genes for cathepsin B (*CTSB*) or cathepsin L (*CTSL*). Overlap of RNA expression provides indirect evidence about where cleavage might occur.
 
-<a id="step-5"></a>
+The Methods describe a coarser 55 µm grid. [`Generate_55um_pseudovisium.py`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/6.Mathematical%20modeling%20of%20antibody-drug%20conjugates%20payload%20distribution/Generate_55um_pseudovisium.py) groups measurements from `h5ad_segmented_mf/` and writes `h5ad_55um_merged/sp_grid_*.h5ad`. [`6_Tissue fragment and segmentation.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/5.Detection%20of%20HER2%20and%20cathepsin%20gene%20colocalization%20areas/6_Tissue%20fragment%20and%20segmentation.ipynb) labels coarse fragments in `h5ad_batch_55um/`. Its input directory, `h5ad_pbpk_55um/`, and expected filename pattern differ from the grid writer’s output. The intervening files are missing.
 
-## 5. What can be measured once the map exists?
+[`7_stopover_pseudovisium.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/5.Detection%20of%20HER2%20and%20cathepsin%20gene%20colocalization%20areas/7_stopover_pseudovisium.ipynb) uses STopover to find connected areas of expression within tumour tissue. It counts positions in both an ERBB2 component and a cathepsin component, and divides by the size of the selected analysis area. It then adds `prop_CTSB` and `prop_CTSL` to the vessel table, producing **`results_df_spatial_vessel_linkerenz.csv`**. This third table is absent too. The paper reports reduced overlap in resistant HER2-low tissue in Figure 3D.
 
-Take one reviewed fragment. Keep its original counts, calibrated coordinates and tumour and vessel masks together. Each question below uses a different part of that information. Repeating the calculation for each fragment produces one row per fragment for many of the paper’s graphs.
+**What we could establish.** The code first points to `h5ad_batch_55um` and then switches to `h5ad_batch/` before reading files. We cannot tell from those lines which grid produced the graph. The measurements could be estimated again using a documented grid and reviewed tissue areas. The overlap calculation itself does not require simulating drug release.
 
-### How much ERBB2 is expressed in the tumour? · Figures 2B–C and 5F
+### Predict local drug concentration
 
-Select tumour bins. For each gene, sum its original counts across those bins. Divide by the total counts for all genes in those same bins, multiply by one million and take the natural logarithm of one plus that value. This creates a **pseudobulk** profile, a single expression summary for the tumour region of this fragment. It is a pool of counts from selected locations within a specimen.
+The separate modelling branch uses blood vessel locations, target expression and enzyme-related signals to estimate transport, binding, uptake, release and clearance. [`8_PBPK_55um.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/6.Mathematical%20modeling%20of%20antibody-drug%20conjugates%20payload%20distribution/8_PBPK_55um.ipynb) reads `h5ad_55um_merged/`, calls `pbpk_st.PBPKSimulation_ADC` and names outputs under `h5ad_pbpk_55um_subcluster_endo/`. These filenames also differ from those notebook 6 expects.
 
-Notebook 4 writes `pseudobulk_cancer.csv`. Its ERBB2 values supply the target-expression comparison. The authors report higher tumour ERBB2 expression in HER2-positive than in HER2-low tissue. Within the positive group, resistant fragments had lower expression than sensitive ones. The same operation on amphiregulin (AREG) supplies the fragment values for Figure 5F. The authors report higher tumour AREG expression in resistant HER2-positive fragments. The complete matrix later feeds differential expression. **The matrix is absent from the release.** We could calculate a new one with reliable fragment assignments and reconstructed tumour masks.
+The authors call the system **TME-PK**. Its results are predicted concentrations. Visium measured RNA. For Figure 3F the authors compare predicted concentrations in tumour and neighbouring non-tumour bins within a 55 µm region around the boundary. That distance defines a region and serves a different purpose from the grid spacing. They report a lower tumour-to-non-tumour ratio in resistant HER2-low tissue.
 
-### Is expression concentrated or dispersed? · Figures 2D–F, S3 and S14
+**Where our analysis stops.** The calling notebook is public. The full simulation engine and its implementation details are unavailable. Even with correct fragment labels, a reader would need the engine or a complete specification to reproduce this branch, including the related results in Figures S5, S6, S15 and 7.
 
-Imagine moving high ERBB2 counts from one corner of a tumour into scattered sites while keeping the total constant. The pseudobulk number stays the same. The neighbours of each high-count bin change. That is why an expression table alone cannot reproduce the spatial statistics.
+<a id="genes"></a>
 
-Notebook 4 uses Squidpy to construct a grid neighbourhood requesting four neighbours and calculate Moran’s I and Geary’s C. Moran’s I describes how similar nearby values tend to be. Geary’s C emphasizes differences between neighbours. Park and colleagues report lower Moran’s I and higher Geary’s C in sensitive tissue, consistent with greater dispersion. They include tumour ERBB2 abundance in the statistical model because clustering can depend on overall expression.
+## 7. How one row per fragment becomes one row per gene
 
-The notebook writes `results_df_spatial.csv` with fields including `bulk_her2`, `moran_i` and `geary_c`. The original fragment rows are unavailable. Notebook 4 puts a fragment label in `sample_id` here, whereas later code needs both `batch` and a grouping identifier. The [script guide](#scripts) explains why this matters.
+The spatial measurements answered questions about the shape of a tumour and its distance from vessels. To look for genes associated with resistance, the authors returned to **`pseudobulk_cancer.csv`**, the table created when they pooled tumour bins. One fragment’s AREG expression is a single observation. It takes many fragments with response labels to ask whether AREG expression tends to be higher in resistant tissue.
 
-### How far is each tumour location from the nearest vessel? · Figures 3A–B and S4
+[`9_pseudobulk_cancer_decoupler.R`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/7.Differential%20expression%20gene%20analysis%20and%20Pathway%20activity%20inference/9_pseudobulk_cancer_decoupler.R) opens that expression matrix and `results_df_spatial_vessel_linkerenz.csv`. Why read an overlap table when studying gene expression? The script selects four columns from it, `batch`, `clinical_type`, `HER2_type` and `sample_id`. These identify fragments, responses, HER2 groups and the groups of repeated observations. The distance and overlap measurements are unnecessary for this particular calculation. A smaller table with the correct identifiers could do the same job.
 
-Notebook 5 converts coordinates to micrometres and uses a spatial search structure called a k-d tree. For each tumour bin it finds the closest vessel-edge bin in the same region. Averaging these shortest distances gives `dist_cancer_area`. The notebook also calculates distances for the tumour edge and ERBB2-expressing tumour bins. It adds measurements to the spatial table and writes `results_df_spatial_vessel.csv`.
+<details><summary>What would a reader have to fix to run the two scripts together?</summary>
 
-The authors report greater distances in resistant tissue. To test this, one needs the distance for each fragment and the correct grouping of fragments within patients. A single pooled average is insufficient.
-
-| Our B01 exercise | Result |
-|---|---:|
-| Retained bins used together | 130,966 |
-| Bins classified as tumour | 52,780 |
-| Bins classified as vessel edge | 24,516 |
-| Mean distance to the nearest vessel edge | 10.750 µm |
-
-These are new calculations from `results/10_pilot/pilot.json`. Pooling the slide changes the distribution used to set thresholds and can put a nearest vessel on another tissue strip. The exercise checks the calculation. It cannot verify an author measurement for any one fragment or the resistance effect.
-
-### Where might the linker be cleaved? · Figures 3C–D and S5
-
-The investigators asked whether regions expressing ERBB2 overlap regions expressing the genes for cathepsin B (*CTSB*) and cathepsin L (*CTSL*). These genes are relevant to releasing the drug from its linker. The Methods describe aggregating the measurements onto a coarser 55 µm grid and using STopover to identify connected regions of expression. Notebook 7 switches its input directory before reading the data. See the [script guide](#scripts) for the unresolved grid choice.
-
-Notebook 7 counts locations in overlapping ERBB2 and cathepsin regions. The code divides by the size of the selected analysis area, with a zero result when no ERBB2 component is present. It adds `prop_CTSB` and `prop_CTSL` to the preceding table and saves `results_df_spatial_vessel_linkerenz.csv`. The authors report reduced overlap in resistant HER2-low tissue. RNA overlap is indirect evidence about where cleavage might occur. Enzyme activity was not measured by this calculation.
-
-### Where might the released drug accumulate? · Figures 3E–F, S5 and S15
-
-The team used TME-PK, a pharmacokinetic model from Portrai. It represents transport from vessels, binding, uptake, release and clearance. Gene expression supplies proxies for quantities such as target and enzyme abundance. The reported tumour-to-non-tumour ratio compares predicted concentrations near the tumour boundary, using a 55 µm surrounding region. That distance and the 55 µm grid spacing above serve different purposes.
-
-The paper reports a lower predicted ratio in resistant HER2-low tissue. **This is a simulation result.** The Visium instrument did not measure concentrations of released drug. Notebook 8 calls `pbpk_st.PBPKSimulation_ADC`. The public code lacks the complete engine. Even a perfect fragment map cannot reproduce this branch without the implementation or a complete independently usable specification.
-
-<a id="step-6"></a>
-
-## 6. How a derived table becomes the next analysis input
-
-### From each fragment to each gene · Table S3
-
-Start again at `pseudobulk_cancer.csv`. Link each fragment to its patient, response and HER2 group. Within each HER2 group, R script 9 uses **limma** to compare resistant with sensitive tissue. It estimates correlation among repeated observations using `duplicateCorrelation`, fits a linear model and applies empirical Bayes moderation to stabilize the gene-level estimates. A positive effect is higher modelled expression in resistant tissue.
-
-The analyst running this script must know which columns belong to the same patient. Otherwise the model may treat correlated tissue fragments as independent observations. The script reads group labels from `results_df_spatial_vessel_linkerenz.csv`. The overlap and distance values themselves are unnecessary for this gene comparison. The file is also serving as a metadata table.
-
-At this point the unit reported in the table changes. The input contained **a profile for each fragment**. S3 contains **one result per gene per HER2 group**. It includes estimated differences, t statistics, p-values and adjusted p-values for 18,085 genes per group. Many different collections of fragment measurements could yield very similar statistics. S3 cannot be inverted to recover the original specimens.
-
-### From each gene to each pathway · Figures 5A–B and S7A
-
-Do many genes change together in a way associated with a particular signalling pathway? The team combined the gene t statistics with public PROGENy weights using a multivariate linear model in decoupleR. The R code specifies the top 500 targets per pathway. Each pathway is evaluated alongside the others. The Benjamini–Hochberg procedure adjusts the pathway p-values across the pathways in each comparison.
-
-The authors highlight increases in phosphoinositide 3-kinase (PI3K) and epidermal growth factor receptor (EGFR) pathway activity in resistant HER2-positive tissue. The same workbook plays three roles. Here is what we could check without access to the original tumour profiles.
-
-| Question | Input from S3 (`mmc4.xlsx`) | What we computed or read independently | What counts as agreement |
-|---|---|---|---|
-| Was the gene-level adjustment applied as described? | Gene p-values in E and group in H | Recalculate adjusted values within each group | Compare with F. All 36,170 differences were below 10⁻¹⁰. |
-| Do the pathway scores resemble Figure 5A? | Gene in A, t statistic in D, group in H | Join public weights and fit the pathways | All 28 positions agree within 0.1 score units of our readings of the figure. The order agrees too. |
-| Can we locate the labelled genes in 5B? | The same gene names and published t statistics for the positive group | Pair each t statistic with its public epidermal growth factor receptor (EGFR) weight | All 10 individually readable points agree. DUSP4 is in a close pair. CDKN1B is obscured by its label. |
-
-Take **AREG** as an example. S3 row 121 gives a positive-group t statistic of 3.365. The public EGFR weight is 3.888. These are the vertical and horizontal coordinates in 5B. By contrast, the boxes in 5F require each fragment’s AREG expression. We can explain the position of the labelled point in 5B while remaining unable to redraw 5F from its underlying measurements.
-
-Our [restricted-input test](tests/check_s3_inputs.py) omitted the gene effect sizes and all gene p-values from the fitting routine. The 28 pathway rows and 950 EGFR coordinate rows across both groups were unchanged. This establishes which columns the calculation needs. It leaves the original fragment selection and the limma fit unverified. For the labelled comparison see [Figure 5B in the gallery](FIGURE_COMPARISONS.md#fig-5B).
-
-<details><summary>Why an Excel date matters for a gene-level comparison</summary>
-
-Some gene symbols were stored as dates in S3. The measured panel supports repairs for 20 of 28 date cells. March 1 can represent MARC1 or MARCH1, and March 2 can represent MARC2 or MARCH2. The remaining eight rows retain distinct unresolved identifiers. An unconverted export with stable gene identifiers would settle their identities. Neither candidate pair appears in the pathway network we used. The uncertainty still matters when attributing the gene statistics themselves.
+Notebook 4 writes one fragment per row, genes in columns and a `batch` column. The R script expects genes in rows and fragment identifiers on its columns. To adapt the files, preserve the fragment IDs, transpose the numeric measurements and check that each resulting column matches exactly one metadata row. Confirm that repeated biopsies carry the correct blocking factor. Transposing a matrix is straightforward. The matrix cannot reveal which fragments came from the same person.
 
 </details>
 
-<a id="step-7"></a>
+### Compare resistant and sensitive tissue to produce Table S3
 
-## 7. From tumour boundaries to predicted communication
+The investigators separated the HER2-positive and HER2-low specimens. Within each group they fitted a model for each gene using **limma**. The model compares resistant with sensitive fragments. The `duplicateCorrelation` step estimates the correlation among repeated observations, and empirical Bayes moderation uses information across genes to stabilize uncertainty estimates. A positive effect indicates higher modelled expression in resistant fragments.
 
-Consider a cell that produces a signalling molecule, the ligand, and another cell that expresses its receptor. The spatial question is whether compatible expression occurs close enough for signalling to be plausible. A ranked prediction cannot establish that the cells exchanged a signal.
+The R script writes `DEG_results_HER2_positive.csv` and `DEG_results_HER2_low.csv`, labels the groups and combines the results in `Supplementary_table2.csv`. These three working files were unavailable. The published gene results are in **[`mmc4.xlsx`](https://ars.els-cdn.com/content/image/1-s2.0-S266637912600594X-mmc4.xlsx) · Table S3. Differential gene expression analysis comparing T-Dxd sensitive and resistant groups using pseudobulk data derived from cancer areas**. Despite the number in the scripted export, the publisher’s Table S2 deals with staining. The two formats can be related by their contents. We cannot establish that the authors converted one file directly into the other without further editing.
 
-**First produce a list for each fragment.** The Methods describe selecting bins within 10 µm of the tumour boundary. Notebook 10 uses COMMOT with the CellChat database of potential ligand–receptor pairs. The paper describes a maximum interaction distance of 50 µm. The code uses a cutoff of 75 in the stored coordinates for the boundary and 50 for communication. The original input object is missing, so the conversion to physical distances remains uncertain. See the [script guide](#scripts). It orders entries by the number of stored nonzero connections, including pathway summaries, and writes `commot_ranked_result.csv`.
+Open `mmc4.xlsx` at **row 121**. This is one real gene result in the HER2-positive group.
 
-**Then combine the lists.** Tables S4 and S5 contain 4,932 ordered entries across 46 lists. They preserve what ranked where within each list. They omit the individual spatial connections and the original `batch` keys. For example, several rows for the same patient and response can start with the same interaction. Matching a row back to its tissue using just that first name would be unreliable.
+| Gene (A) | Group (H) | t statistic (D) | Gene p (E) | Authors’ adjusted p (F) | Our adjusted p |
+|---|---|---:|---:|---:|---:|
+| AREG | Positive | 3.365 | 0.002069 | 0.312352 | 0.312352 |
 
-R script 10 uses Robust Rank Aggregation twice. It first combines lists grouped by `sample_id`, then compares rankings in resistant and sensitive tissue within each HER2 group. A smaller rank means greater prominence. The script selects names that improve in rank, have an aggregation score below 0.05 in resistant tissue and at least 0.05 in sensitive tissue.
+**Our check.** We had the p-values in E, so we could repeat the Benjamini–Hochberg multiple-testing adjustment independently within each group of 18,085 genes. [Our `study.py`](scripts/study.py) records every comparison in `results/03_pathways/gene_adjustments.csv`. All 36,170 differences were below 10⁻¹⁰. The AREG example also shows why a small unadjusted p-value need not meet a 0.05 threshold after testing thousands of genes. Recomputing the original t statistic would require the missing fragment profiles and metadata.
 
-| Published display | Starting point for our check | Finding |
+<details><summary>Why the original gene identifiers matter even in a published workbook</summary>
+
+Excel stored 28 gene names as dates. The measured gene panel supports restoring 20 entries as DEC1 or MARCH3 through MARCH11. March 1 could be MARC1 or MARCH1, and March 2 could be MARC2 or MARCH2. The remaining eight rows retain separate unresolved identifiers in our analysis. See `results/03_pathways/dates.csv`. The candidate pairs are absent from the network we used below. A pre-conversion export with stable gene IDs would settle their individual identities.
+
+</details>
+
+### The same result is now the input for Figure 5A
+
+Many genes can show a weak but coordinated change even when no individual gene passes the adjusted threshold. The authors asked whether these changes resemble the response to a known signalling pathway. In the later part of script 9, the input is the column of gene **t statistics**. Each statistic carries a direction and expresses the estimated difference relative to its uncertainty.
+
+The script requests the top 500 human gene targets per pathway from PROGENy using decoupleR. Each reference weight describes how a gene tends to respond when that pathway is active. The `run_mlm` function fits the genes’ t statistics against the pathway weights together. The authors thereby obtain a pathway score and a new probability for each pathway, with another multiple-testing adjustment across pathways. The gene p-values in columns E and F never need to enter this fit.
+
+**Our check · [Figure 5A](FIGURE_COMPARISONS.md#fig-5A).** [`network.R`](scripts/network.R) obtains weights for `input/progeny.csv`. Our Python regression takes gene, group and t statistic from S3. For the positive group we obtained 6.167 for PI3K and 4.439 for the epidermal growth factor receptor (EGFR) pathway. All 28 scores reproduce the order and positions of the printed dots within 0.1 score units. The agreement is good given the authors’ gene statistics. The paper supplies no exact score table for these contrasts.
+
+The [restricted-input test](tests/check_s3_inputs.py) left out effect sizes and all gene p-values. All 28 fitted pathway records and 950 EGFR coordinate records were unchanged. The [plot comparison in `compare.py`](scripts/compare.py) uses the figure only after fitting. Compare `results/03_pathways/pathways.csv` with `results/06_comparison/figure5a.csv`. Script 9 also writes `pathway_activity_decoupler.csv` from an earlier expression-level calculation. That filename alone does not identify the group contrasts plotted in 5A.
+
+### Why we can locate AREG in Figure 5B and still cannot redraw Figure 5F
+
+The authors highlight amphiregulin, a signalling molecule that can bind EGFR. Follow the same gene through the three displays.
+
+| Published question | What has to be read | How far we got |
 |---|---|---|
-| Figure 5D, HER2-positive | S4 (`mmc5.xlsx`) | 6 of the 8 highlighted names in our first eight. PSAP and PSAP–GPR37 improved in rank but missed the score cutoff. |
-| Figure 6A, HER2-low | S5 (`mmc6.xlsx`) | Both sets of highlighted names agreed, 25 in total. Just 3 remained selected in every run omitting one patient. |
-| Figures 6B–C and S7C–D | The same ordered lists | The selected vascular and platelet-derived growth factor pairs move up in the low group and down in the positive group. The latter agrees with the lines but conflicts with the supplementary caption. |
+| **5B** · Where does AREG sit among the EGFR genes? | AREG’s public pathway weight gives x = 3.888. Row 121 of S3 gives y = 3.365. | [`figure5b.py`](scripts/figure5b.py) locates the point. All 10 individually readable labelled points agree visually. DUSP4 is in a close pair and CDKN1B is covered by its label. |
+| **5F** · How much AREG was expressed in each fragment? | Individual AREG values in `pseudobulk_cancer.csv` with response and patient IDs. The paper uses generalized estimating equations to account for repeated observations. | The authors report higher values in resistant HER2-positive fragments. The single limma t statistic in S3 cannot recover the original distribution or repeat that model. |
+| **5G** · Where was AREG expressed relative to EGFR? | Individual bins, their expression and the selected tissue fields | Even a complete pseudobulk table has already discarded the locations. |
 
-We grouped lists by patient **and response** before combining patients. This is an assumption because the original grouping key is missing and one patient can contribute both kinds of specimen. Changing the order of tied entries can change the selection. The comparisons check the later ranking procedure. They leave the original predictions and the exact tissue supporting each connection unverified.
+The [5B comparison](FIGURE_COMPARISONS.md#fig-5B) gives the individual gene rows. Our coordinates are in `results/03_pathways/egfr_coordinates.csv` and the comparison is in `results/06_comparison/figure5b.csv`. The low-group rows also let us examine [Figure S7A](FIGURE_COMPARISONS.md#fig-S7A). The low-group plotting example in script 9 selects JAK-STAT. To follow the published panel we used EGFR, as labelled in S7A.
 
-Figures 5E and 5G, 6D–E and S10 also ask which cells might be sending or receiving signals. Figure 5F is the separate pseudobulk comparison. Those questions need the underlying expression, cellular assignments and selected regions. A list of interaction names alone loses that information. The published notebook calls `analyze_interaction` without supplying its definition.
+<a id="signals"></a>
 
-<a id="step-8"></a>
+## 8. From neighbours at the tumour edge to Tables S4 and S5
 
-## 8. From fragments to patient comparisons
+The team could now ask whether AREG-producing cells and cells expressing its receptor were close enough for signalling to be plausible. This branch goes back to **the bins around the tumour boundary**. The averaged expression values in S3 would no longer tell us which cells were neighbours.
 
-One patient with four fragments contributes four points to some plots. Those points may resemble each other more than four observations drawn from different patients. For comparisons of fragment measurements, Park and colleagues describe **generalized estimating equations (GEE)**. Their Gaussian model with an identity link estimates a difference on the original measurement scale. An exchangeable correlation structure allows observations in the same group to be correlated.
+[`10_commot.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/8.Ligand-receptor%20analysis%20in%20peritumoral%20areas/10_commot.ipynb) starts with `h5ad_fragment/`. The folder is missing, and the released code does not show how it was created. The objects must preserve tumour edges **and** surrounding tissue. Substituting the tumour-only files from notebook 4 could remove one side of the interaction.
 
-Notebook 11 gives a concrete vessel-distance example. It compares `dist_cancer_area` by `clinical_type`, grouped by `sample_id`. Its input is the combined fragment table. The figure legends describe within-patient correlation, and the Methods also discuss fragments within slides. One cannot settle the grouping by reading the variable name. The B14 example shows why slide, patient and fragment identifiers should all be preserved separately.
+The Methods describe a 10 µm band around the tumour and a maximum interaction distance of 50 µm. The notebook finds bins close to an edge, then uses COMMOT and the CellChat reference of compatible ligand and receptor genes to infer possible connections. A connection is a prediction from expression and proximity. It cannot establish that two cells actually exchanged a signal.
 
-Three further analyses reuse the same measurements.
+<details><summary>Why the distance units and selection of connections remain open questions</summary>
 
-- **Figure 7** follows paired specimens for patients 1, 6 and 11. To reconstruct a percentage change one needs the original choice of specimens, the fragment summaries at each time, how they were combined and which value was the denominator. The modelled payload measure also requires the simulation.
-- **Figure S11** compares immune composition in tumour and surrounding regions. It needs the cell mixtures and the region definitions used to summarize them.
-- **Figure S12** excludes `Patient_6_3`, `Patient_8_3` or both after long intervals and intervening treatment. The exclusions are stated. Repeating the fits requires the rows that remain after each exclusion.
+Notebook 5 explicitly converts coordinates with `microns_per_pixel`. Notebook 10 tests a distance below 75 in `obsm['spatial']` for the boundary band, then passes `dis_thr=50` for communication. One common conversion factor cannot turn both 75 into 10 µm and 50 into 50 µm. The original coordinate units and any additional transformations must be established before treating the code and Methods as equivalent. The code can also skip files after errors. The final set of fragments used would need to be checked against the original run.
 
-<a id="step-9"></a>
+</details>
 
-## 9. Separate experiments that a spatial annotation file cannot replace
+### First make one ranked list per piece of tissue
 
-### A second measure of vessel proximity · Figure 4 and Table S2
+The notebook writes individual communication objects under `commot_result_sub/`. For each interaction or pathway it counts nonzero connections in the stored matrix, then orders names from most to fewest connections. The Methods describe significant pairs. The count alone does not document a separate significance test for each connection.
 
-The team used multiplex immunohistochemistry on separate 4 µm sections. A pathologist chose regions of interest. After imaging, the inForm software used nuclear staining to segment cells. The investigators used CD31 to identify endothelial cells lining vessels and cytokeratin (CK) to identify tumour cells. Each cell has an image position and a phenotype.
+The working output is `commot_ranked_result.csv`. We do not have that file with its original fragment keys. We do have the published lists split by HER2 group.
 
-| Question | Spatial transcriptomics, Figure 3 | Multiplex staining, Figure 4 |
+- **[`mmc5.xlsx`](https://ars.els-cdn.com/content/image/1-s2.0-S266637912600594X-mmc5.xlsx) · Table S4. Ranked list of significant ligand-receptor interactions in peritumoral areas of HER2-positive samples**
+- **[`mmc6.xlsx`](https://ars.els-cdn.com/content/image/1-s2.0-S266637912600594X-mmc6.xlsx) · Table S5. Ranked list of significant ligand-receptor interactions in peritumoral areas of HER2-low samples**
+
+These two workbooks contain 4,932 ordered entries in 46 lists. In `mmc5.xlsx`, follow AREG–EGFR across two actual rows. We count the first interaction as position 1. The spreadsheet labels that first list column 0.
+
+| S4 Excel row | Patient | Tissue | Position of AREG–EGFR within this list |
+|---|---|---|---:|
+| 3 | `Patient_6` | Sensitive | 101 |
+| 7 | `Patient_6` | Resistant | 35 |
+
+This shows what survives in the supplement. We can look up a name in a list. We cannot recover which bins produced the links, how many connections each name had or which exact tissue outline corresponds to that row. Two lists cannot answer the group question by themselves.
+
+### Then combine the lists across patients
+
+[`10_commat_rra_result.R`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/8.Ligand-receptor%20analysis%20in%20peritumoral%20areas/10_commat_rra_result.R) expects `commot_ranked_result.csv` and the same `results_df_spatial_vessel_linkerenz.csv` used by the gene model. It groups the fragment lists by `sample_id`, combines their orderings with Robust Rank Aggregation and then combines across samples within the response groups. A name that repeatedly appears near the top can earn a strong score. A smaller numerical rank means greater prominence.
+
+The authors’ Python notebook writes the list file under `../data/` while their R script reads the bare filename. The directory is easy to reconcile. The missing fragment keys require more information.
+
+Our [`rank.R`](scripts/rank.R) uses the published lists after [`study.py`](scripts/study.py) reads them and checks the number of lists against the S1 fragment counts for each patient, response and group. We grouped by patient and response because a patient can contribute to both arms and the original `batch`-to-`sample_id` mapping is unavailable. `results/04_ranks/lists.csv` preserves the spreadsheet row and original position. `Positive_ranks.csv` and `Low_ranks.csv` in the same folder contain our combined ranks. These are different quantities from the individual positions above.
+
+| Our HER2-positive aggregation | Sensitive rank | Resistant rank | Resistant score | Passes our selection? |
+|---|---:|---:|---:|---|
+| AREG-EGFR | 202.5 | 48 | 0.0202 | Yes |
+| PSAP-GPR37 | 326 | 77 | 0.1928 | No |
+
+In our implementation of the scripted selection, a name must improve in rank, have a resistant score below 0.05 and have a sensitive score at least 0.05. PSAP–GPR37 illustrates why improving in rank alone is insufficient. An interaction missing from an arm receives a rank one beyond its list. Tied scores can produce a fractional rank such as 202.5.
+
+<details><summary>What the Methods and the R selection rule say about rank changes</summary>
+
+The Methods describe a sensitive score above 0.05 and emphasize changes of at least 10% of the list length. The R selection accepts a sensitive score equal to 0.05 and requires any positive rank improvement. There is no 10% test in that selection block. A later HER2-low plotting line uses `diff != -304` without explaining the exclusion. We checked the specified selection separately from the plotted names. The public files do not uniquely identify all the display choices.
+
+</details>
+
+**Our check.** For [Figure 5D](FIGURE_COMPARISONS.md#fig-5D) we recovered 6 of 8 highlighted names among our first eight. For [Figure 6A](FIGURE_COMPARISONS.md#fig-6A) both HER2-low sets agreed, 25 names in total. Only 3 remained selected in every run omitting one patient. The growth factor pairs agree with the directions in 6B–C and S7C–D, though the S7 caption describes the opposite direction. The wider S7B selection remains uncertain. Changing tie order can change which interactions qualify.
+
+Figures 5E, 6D–E and S10 ask which cell types might produce a ligand or carry a receptor. They need the cell profiles and the selected tissue regions again. The notebook calls `analyze_interaction` without providing its definition. These panels therefore cannot be reconstructed just from the two ranked workbooks.
+
+## 9. Turn a set of tissue fragments into a comparison of patients
+
+Return to the distance to the nearest vessel. For Patient 1’s first biopsy, the authors have four fragments. All four share a treatment history. There is more information about variation within this biopsy than there would be from one fragment, but there are still only two biopsies from this patient.
+
+[`11_statistical_anslysis.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/9.Statistical%20analysis/11_statistical_anslysis.ipynb) opens `results_df_spatial_vessel_linkerenz.csv` and reads `dist_cancer_area`, the distance produced by notebook 5. It compares the distance by `clinical_type`, grouping observations using `sample_id`. Generalized estimating equations (GEE) allow measurements in the same group to be correlated. The Gaussian model uses an identity link, so a group difference is expressed on the original distance scale. The exchangeable working correlation treats each pair of observations in a group as similarly correlated.
+
+The figure legends describe accounting for patients. The Methods also discuss fragments within slides. A slide, a specimen and a patient can represent different groups, as B14 demonstrates. A **proposed, unavailable** `fragment_key.csv` linking each `batch` and interaction-list row to a specimen, biological patient and actual model group would settle that ambiguity. The clinical table alone does not supply these joins. We therefore could not refit the original vessel comparison. The same limitation applies to models adjusting for ERBB2 abundance or oestrogen receptor status.
+
+The authors reused the observations in three other ways.
+
+- **Figure 7** follows patients 1, 6 and 11 over time. To calculate a percentage change, one needs the selected pre- and post-treatment specimens, the way fragments were combined at each time and the denominator used. The payload comparison also needs the simulator.
+- **Figure S11** compares immune composition. This returns to the estimated cell fractions and requires the original definitions of the tumour and surrounding regions.
+- **Figure S12** removes `Patient_6_3`, `Patient_8_3` or both after long intervals and intervening therapy. We know which specimens the authors excluded. Repeating the fits requires the fragment measurements for all the other specimens.
+
+<a id="staining"></a>
+
+## 10. Check the vessel finding with a separate staining experiment
+
+The RNA analysis located a vessel indirectly by estimating the abundance of endothelial cells. The investigators also examined separate 4 µm sections by multiplex immunohistochemistry (mIHC). Several protein stains can be read together in the same field of view.
+
+The laboratory recipe is **[`mmc7.xlsx`](https://ars.els-cdn.com/content/image/1-s2.0-S266637912600594X-mmc7.xlsx) · Table S6. Summary of antibody clones, vendors, dilutions, and fluorophore assignments for mIHC**. It tells us which reagents were used. The next records would be images and outlines of regions of interest (ROIs) chosen by a pathologist. **Proposed, unavailable** `multiplex_images/` and `roi_selection.tsv` would preserve the calibrated image channels, selected regions, exclusions and specimen identifiers.
+
+The team used inForm software to segment cells using nuclear staining. CD31 identified endothelial cells and cytokeratin (CK) identified tumour cells. The software exported cell identities and centre coordinates. A **proposed, unavailable derived file** `cell_centroids.csv` with a region ID, cell ID, x, y and marker calls would allow the reader to start after segmentation.
+
+Now consider a vessel running along just one end of a large tumour. Each endothelial cell could have a tumour cell nearby while most tumour cells are far from the vessel. This explains how the two experiments can tell a consistent story and still give different distance values.
+
+| Measurement | RNA maps · Figure 3 | Multiplex images · Figure 4 |
 |---|---|---|
-| Where does each distance start? | Each bin classified as tumour | Each CD31-positive endothelial cell |
-| Where does it end? | Nearest estimated vessel edge | Nearest CK-positive tumour cell centre |
-| What is plotted? | Mean across tumour bins in a fragment | Median across endothelial cells in a region |
-| What identifies a cell type? | Mixture estimated from RNA | Protein markers in a stained image |
+| Start at | Each tumour bin | Each CD31-positive cell |
+| Find the nearest | Vessel-edge bin | CK-positive tumour cell centre |
+| Summarize by | Mean across the fragment | Median across the region |
 
-Imagine a vessel near one end of a large tumour. Endothelial cells can all be near a tumour cell, while many tumour bins are far from that vessel. Even flawless measurements need not give the same distance in the two experiments.
+The staining experiment produced a median for each of 65 regions from ten patients. Those medians and their patient links would let us redraw the distributions, repeat the region-level Mann–Whitney comparison reported as p = 0.006 and investigate how repeated observations affect the result.
 
-The paper reports a region-level Mann–Whitney p-value of 0.006 across 65 regions from ten patients. S2 (`mmc3.xlsx`) also describes subsampling and repeated-measures models. Dividing each published coefficient by the corresponding standard error and evaluating a two-sided normal probability reproduces all four reported model probabilities after rounding. The original 65 individual values are unavailable, so we cannot repeat the region test, resampling or model fits. S6 (`mmc7.xlsx`) records reagents and dilutions. It cannot supply cell locations.
+The team also subsampled regions and fitted models accounting for repeated measurements. The published output is **[`mmc3.xlsx`](https://ars.els-cdn.com/content/image/1-s2.0-S266637912600594X-mmc3.xlsx) · Table S2. Sensitivity analyses to account for the non-independence of ROIs within the same sample in mIHC analyses**. This is where we can resume the analysis. The workbook supplies coefficients and standard errors from the models. It omits the individual region values. We found no complete author script for going from these images to Table S2.
 
-### Independent evidence about resistance
+**Our check.** For one model, the published coefficient is 3.754 and its robust standard error is 2.438. Dividing the first by the second and evaluating the two-sided normal probability gives 0.123612, which rounds to the reported 0.124. [Our `compare.py`](scripts/compare.py) reproduced all four model probabilities after rounding. See `results/06_comparison/staining_wald.csv`. The earlier p = 0.006 belongs to a different test and cannot be recovered from those coefficients.
 
-| Study question | Measurement and method | Can a reader start at the observations? |
-|---|---|---|
-| Does the vessel and payload pattern recur in another trial? · S6 | The independent ESPERO cohort contributed 34 fragments. The supplement compares vessel distances and predicted payload ratios by response. | The main archives do not supply this cohort. We would need its spatial data and clinical key. The payload comparison also needs the model. |
-| Does AREG differ by response in another breast cancer cohort? · S8 | [GSE163882](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE163882) is a public bulk expression dataset from patients receiving chemotherapy before surgery. We selected HER2-positive, oestrogen- and progesterone-receptor-negative cases and compared raw expression ranks. | Yes. We recovered 18 complete responses and 8 residual disease cases. Our p-value of 0.329946 rounds to 0.33. This cohort cannot establish a T-DXd-specific effect. |
-| Does exposure to AREG change the cell-line response to T-DXd? · S9 | The authors measured plate absorbance as a cell-viability readout, fitted nonlinear dose–response curves and compared half-maximal inhibitory concentrations using an extra sum-of-squares F test. | The plot lacks the original replicate readings, treatment layout and controls. Neither patient biopsies nor S3 can recover those measurements. |
+## 11. Three more experiments ask different questions
 
-The two external public datasets have different purposes. GSE176078 supplies cell identities for the main spatial experiment. GSE163882 supplies independent observations for the separate S8 comparison. Neither supplies the ESPERO samples.
+**Does the spatial finding recur in another trial?** Figure S6 reports vessel distances and predicted payload ratios for 34 fragments from the independent ESPERO trial. We would need its spatial counts, coordinates, tissue assignments and treatment labels. A **proposed, unavailable** `espero_samples.tsv` would connect those separate slides to their outcomes. The primary study archives cannot supply the second cohort. Even with those data the payload prediction still requires TME-PK. **Figure S6** concerns this trial. **Table S6** describes the staining reagents.
+
+**Does AREG differ by response in an independent expression dataset?** Figure S8 uses [GSE163882](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE163882), a public study of chemotherapy before surgery. Here we could start at the individual observations. [Our `external.py`](scripts/external.py) matches the sample names in `GSE163882_series_matrix.txt.gz` to the expression columns in `GSE163882_all.data.tpms_222Samples.csv.gz`. We retained HER2-positive tumours negative for oestrogen and progesterone receptors. Among 18 complete responses and 8 cases with residual disease, the raw AREG medians were 0.165 and 0.5900000000000001 transcripts per million, respectively. The rank test gives p = 0.329946, matching 0.33 in [Figure S8](FIGURE_COMPARISONS.md#fig-S8). See `results/05_external/s8.json` and `external_plot.csv` in that folder. The result offers no statistically significant evidence of a difference at 0.05. These patients received a different treatment. This study and the Wu cell atlas serve entirely separate purposes.
+
+**Could AREG itself affect drug response?** Figure S9 moves to a cell-line experiment. The authors measured plate absorbance as a readout of viability, fitted nonlinear dose–response curves in GraphPad Prism and used an extra sum-of-squares F test to compare half-maximal inhibitory concentrations. A **proposed, unavailable** `viability_readings.csv` would record the individual wells, treatments, concentrations, blanks, controls and replicate IDs. The summary curves cannot recover those measurements. We did not refit them.
 
 <a id="essential"></a>
 
-## 10. What could only the study team or its collaborators supply?
+## 12. Where would a new analysis need the study team’s help?
 
-**The most valuable item for the main spatial analysis is the original location-to-specimen and fragment map, including exclusions.** The information could be delivered in several linked files or a single table. “Fundamental” here means that a reader cannot uniquely recover the actual observation or decision from the public materials we inspected. Even a computationally derived boundary can contain an unrecoverable human decision.
+The most valuable missing information is the **link between locations, reviewed fragments and clinical identities**. The authors may have kept it in several files. A single de-identified table could also carry most of it. A **fundamental record** preserves an observation or choice we cannot uniquely infer. A **derived file** preserves a calculation we could in principle repeat. An annotated object can contain both.
 
-| Priority for the question being asked | Original record or decision missing from the inspected release | What it would allow |
+| Question | Fundamental observations or decisions still needed | Example of a derived result we could then calculate |
 |---|---|---|
-| 1. Main spatial study | Pre-filter bin membership, core-to-specimen key, reviewed fragment assignments, inclusion decisions and the link to clinical and analysis identifiers | Start from the deposited counts and define the correct tissue units, including the shared slides. Earlier cluster IDs and merge decisions would also allow an audit of the segmentation. |
-| 2. Clinical and longitudinal comparisons | De-identified follow-up times with event or censoring flags, exact analysis population, patient grouping, specimen selection and aggregation rules | Refit survival curves and verify paired and repeated-measures analyses |
-| 3. Multiplex pathology | Original multichannel images, channel and scale information, selected region boundaries, exclusions and specimen identifiers | Repeat cell segmentation, marker calls and regional distances. A cell export would let us start after segmentation. |
-| 4. ESPERO validation | The independent spatial measurements with their coordinates, sample annotations and outcome groups | Repeat the independent tissue analysis in S6 |
-| 5. Cell-viability experiment | Plate-level readings, blanks, controls, concentrations, treatment groups and replicate identities | Reconstruct individual responses and refit the curves in S9 |
-| 6. Routine pathology audit | Original HER2, hormone-receptor and ISH images or instrument records, counted fields and reviewed scores | Verify how S1 observations were obtained. S1 already suffices to repeat the two Figure 1C tests. |
+| Which tissue was analysed? | Pre-filter core membership, exclusions, original and reviewed fragment labels, core-to-specimen and fragment-to-patient keys | New tumour and vessel masks, distances, tumour expression and spatial interactions |
+| Which patients contributed to each comparison? | Event flags, exact follow-up and inclusion rules, blocking and paired-specimen choices | Survival curves and properly grouped models given the endpoint measurements |
+| Which cells were stained? | Multiplex images, channel metadata, reviewed region outlines and specimen links | Cell coordinates, distance distributions and Table S2 sensitivity analyses |
+| What happened in ESPERO? | The second cohort’s spatial observations and annotations | Its independent spatial measurements |
+| What happened in the cell assay? | Per-well readings, treatments, controls and replicate identities | Dose–response fits |
+| How were the routine pathology scores assigned? | Original IHC and ISH images or instrument readings, reviewed fields and scoring decisions | An independent audit of S1. Its recorded observations already suffice for Figure 1C. |
 
-**One separate software requirement** is the TME-PK engine, version, parameterization and preprocessing choices, or a complete mathematical specification. This is needed for the modelled drug results even if every biological measurement is available. Starting from the deposited Space Ranger outputs avoids having to reprocess the sequencing reads. The clinical event flags are needed for survival analysis and do not enter the spatial maps.
+The simulation engine is a **separate software requirement**. Correct tissue assignments would allow a much fuller independent spatial analysis. They would neither supply the missing simulation nor fix every undocumented preprocessing choice.
 
-### Which derived files would still be worth obtaining?
+<details><summary>What would an annotation delivery have to preserve?</summary>
 
-| File or information | What one could verify by starting there | What would remain unchecked |
+The following are proposed records, with illustrative filenames. The same fields in well-documented AnnData objects, related tables or registered polygons would also work.
+
+| Proposed file | One row describes | Fields that must be connected |
 |---|---|---|
-| Annotated `.h5ad` objects with cell fractions, masks and fragment IDs | Fragment measurements from the authors’ selected tissue | How cells were classified and regions selected |
-| `pseudobulk_cancer.csv` and an explicit patient and fragment key | Gene models, the statistics in S3 and the pathway analysis | Which bins were pooled and whether the masks were appropriate |
-| `results_df_spatial_vessel_linkerenz.csv` and the model specifications | Many statistical comparisons of expression, spatial structure, distances and overlap | Derivation of each measurement from the underlying tissue |
-| COMMOT matrices, `commot_ranked_result.csv` and the list-to-fragment key | Ordering, aggregation and attribution of predictions to tissue | Original tissue selection and the biological validity of inferred interactions |
-| Cell centroids, marker calls and region membership from inForm | Recompute nearest-neighbour distances and region summaries | Cell detection and staining interpretation from the images |
+| `bin_annotations.tsv` | One location before the count cutoff | Slide, resolution, barcode, core, quality denominator, inclusion, exclusion reason, original cluster, subcluster and reviewed fragment |
+| `fragment_key.csv` | One reviewed tissue fragment | Slide, core, fragment ID, `batch`, specimen, patient, collection time, response, HER2 group, model grouping key and corresponding list row |
+| `reviewed_regions.tsv` | One manually selected field or boundary | Image identity, coordinate scale, polygon or mask reference, specimen and region purpose |
 
-A new implementation could estimate most of these derived quantities once the original units are known. The authors’ own outputs would make excellent checkpoints. Exact agreement still depends on choices such as image registration, reference versions, units, filtering order, masks and missing-value handling. Calling a file “an input” only says where a particular program starts.
+The final assignments would allow new calculations over the correct units. Earlier labels and decisions are needed to audit how those assignments were made. Further details such as the original cell reference preparation, coordinate units and tie rules matter for exact agreement.
+
+</details>
 
 <a id="scripts"></a>
 
-## 11. Reading the authors’ repository in dependency order
+### Which file would let a reader start where?
 
-The [authors’ README](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2) describes numbered steps. The files below link to the exact revision we inspected. An output filename is a name found in the code. Its presence in a script does not mean the authors deposited the resulting file or that the script runs unchanged. Paths are abbreviated relative to their `data/` directory.
+The tables follow the authors’ dependencies. All linked programs also appear where they enter the narrative. Files named as outputs are identified from the released code. We did not find these working files in the deposited archives. The exact sequence used for the paper remains uncertain.
+
+<details><summary>Open the reference for all 14 author files, their inputs and their outputs</summary>
 
 ### From slides to fragment measurements
 
 | Authors’ file | Input it expects | Method and output |
 |---|---|---|
 | [`1_Quality control and filtering.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/1.Quality%20control%20and%20filtering/1_Quality%20control%20and%20filtering.ipynb) | `clinical.csv` and `h5ad/{sample}.h5ad` with `core_name` and `total_counts` | Split by core and plot count retention in `ratio_counts_by_cutoff.png`. This notebook does not create the annotated inputs for the next steps. |
-| [`3_median_filtering.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/3.Segmentation%20of%20tumor%20cells%20and%20vessel%20area%20in%20spatial%20transcriptomic%20data/3_median_filtering.ipynb) | `h5ad_segmented/*_segmented.h5ad` with cell-type estimates | Smooth cell maps and write `h5ad_segmented_mf/*_mf.h5ad`. The segmentation and TACCO calls must already have happened. |
+| [`3_median_filtering.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/3.Segmentation%20of%20tumor%20cells%20and%20vessel%20area%20in%20spatial%20transcriptomic%20data/3_median_filtering.ipynb) | `h5ad_segmented/*_segmented.h5ad` with cell-type estimates | Smooth cell maps and write `h5ad_segmented_mf/*_mf.h5ad`. Segmentation and cell-type estimation must already have happened. |
 | [`2_Tissue fragment and segmentation.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/2.Tissue%20fragment%20and%20segmentation/2_Tissue%20fragment%20and%20segmentation.ipynb) | The filtered objects from 3 plus existing cluster and core labels | Review and combine labels into `batch`. Writes `h5ad_batch/` objects by slide or core. An object can contain several fragments. |
 | [`processing.py`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/3.Segmentation%20of%20tumor%20cells%20and%20vessel%20area%20in%20spatial%20transcriptomic%20data/processing.py) | Per-bin intensities and grid coordinates | Defines `find_cell_areas` and `select_specific_cell`. Adds mask and edge labels or selects cells for downstream notebooks. |
 | [`4_Cancer_area_detection_and_Spatial_autocorrelation.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/4.Spatial%20autocorrelation%20of%20HER2%20expression%20in%20cancer%20cell%20areas/4_Cancer_area_detection_and_Spatial_autocorrelation.ipynb) | `h5ad_batch/` and prepared `clinical.csv` | Pool tumour counts, calculate neighbourhood statistics and write `pseudobulk_cancer.csv`, `h5ad_cancer/` and `results_df_spatial.csv` |
@@ -390,36 +455,22 @@ The [authors’ README](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial
 | [`10_commat_rra_result.R`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/8.Ligand-receptor%20analysis%20in%20peritumoral%20areas/10_commat_rra_result.R) | `commot_ranked_result.csv` with row identifiers and the combined fragment table | Combine ranks within `sample_id` and then across groups. Draw interaction plots. |
 | [`11_statistical_anslysis.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/9.Statistical%20analysis/11_statistical_anslysis.ipynb) | `results_df_spatial_vessel_linkerenz.csv` with distance, response, time, HER2 and grouping fields | Fit repeated-measures models and plot vessel-distance comparisons. This file does not implement every model in the article. |
 
-**The shortest way to trace a figure backwards.** For Figure 3B start at notebook 11 and find the distance column. Notebook 5 calculated it from the fragment masks and coordinates. Notebook 2 defined the fragment labels using maps smoothed in 3. That file already needed estimated cell fractions and cluster assignments. The first unsupported step is well before the final statistical test. Notebook 11 happens to read the table written by 7, but the vessel distance itself does not depend on cathepsin overlap.
-
-<details><summary>Seven places where the public scripts need extra information or adaptation</summary>
-
-These observations come from reading the released files at the linked revision. The researchers may have used preparation steps or notebook state that are absent from this version. A discrepancy in the release alone does not establish a mistake in the published analysis.
-
-1. **The clinical join.** Notebook 1 uses `Sample_ID` and `Core` to build a key. Notebook 4 expects `batch`, `time_point` and `HER2_type` alongside response. Exporting S1 as `clinical.csv` does not create the physical ownership map or every required field.
-2. **Filtering and ordering.** Notebook 2 reads the output of 3. Notebook 3 already needs the segmentation and cell fractions. The Methods describe normalization to 10,000 counts per bin, while notebooks 4, 5 and 7 call `normalize_total` with 1,000 at their processing stage. Establish the input layer and the stage of normalization before comparing values. Retain an independent raw-count layer for pseudobulk.
-3. **The fragment identifier.** Notebook 4 populates `flt_adata_list` but later iterates over `adata_list_fin` without a visible assignment connecting them. It builds a result field called `sample_id` from fragment labels. Notebook 5 merges on `batch`. Later scripts require both a fragment key and a grouping key. Renaming a column cannot recover a missing patient relationship.
-4. **Matrix orientation.** Notebook 4 constructs one row per fragment, gene columns and a `batch` column. R script 9 aligns metadata to expression **columns**. Set aside the fragment IDs, orient the numeric matrix with genes in rows, then verify one-to-one matches to fragment metadata before fitting. The script also writes `pathway_activity_decoupler.csv` from an expression-level calculation. Its later analysis of gene t statistics produces the group contrasts for 5A. These have different inputs.
-5. **Coarse-grid continuity.** Notebook 8 writes different filenames and a different directory from those read by 6. Notebook 7 initially names `h5ad_batch_55um`, then sets the directory to `h5ad_batch/` before reading. The Methods specify 55 µm. The inspected code cannot by itself establish which grid produced the plotted overlap. An independent overlap implementation could construct a documented grid from the original counts without simulating drug release.
-6. **Distance units.** Notebook 5 explicitly applies `microns_per_pixel`. Notebook 10 reads `obsm['spatial']` from an unavailable object and tests a distance below 75 for the tumour neighbourhood, with `dis_thr=50` for communication. The Methods describe 10 µm and 50 µm respectively. Without the stored coordinate units and preprocessing, the equivalence of those cutoffs is unresolved. The notebook counts nonzero connections. A separate significance rule for every bin pair is not evident in that count.
-7. **Handing lists to R.** Notebook 10 reads `h5ad_fragment/`, whose creation is not shown. The tumour-only objects from 4 would leave out surrounding tissue. The notebook saves the ranked list in `../data/` while its R counterpart reads the bare filename. The path is easy to fix. Recovering original list keys, grouping, skipped fragments, tie handling and undocumented plotting choices is harder.
-
 </details>
 
 <a id="tables"></a>
 
-## 12. Where do the six supplementary tables enter?
+### Which of these results reached a public spreadsheet?
 
-The publisher numbers the supplementary figure PDF as `mmc1.pdf`. The spreadsheet numbers therefore run one ahead of the table numbers. These links go to the publisher. The right column names files generated by **our** [workflow](README.md) under `results/`.
+The publisher starts the supplement with [`mmc1.pdf`](https://ars.els-cdn.com/content/image/1-s2.0-S266637912600594X-mmc1.pdf), the supplementary figures. The six workbooks follow. Their full titles above come from the first row of each workbook. The publication step may have included manual editing.
 
-| File | Where it sits in the authors’ workflow | What a reader can compare after running our workflow |
+| Workbook | What the authors had already done | Where a reader can resume |
 |---|---|---|
-| S1 · [`mmc2.xlsx`](https://ars.els-cdn.com/content/image/1-s2.0-S266637912600594X-mmc2.xlsx) | A mixture of clinical observations, classifications, quality decisions and counts of final fragments | `01_clinical/clinical.json` and `01_clinical/curve_agreement.json` |
-| S2 · [`mmc3.xlsx`](https://ars.els-cdn.com/content/image/1-s2.0-S266637912600594X-mmc3.xlsx) | Outputs from staining sensitivity analyses and fitted models | `06_comparison/staining_wald.csv` gives supplied coefficients and uncertainties alongside calculated probabilities |
-| S3 · [`mmc4.xlsx`](https://ars.els-cdn.com/content/image/1-s2.0-S266637912600594X-mmc4.xlsx) | Gene models already fitted. Input to pathway inference. | `03_pathways/gene_adjustments.csv` and `03_pathways/egfr_coordinates.csv` preserve spreadsheet row numbers. See `03_pathways/pathways.csv` and `06_comparison/figure5a.csv` and `figure5b.csv` for the plots. |
-| S4 · [`mmc5.xlsx`](https://ars.els-cdn.com/content/image/1-s2.0-S266637912600594X-mmc5.xlsx) | Ordered interaction lists from HER2-positive tissue | `04_ranks/lists.csv` and `04_ranks/Positive_ranks.csv` |
-| S5 · [`mmc6.xlsx`](https://ars.els-cdn.com/content/image/1-s2.0-S266637912600594X-mmc6.xlsx) | Ordered interaction lists from HER2-low tissue | `04_ranks/lists.csv` and `04_ranks/Low_ranks.csv` |
-| S6 · [`mmc7.xlsx`](https://ars.els-cdn.com/content/image/1-s2.0-S266637912600594X-mmc7.xlsx) | Laboratory reference for the multiplex staining protocol | No numerical test. **Table S6** is the protocol. **Figure S6** concerns ESPERO. |
+| `mmc2.xlsx` · S1 | Collected patient and pathology records, classified specimens and recorded the final fragment counts | Clinical comparisons, with an assumption for the survival curve |
+| `mmc3.xlsx` · S2 | Calculated staining distances, subsampled regions and fitted models | Check probabilities from coefficients and standard errors |
+| `mmc4.xlsx` · S3 | Selected tumour bins, pooled counts and fitted gene models | Repeat gene p-value adjustment and estimate pathway activity |
+| `mmc5.xlsx` · S4 | Predicted and ranked interactions in HER2-positive tissue | Combine the ordered lists and compare selected names |
+| `mmc6.xlsx` · S5 | Predicted and ranked interactions in HER2-low tissue | Repeat the same ranking comparison for the low group |
+| `mmc7.xlsx` · S6 | Documented the multiplex staining protocol | Review reagents and marker definitions |
 
 <details><summary>Short glossary and source notes</summary>
 
@@ -435,4 +486,6 @@ The publisher numbers the supplementary figure PDF as `mmc1.pdf`. The spreadshee
 
 </details>
 
-**What does a match tell us?** To test whether a published transformation works, start at its nearest available input. To test whether the biological conclusion follows from the biopsies, work back to the original tissue identities and observations. The same S3 spreadsheet is a successful starting point for the first question and a result still to be explained for the second.
+**What a successful reproduction means depends on the starting file.** In 1C we reached the printed p-values from individual pathology measurements. In 5A we reached the pathway dots from the authors’ gene statistics. In 3B we could measure a distance on their experimental tissue, but we could not recover the fragment-by-fragment patient comparison. That is why the same study can yield a numerical match, a good graphical match and an unresolved biological question.
+
+[Run our analysis](README.md) · [Compare the figures side by side](FIGURE_COMPARISONS.md) · [See what remains unavailable](FIGURE_COMPARISONS.md#missing)
