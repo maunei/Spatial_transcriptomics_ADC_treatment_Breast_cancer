@@ -2,11 +2,15 @@
 
 **An independent reproduction of Park et al., *Spatial transcriptomics uncovers pharmacokinetic and tumor-intrinsic determinants of resistance to trastuzumab deruxtecan in breast cancer*, [Cell Reports Medicine 7, 103177 (2026)](https://doi.org/10.1016/j.xcrm.2026.103177).**
 
-Codex · 2026-12-20 18:55 EST · Montréal · Under human direction, with planning by Claude Science and independent review by agy. Project owner’s run labels are **Codex GPT-6.3-Astra High** and **Antigravity/Gemini Neon (High)**.
+Codex · 2026-12-20 20:39 EST · Montréal · Under human direction, with planning by Claude Science and independent review by agy. Project owner’s model labels are **Claude Sonnet 5.5 (high)** for Claude Science, **Codex GPT-6.3-Astra High** for Codex and **Antigravity/Gemini Neon (High)** for agy.
 
 Trastuzumab deruxtecan (T-DXd) carries a drug to cells displaying human epidermal growth factor receptor 2 (HER2). Park and colleagues asked why measuring how much HER2 a tumour has might miss part of the story. Can the drug reach the tumour cells from a nearby vessel? Are the cells that can release the drug close enough to expose their neighbours? Which signals might help cells survive?
 
 The authors studied **13 patients, 20 specimens and 46 tissue fragments**. We recalculated the two amplification tests from the recorded measurements, recovered most of the highlighted interaction names from the supplied lists and checked the pathway scores against the published graph. The most important missing information is the map from each measurement to a specimen and a reviewed fragment. Without it we cannot repeat the comparison of tumour-to-vessel distances between sensitive and resistant tissue.
+
+**[From a breast biopsy to a published figure](AUTHORS_WORKFLOW.md)** · [Download the illustrated HTML edition](AUTHORS_WORKFLOW.html)
+
+Follow Park and colleagues from the patient record and tissue section to the figures. The guide explains what each experiment measured, [which original observations and decisions are missing](AUTHORS_WORKFLOW.md#essential) and [which files each author script reads and produces](AUTHORS_WORKFLOW.md#scripts). It shows why we can recover the AREG point in Figure 5B but need the original fragment measurements for Figure 5F.
 
 | What the paper reports | What this workflow finds | Starting material |
 |---|---|---|
@@ -78,6 +82,8 @@ The pilot needs the B01 archive (about 7.56 GB) and the public cell atlas. If yo
 </details>
 
 ## Overview of the analysis
+
+The diagram below shows **our reproduction jobs**. For the original experiments and how they lead to each result, see [the authors’ workflow](AUTHORS_WORKFLOW.md).
 
 ![Workflow from clinical, gene and interaction tables to their comparisons, and from spatial count matrices to image checks and a single-slide demonstration.](figures/fig_workflow.png)
 
@@ -424,6 +430,8 @@ A slide identifier and barcode locate a measurement. A core identifier links it 
 The missing part most likely to unlock several analyses is a de-identified table keyed by slide and barcode with pre-filter core membership, inclusion in the quality-control denominator, reviewed fragment ID and exclusion status, together with a core-to-specimen key.
 
 ## 9. What did we use from the authors’ scripts?
+
+For the inputs and outputs of each script, see [how the authors’ files fit together](AUTHORS_WORKFLOW.md#scripts). The comparison here identifies the corresponding programs in our repository.
 
 The [original repository](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2) provides parts of the analysis. We preserved the originals and tested adapted sections of R scripts 9 and 10 separately. **Every command in this guide runs our implementation.** No author notebook, local directory structure or separate clone is required.
 
