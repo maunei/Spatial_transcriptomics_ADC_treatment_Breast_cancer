@@ -209,7 +209,7 @@ We read the original pixels against the axis ticks. Our visual tolerance was 0.1
 
 <table><thead><tr><th>Park et al.</th><th>Our calculation</th></tr></thead><tbody><tr><td width="50%"><a href="figure_comparisons/Figure_6A_paper.png"><img src="figure_comparisons/Figure_6A_paper.png" alt="Figure 6A · Park et al. · Two groups of HER2-low interactions" width="100%"></a></td><td width="50%"><a href="figure_comparisons/Figure_6A_rerun.png"><img src="figure_comparisons/Figure_6A_rerun.png" alt="Figure 6A · Our calculation · Two groups of HER2-low interactions" width="100%"></a></td></tr></tbody></table>
 
-**Interpretation** · The names agree. Exact agreement of every line endpoint is unverified. Only 3 of the 25 names qualify in every leave-one-patient-out analysis. This limits the stability of the selection.
+**Interpretation** · The names agree. Exact agreement of every line endpoint is unverified.
 
 <a id="fig-6B"></a>
 

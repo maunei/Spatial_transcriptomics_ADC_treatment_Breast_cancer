@@ -2,29 +2,67 @@
 
 **An independent reproduction of Park et al., *Spatial transcriptomics uncovers pharmacokinetic and tumor-intrinsic determinants of resistance to trastuzumab deruxtecan in breast cancer*, [Cell Reports Medicine 7, 103177 (2026)](https://doi.org/10.1016/j.xcrm.2026.103177).**
 
-Codex · 2026-12-20 22:16 EST · Montréal · Under human direction, with planning by Claude Science and independent review by agy. Project owner’s model labels are **Claude Sonnet 5.5 (high)** for Claude Science, **Codex GPT-6.3-Astra High** for Codex and **Antigravity/Gemini Neon (High)** for agy.
+Under human direction, with planning by Claude Science and independent review by agy. Project owner’s model labels are **Claude Sonnet 5.5 (high)** for Claude Science, **Codex GPT-6.3-Astra High** for Codex and **Antigravity/Gemini Neon (High)** for agy.
 
-Trastuzumab deruxtecan (T-DXd) carries a drug to cells displaying human epidermal growth factor receptor 2 (HER2). Park and colleagues asked why measuring how much HER2 a tumour has might miss part of the story. Can the drug reach the tumour cells from a nearby vessel? Are the cells that can release the drug close enough to expose their neighbours? Which signals might help cells survive?
+## What did the paper find?
 
-The authors studied **13 patients, 20 specimens and 46 tissue fragments**. We recalculated the two amplification tests from the recorded measurements, recovered most of the highlighted interaction names from the supplied lists and checked the pathway scores against the published graph. The most important missing information is the map from each measurement to a specimen and a reviewed fragment. Without it we cannot repeat the comparison of tumour-to-vessel distances between sensitive and resistant tissue.
+- **Why do responses differ?** Trastuzumab deruxtecan (T-DXd) is an antibody–drug conjugate used in HER2-positive and HER2-low metastatic breast cancer. Its antibody recognizes human epidermal growth factor receptor 2 (HER2) and carries a cell-killing drug, the payload. Park and colleagues used spatial transcriptomics, which measures gene expression at known positions in tissue, to ask whether the arrangement of tumour cells helps explain differences in response.
+- **HER2 distribution was associated with response.** Sensitive tissue showed more intermingling of regions with high and low expression of *ERBB2*, the gene encoding HER2. One explanation is the bystander effect. A cell that takes up the conjugate may release payload that reaches neighbouring cells. The spatial association is consistent with this mechanism but does not prove it.
+- **In HER2-positive tissue, the authors found signs of resistance within the tumour.** Resistant fragments had lower ERBB2 expression and stronger inferred activity of the epidermal growth factor receptor (EGFR) and phosphoinositide 3-kinase (PI3K) pathways. The authors propose that tumour cells may produce amphiregulin (AREG), which can stimulate EGFR on those same cells.
+- **In HER2-low tissue, delivery and release may be limiting.** Tumour regions in resistant fragments were farther from blood vessels. ERBB2 expression overlapped less with expression of the genes for cathepsin B (CTSB) and cathepsin L (CTSL), enzymes that can cut the linker and release the payload. A model predicted a lower ratio of payload concentration in tumour tissue to that in nearby non-tumour tissue. The study did not measure drug concentrations directly.
+- **Paired biopsies offered an exploratory clue.** In all three patients with paired comparisons, tumour-to-vessel distances were greater after progression than before treatment. One possibility is that treatment preferentially eliminated cells near vessels. The biopsies cannot show that individual cells physically moved away.
 
-**[From a breast biopsy to a published figure](AUTHORS_WORKFLOW.md)** · [Download the illustrated HTML edition](AUTHORS_WORKFLOW.html)
+**[Full workflow of the paper](AUTHORS_WORKFLOW.md)** · [Illustrated HTML edition](AUTHORS_WORKFLOW.html)
 
-Start with [Patient 1’s two biopsies](AUTHORS_WORKFLOW.md#clinic). Follow four example locations from a count matrix to a tumour measurement, then trace [how Table S3 becomes Figure 5A](AUTHORS_WORKFLOW.md#genes). Each step names the files the authors used or produced, what is available and what we could test. The guide ends with [the missing records](AUTHORS_WORKFLOW.md#essential) and [a reference for the authors’ scripts](AUTHORS_WORKFLOW.md#scripts).
+The companion guide traces the experiments, analysis methods, files and figures. It identifies the [records needed to repeat each analysis](AUTHORS_WORKFLOW.md#essential). The README below explains which parts we could check with the available material and how to run those checks.
 
-| What the paper reports | What this workflow finds | Starting material |
-|---|---|---|
-| Figure 1C reports p = 0.776 and 0.607 | 0.775624 and 0.606993, matching both after rounding | Tissue measurements in Table S1 |
-| Figure 5A highlights PI3K and EGFR signalling in HER2-positive disease | PI3K 6.17 and EGFR 4.44. All 28 scores agree with the plotted positions to the precision of a visual reading. | Gene statistics in Table S3 and public pathway weights |
-| Figures 5D and 6A highlight 8 and 25 interaction names | We recover 6 of 8 names in HER2-positive and 25 of 25 in HER2-low disease. Only 3 of the latter 25 qualify in every leave-one-patient-out analysis. | Ordered lists in Tables S4 and S5 |
-| Figure S8 reports p = 0.33 | 0.329946 for amphiregulin expression | An independent breast cancer cohort |
-| Figures 2–4 and 7 compare spatial measurements | We checked all 16 count matrices and tested the distance calculation on one slide. Fragment assignments, staining measurements and the drug-distribution model remain unavailable. | Deposited slide data, an external cell atlas and a new implementation |
+## Where the reproduction fits into the study
 
-[Browse the numbered figure comparisons](FIGURE_COMPARISONS.md) to see the paper and rerun side by side, including the limits of each comparison.
+The team collected **20 specimens from 13 patients**. After quality checks, 18 specimens contributed **46 tissue fragments** to the analysis. A fragment is a piece of tissue the investigators analysed separately. A slide can carry tissue from more than one person. The experiment locates each RNA measurement on a slide, while clinical records identify the response to treatment. Comparing responses requires knowing which measurements belong to each biopsy and each reviewed tissue fragment.
 
-## Run everything
+![The study combines clinical records and spatial measurements. Missing tissue assignments affect the spatial comparisons. Published tables let us resume gene and interaction analyses. Separate staining, trial, cohort and cell experiments have their own inputs.](figures/study_and_reproduction.png)
 
-The launcher installs software, retrieves and verifies the inputs and populates `results/`. **Start with the tables** to check the numerical comparisons without downloading the spatial data. A **slide** is a physical tissue slide profiled with Visium HD. Each Zenodo archive bundles gene counts for small squares of tissue, their positions, microscope images and instrument images. The complete route also processes **about 304 GB of compressed slide archives**. Allow at least 330 GB for data and temporary files, plus space for the software and caches.
+**Where we could start.** The supplementary tables are labelled S1–S6. Table S1 contains recorded observations. Tables S2–S5 contain calculations the authors had already made. We could use those tables to test later steps even without the original maps. For example, Table S3 lets us calculate pathway scores, but checking the gene statistics in that table from scratch would require the authors’ tumour regions and their links to patients.
+
+**The two missing links.** The [authors’ instructions](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2#data-layout) direct readers to save supplementary clinical information as `clinical.csv`. Table S1 (`mmc2.xlsx`) supplies patient and specimen information. It lacks the exact slide and core keys used by the notebooks. For example, slide B14 carries a resistant biopsy and a sensitive biopsy. The archive names both specimens, but we still need to know which locations belong to each one. [See why renaming the workbook cannot supply those links](AUTHORS_WORKFLOW.md#clinical-file).
+
+## Our reproduction jobs
+
+The first diagram follows the study. This one shows the jobs in this repository. Its two branches can run independently after software setup.
+
+![Jobs 00–06 compare tables and an external expression cohort. Jobs 07–09 check deposited spatial files. Job 10 demonstrates one method on B01.](figures/fig_workflow.png)
+
+- **00–06 · Tables and external cohort.** We recalculate clinical tests, check model arithmetic and use the published gene statistics and interaction lists to reproduce later calculations.
+- **07–09 · Deposited spatial data.** We examine gene counts and spatial coordinates on all 16 slides and check image registration on nine. These checks establish what the deposited files contain.
+- **10 · One-slide demonstration.** We test the cell-mapping and distance methods on slide B01. The table comparisons do not depend on it.
+
+### What agreed with the paper?
+
+| Paper result | Starting point and finding |
+|---|---|
+| **1C · HER2 amplification** | From S1 measurements, we obtained p = 0.775624 for the HER2 ratio and 0.606993 for copy number. Both match the printed 0.776 and 0.607 after rounding. |
+| **5A · Pathway activity** | Starting with S3 gene statistics, we obtained PI3K 6.17 and EGFR 4.44 in HER2-positive tissue. All 28 scores agree with the approximate positions on the graph. Exact author scores are unavailable. |
+| **5D and 6A · Communication** | Combining the ordered lists in S4 and S5 recovered 6 of 8 highlighted HER2-positive names and all 25 HER2-low names. This checks ranking after the authors’ spatial predictions. |
+| **S8 · AREG in a separate cohort** | From public expression measurements, we obtained p = 0.329946, matching the printed 0.33. |
+| **2–4 and 7 · Tissue comparisons** | We could not repeat the patient comparisons. The missing fragment assignments, region-level staining data and drug model each affect different results. |
+
+[Browse the numbered figure comparisons](FIGURE_COMPARISONS.md) for the published panels, our calculations and a verdict for each comparison.
+
+## How to run the available analyses
+
+**Start with the tables** if you want the numerical comparisons. The launcher installs software, retrieves and verifies inputs and writes results under `results/`. The tables route needs no slide archives.
+
+### What did we do with the 304 GB?
+
+The 16 compressed [Zenodo archives](config/slides.tsv) total about **304 GB**. We downloaded and verified the archives, then read selected outputs of the authors’ Space Ranger processing. We did not realign sequencing reads. Each calculation used a subset of the downloaded files.
+
+1. **Extract the relevant data.** Step 07 reads each archive and extracts the [eight files per slide](config/members.tsv) used for the count and image checks. These include the 8 µm gene-count matrix, gene and barcode lists, positions, image scales, tissue images and summary metrics. Each barcode identifies a square, called a bin, within the slide.
+2. **Check the measurements.** Step 08 checks matrix dimensions and positions, counts bins passing the two published filtering rules and calculates selected whole-slide summaries. Step 09 reads [additional registration files](config/registration.tsv) for nine slides to check where bin centres land on the images. A correct image position still cannot identify the patient who contributed that tissue.
+3. **Stop before assigning a treatment response to a region.** The deposits locate bins but omit the complete specimen and fragment assignments. A whole-slide average cannot recover a separate measurement for each tumour fragment. This is why downloading all the archives did not reproduce the comparison of sensitive and resistant tissue in Figure 3B.
+
+**Why run a pilot on one slide?** Slide B01 (`Patient_1_1.tar.gz`) contains material from one pretreatment biopsy. This lets us try the paper’s methods on real counts without guessing which patient contributed each piece. We used a reference atlas to estimate cell types at each location, identified likely vessel edges and measured distances from tumour regions. S1 reports four fragments here, but we lack their reviewed boundaries. Step 10 therefore pools the slide. This is a method demonstration, with no matched author value. Choose `tables` or `spatial` to skip it. The `all` option includes it.
+
+For the routes that download all slides, allow at least 330 GB for data and temporary files, plus space for software and caches. The separate `pilot` route uses one 7.56 GB archive and a public reference atlas.
 
 ### Get the code and choose where to work
 
@@ -45,13 +83,13 @@ nano settings.local.yaml
 bash setup_and_run_all.sh submit tables
 ~~~
 
-**Complete workflow** · Steps 00–10 include everything above, all 16 slide checks, image registration checks and the single-slide demonstration.
+**All checks in this repository (`all`)** · Steps 00–10 include everything above, all 16 slide checks, image registration checks and the single-slide demonstration.
 
 ~~~bash
 bash setup_and_run_all.sh submit all --download-slides
 ~~~
 
-The launcher prints the run identifier, job numbers and monitoring commands. Slurm starts each job once its prerequisites succeed. You can close the terminal after submission. **No manual workbook preparation is required.** The 304 GB download needs the explicit flag shown above. The tables route finishes when step 06 succeeds. For the complete route, check that steps 06, 08, 09 and 10 all succeeded.
+The launcher prints the run identifier, job numbers and monitoring commands. Slurm starts each job once its prerequisites succeed. You can close the terminal after submission. **No manual workbook preparation is required.** The 304 GB download needs the explicit flag shown above. The tables route finishes when step 06 succeeds. For `all`, check that steps 06, 08, 09 and 10 all succeeded.
 
 <details><summary>Run on a workstation, try one result or preview the jobs</summary>
 
@@ -70,46 +108,34 @@ bash setup_and_run_all.sh plan all --download-slides
 # Stage and check the slides without the table analyses.
 bash setup_and_run_all.sh submit spatial --download-slides
 
-# Estimate cell mixtures and measure distances on one slide only.
+# Demonstrate the distance method on B01 without comparing responses.
 bash setup_and_run_all.sh submit pilot --download-slides
 
-# Complete analysis without Slurm.
+# Run all repository checks locally.
 bash setup_and_run_all.sh local all --download-slides
 ~~~
 
-The pilot needs the B01 archive (about 7.56 GB) and the public cell atlas. If you already have the slide archives, put them in the input directory and omit `--download-slides`. The workflow still retrieves missing workbooks, weights and cohort data as needed. Use separate result directories for independent runs.
+If you already have the slide archives, put them in the input directory and omit `--download-slides`. The workflow still retrieves missing workbooks, weights and cohort data as needed. Use separate result directories for independent runs.
 
 </details>
-
-## Overview of the analysis
-
-The diagram below shows **our reproduction jobs**. For the original experiments and how they lead to each result, see [the authors’ workflow](AUTHORS_WORKFLOW.md).
-
-![Workflow from clinical, gene and interaction tables to their comparisons, and from spatial count matrices to image checks and a single-slide demonstration.](figures/fig_workflow.png)
-
-The upper branch asks which numbers we can recover from the available measurements and tables. The lower branch asks how far we can get starting from the original spatial counts. **The two branches start at different points in the authors’ analysis.** Agreement in the upper branch cannot establish that the missing tissue boundaries were correct.
-
-- **00–02** install the software, analyse the clinical measurements and retrieve pathway weights.
-- **03–06** use the supplied gene statistics and interaction lists, analyse the external cohort and compare the results with the paper.
-- **07–10** start from the deposited slides. Our one-slide calculation illustrates the method. The missing fragment map prevents a comparison across patients.
 
 <details><summary>Map of steps, Slurm jobs, scripts, dependencies and outputs</summary>
 
 Each numbered job uses the same [runner](scripts/step.sh) as the local commands. The [launcher](scripts/workflow.py) sets the dependencies. Step 10 can also run directly after 00 on the pilot route, where it stages B01 itself.
 
-| Step and job | Needs | Main calculation | Program | Main output |
-|---|---|---|---|---|
-| [00 · base](jobs/00_base.sbatch) | — | Install base Python and test | [install.sh](envs/install.sh) | `.software/base/` |
-| [01 · clinical](jobs/01_clinical.sbatch) | 00 | Clinical measurements and survival | [study.py](scripts/study.py) · [curves.py](scripts/curves.py) | `results/01_clinical/` |
-| [02 · network](jobs/02_network.sbatch) | 00 | Install R and verify pathway weights | [network.R](scripts/network.R) | `input/progeny.csv` |
-| [03 · pathways](jobs/03_pathways.sbatch) | 02 | Gene audit and pathway regression | [study.py](scripts/study.py) | `results/03_pathways/` |
-| [04 · ranks](jobs/04_ranks.sbatch) | 02 | Rank aggregation and sensitivity | [study.py](scripts/study.py) · [rank.R](scripts/rank.R) | `results/04_ranks/` |
-| [05 · external](jobs/05_external.sbatch) | 00 | Independent external cohort | [external.py](scripts/external.py) | `results/05_external/` |
-| [06 · comparison](jobs/06_comparison.sbatch) | 01, 03, 04, 05 | Validate comparisons and draw plots | [compare.py](scripts/compare.py) · [plots.py](scripts/plots.py) · [figure5b.py](scripts/figure5b.py) | `results/06_comparison/` |
-| [07 · archives](jobs/07_archives.sbatch) | 00 | Verify and stage slide members | [inputs.py](scripts/inputs.py) | `input/slides/` |
-| [08 · spatial](jobs/08_spatial.sbatch) | 07 | Count cutoffs and slide summaries | [spatial.py](scripts/spatial.py) | `results/08_spatial/` |
-| [09 · registration](jobs/09_registration.sbatch) | 07 | Coordinate and image checks | [registration.py](scripts/registration.py) | `results/09_registration/` |
-| [10 · pilot](jobs/10_pilot.sbatch) | 07 or 00 | One-slide cell mixture diagnostic | [pilot.py](scripts/pilot.py) | `results/10_pilot/` |
+| Step and Slurm file | Prerequisites, calculation and output |
+|---|---|
+| [00 · base](jobs/00_base.sbatch)<br>(`00_base.sbatch`) | Start here · Install Python and run tests<br>[install.sh](envs/install.sh) → `.software/base/` |
+| [01 · clinical](jobs/01_clinical.sbatch)<br>(`01_clinical.sbatch`) | After 00 · Clinical measurements and survival<br>[study.py](scripts/study.py) · [curves.py](scripts/curves.py) → `results/01_clinical/` |
+| [02 · network](jobs/02_network.sbatch)<br>(`02_network.sbatch`) | After 00 · Install R and verify pathway weights<br>[network.R](scripts/network.R) → `input/progeny.csv` |
+| [03 · pathways](jobs/03_pathways.sbatch)<br>(`03_pathways.sbatch`) | After 02 · Gene audit and pathway regression<br>[study.py](scripts/study.py) → `results/03_pathways/` |
+| [04 · ranks](jobs/04_ranks.sbatch)<br>(`04_ranks.sbatch`) | After 02 · Aggregate interaction ranks<br>[study.py](scripts/study.py) · [rank.R](scripts/rank.R) → `results/04_ranks/` |
+| [05 · external](jobs/05_external.sbatch)<br>(`05_external.sbatch`) | After 00 · Independent external cohort<br>[external.py](scripts/external.py) → `results/05_external/` |
+| [06 · comparison](jobs/06_comparison.sbatch)<br>(`06_comparison.sbatch`) | After 01, 03, 04, 05 · Validate comparisons and draw plots<br>[compare.py](scripts/compare.py) · [plots.py](scripts/plots.py) · [figure5b.py](scripts/figure5b.py) → `results/06_comparison/` |
+| [07 · archives](jobs/07_archives.sbatch)<br>(`07_archives.sbatch`) | After 00 · Verify archives and extract selected files<br>[inputs.py](scripts/inputs.py) → `input/slides/` |
+| [08 · spatial](jobs/08_spatial.sbatch)<br>(`08_spatial.sbatch`) | After 07 · Count cutoffs and slide summaries<br>[spatial.py](scripts/spatial.py) → `results/08_spatial/` |
+| [09 · registration](jobs/09_registration.sbatch)<br>(`09_registration.sbatch`) | After 07 · Coordinate and image checks<br>[registration.py](scripts/registration.py) → `results/09_registration/` |
+| [10 · pilot](jobs/10_pilot.sbatch)<br>(`10_pilot.sbatch`) | After 07, or 00 for `pilot` · Estimate cell mixtures and distances on B01<br>[pilot.py](scripts/pilot.py) → `results/10_pilot/` |
 
 </details>
 
@@ -132,14 +158,14 @@ The publisher’s files `mmc2.xlsx` through `mmc7.xlsx` correspond in order to T
 
 **None of the six workbooks can be regenerated in full from earlier public measurements.** Two contain observations or laboratory details. Others already contain the results of models or spatial calculations. We distinguish recalculating a column, using a table to obtain a later result, and checking a statement against a plotted value.
 
-| Supplement | What it contains | What we recomputed | What is still missing |
-|---|---|---|---|
-| S1 (`mmc2.xlsx`) · Clinical register | Treatment histories, responses, amplification and tissue counts | Response totals, paired counts and both Figure 1C tests. A censoring scenario explains Figure 1B. | Original event flags and the clinical source records |
-| S2 (`mmc3.xlsx`) · Staining sensitivity | Region subsampling summaries and two fitted models | **Four of four** model p-values from the supplied coefficients and standard errors, to three decimals | Region measurements and cluster membership for refitting and resampling |
-| S3 (`mmc4.xlsx`) · Gene statistics | Model output for 18,085 genes in each group | **All 36,170 adjusted probabilities** from the raw p-values. We also calculated pathway scores from the t statistics. | Tumour counts per fragment, grouping keys and the original model inputs |
-| S4 (`mmc5.xlsx`) · HER2-positive interactions | Ranked names within each list | Second-stage comparisons with the highlighted names in Figure 5D | Cell locations, reviewed borders and the original list grouping |
-| S5 (`mmc6.xlsx`) · HER2-low interactions | Ranked names within each list | Both published sets of 13 and 12 names in Figure 6A | The same upstream information as S4 |
-| S6 (`mmc7.xlsx`) · Staining protocol | Antibodies, dilutions and fluorescent labels | No numerical result to regenerate. This is a laboratory reference. | It contains no cell locations or measured staining outcomes. |
+| Supplement and contents | What we could check and what remains unavailable |
+|---|---|
+| S1 (`mmc2.xlsx`) · Clinical register<br>Treatment histories, responses, amplification and tissue counts | Response totals, paired counts and both Figure 1C tests. A censoring scenario explains Figure 1B.<br>**Limit** · Original event flags and the clinical source records. |
+| S2 (`mmc3.xlsx`) · Staining sensitivity<br>Region subsampling summaries and two fitted models | **Four of four** model p-values from the supplied coefficients and standard errors, to three decimals.<br>**Limit** · Region measurements and cluster membership for refitting and resampling. |
+| S3 (`mmc4.xlsx`) · Gene statistics<br>Model output for 18,085 genes in each group | **All 36,170 adjusted probabilities** from the raw p-values. We also calculated pathway scores from the t statistics.<br>**Limit** · Tumour counts per fragment, grouping keys and the original model inputs. |
+| S4 (`mmc5.xlsx`) · HER2-positive interactions<br>Ranked names within each list | Second-stage comparisons with the highlighted names in Figure 5D.<br>**Limit** · Cell locations, reviewed borders and the original list grouping. |
+| S5 (`mmc6.xlsx`) · HER2-low interactions<br>Ranked names within each list | Both published sets of 13 and 12 names in Figure 6A.<br>**Limit** · The same upstream information as S4. |
+| S6 (`mmc7.xlsx`) · Staining protocol<br>Antibodies, dilutions and fluorescent labels | No numerical result to regenerate. This is a laboratory reference.<br>**Limit** · It contains no cell locations or measured staining outcomes. |
 
 <details><summary>Which data underlie the boxes, dots and curves?</summary>
 
@@ -324,20 +350,6 @@ We first combine lists within a patient and response using [RobustRankAggreg](ht
 
 - **Figure 5D.** We select 11 names for the positive group. Among the first eight, 6 match the plotted names. PSAP and PSAP–GPR37 have resistant scores of 0.199 and 0.193. Their ranks improve, but their scores miss the threshold. EGF and GAS6–MERTK appear in the rerun’s first eight.
 - **Figure 6A.** Both low-group sets match the published legend, including the split into 13 and 12. The three vascular endothelial growth factor pairs and three platelet-derived growth factor pairs move up in the low group, as shown in Figures 6B–C. In the positive group all six lose prominence, as plotted in Figure S7C–D. The caption describes the opposite direction.
-- **Sensitivity to ties.** Alphabetically ordering exact ties after combining multiple lists within patients changed the final selection. The positive group went from 11 to 13 selected names, with 9 in common. The low group went from 25 to 31 selected names, with 25 in common. The ordering of tied names can therefore affect which signals pass the threshold.
-
-### How much does one patient matter?
-
-We removed each patient in turn, including all their sensitive and resistant lists together. We then recomputed both ranking stages and counted which names still met the original rules. An interaction absent from both remaining arms cannot qualify.
-
-All figures below come from our own sensitivity analysis. “Retained” means an interaction selected in our full run also passed after an omission. The paper gives no corresponding omission results. See the `_omissions.csv` and `_stability.csv` files for each group in `results/04_ranks/`.
-
-| Group | Patients omitted one at a time | Our full run | Retained per run | Retained in every run | Runs selecting AREG–EGFR |
-|---|---|---|---|---|---|
-| Positive | 8 | 11 | 6–11 | 5 | 5 of 8 |
-| Low | 5 | 25 | 8–25 | 3 | 0 of 5 |
-
-An independent Python calculation starting from the same within-patient orders confirmed the selection frequencies for all 844 group-by-name combinations. A close match to a printed list can coexist with substantial dependence on which patients contributed. Each omission can change the number of lists, the names available for ranking and the scores. These counts describe sensitivity to patient inclusion. They are neither confidence levels nor independent tests of a drug mechanism.
 
 <details><summary>What the scores mean</summary>
 
@@ -373,7 +385,7 @@ Only one of the eleven eligible single-tissue slides retains 90% or more of depo
 
 **Image coverage.** On the four shared slides and six slides with image exceptions, counting the overlap once gives nine slides. We checked 6,320,196 grid positions. Of the retained bins, 13,609 centres fall outside at least one microscope image. All 13,609 of those centres project into the separate CytAssist instrument images with the supplied coordinate transforms. This establishes where their centres fall. It does not establish whether the bins contain tissue or whose tissue they contain.
 
-<details><summary>Two exploratory checks that do not require the reviewed fragment labels</summary>
+<details><summary>Optional checks using pooled tissue, including the B01 demonstration</summary>
 
 **Whole-slide expression.** On the eleven eligible single-tissue slides we summed counts across all cell types, divided by the total count in the same bins and multiplied by one million. We repeated this using only centres inside both microscope images. The largest absolute percentage change across the four genes on eleven slides was 0.58% for CTSL on B10. Whole-slide averages can conceal local effects. They cannot substitute for a tumour-specific comparison.
 
@@ -423,7 +435,7 @@ A slide identifier and barcode locate a measurement. A core identifier links it 
 | Figures 3D and S5 | Less overlap of ERBB2 with cathepsin genes in resistant low-group tissue | The 55 µm grid and overlap components need the original fragment area and specimen key |
 | Figures 3F and S15 | Lower predicted tumour-to-neighbouring-tissue payload ratio in resistant low-group tissue | The distribution engine and its complete specification are unavailable. A replacement pharmacokinetic model would be a separate research project. |
 | Figure 4 and Table S2 | Staining comparison across 65 regions from ten patients, reported p = 0.006 | Individual cell coordinates and region measurements are missing. A reported regional p-value is insufficient to repeat patient adjustment. |
-| Figures 5E–G, 6 and S10 | Cell-specific signalling and expression | The interaction lists support a rank comparison only. Cell annotations, helper functions and original region membership are incomplete. |
+| Figures 5E–G, 6D–E and S10 | Cell-specific signalling and expression | The interaction lists support a rank comparison only. Cell annotations, helper functions and original region membership are incomplete. |
 | Figures 7, S11 and S12 | Vessel distances increased by 12.8%, 17.9% and 33.4% in three pairs. The authors also examined immune composition and late-specimen exclusions. | The response models need the same missing fragment-level endpoints and region definitions |
 | Figures S6 and S9 | Independent trial and cell-viability experiments | The separate spatial cohort and raw cell-assay replicates are unavailable |
 
@@ -431,46 +443,120 @@ The missing part most likely to unlock several analyses is a de-identified table
 
 ## 9. What did we use from the authors’ scripts?
 
-For the inputs and outputs of each script, see [how the authors’ files fit together](AUTHORS_WORKFLOW.md#scripts). The comparison here identifies the corresponding programs in our repository.
+**How the published code informed this work.** We read the Methods alongside the [authors’ notebooks and R scripts](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2). They helped us identify choices that can change a result. For example, notebook 1 shows how the authors treated bins with exactly ten counts. Script 9 specifies 500 target genes per pathway, and the authors’ `10_commat_rra_result.R` script gives the score thresholds used to select interactions. Our programs implement the corresponding calculations with the inputs available here.
 
-The [original repository](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2) provides parts of the analysis. We preserved the originals and tested adapted sections of R scripts 9 and 10 separately. **Every command in this guide runs our implementation.** No author notebook, local directory structure or separate clone is required.
+**What we ran separately.** We kept the original files intact and tested adapted copies of sections of `9_pseudobulk_cancer_decoupler.R` and `10_commat_rra_result.R` locally. These checks helped us verify how to use the published tables. They did not regenerate those tables from the tissue.
 
-<details><summary>Original file numbers, adaptations and corresponding jobs</summary>
+**What runs when you clone this repository.** The launcher uses the programs listed below and their software dependencies. The [authors’ licence notice at the revision examined](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2#license) reserves all rights. We link to the original files. Their code and our patched copies are excluded from this repository. The commands here require no separate checkout of their code.
 
-The first column links to the authors’ files at the revision examined. Step numbers refer to our workflow. The job table above links each step to its batch script. A partial implementation lists only the part we could check.
+<details><summary>Compare each author file with our programs and see where the reproduction stops</summary>
 
-| Authors’ file | What it does | Our steps | Our files | What we could check |
-|---|---|---|---|---|
-| No complete script for 1A–C or S8 | Recalculate clinical and external comparisons | 01, 05 | [`study.py`](scripts/study.py), [`curves.py`](scripts/curves.py), [`external.py`](scripts/external.py) | Our code uses Table S1 and GSE163882. The survival scenario was guided by 1B. |
-| [`1_Quality control and filtering.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/1.Quality%20control%20and%20filtering/1_Quality%20control%20and%20filtering.ipynb) | Filter spatial bins | 07–08 | [`inputs.py`](scripts/inputs.py), [`spatial.py`](scripts/spatial.py) | We start with the deposited matrices and count both threshold rules. Testing the notebook on a substitute object could not validate the original specimen assignments. |
-| [`2_Tissue fragment and segmentation.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/2.Tissue%20fragment%20and%20segmentation/2_Tissue%20fragment%20and%20segmentation.ipynb) | Split tissue and merge selected clusters | 09 | [`registration.py`](scripts/registration.py) | Coordinate check only. No equivalent for the original segmentation or reviewed merges. |
-| [`3_median_filtering.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/3.Segmentation%20of%20tumor%20cells%20and%20vessel%20area%20in%20spatial%20transcriptomic%20data/3_median_filtering.ipynb) | Smooth cell fractions on a grid | 10 | [`pilot.py`](scripts/pilot.py) | We estimated new fractions for B01 and implemented the median pass. |
-| [`processing.py`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/3.Segmentation%20of%20tumor%20cells%20and%20vessel%20area%20in%20spatial%20transcriptomic%20data/processing.py) | Supply filtering helpers | 10 | [`pilot.py`](scripts/pilot.py) | We checked filtering on a test grid and sampled positions. |
-| [`4_Cancer_area_detection_and_Spatial_autocorrelation.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/4.Spatial%20autocorrelation%20of%20HER2%20expression%20in%20cancer%20cell%20areas/4_Cancer_area_detection_and_Spatial_autocorrelation.ipynb) | Calculate tumour expression, Moran’s I and Geary’s C | — | No equivalent | No verified tumour neighbourhoods. |
-| [`5_Calculate the cancer vessel diatance.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/4.Spatial%20autocorrelation%20of%20HER2%20expression%20in%20cancer%20cell%20areas/5_Calculate%20the%20cancer%20vessel%20diatance.ipynb) | Measure tumour-to-vessel distance | 10 | [`pilot.py`](scripts/pilot.py) | Implemented on one pooled slide. No between-patient comparison. |
-| [`6_Tissue fragment and segmentation.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/5.Detection%20of%20HER2%20and%20cathepsin%20gene%20colocalization%20areas/6_Tissue%20fragment%20and%20segmentation.ipynb) | Prepare tissue regions for coarser spatial analyses | — | No equivalent | Original assignments missing. |
-| [`7_stopover_pseudovisium.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/5.Detection%20of%20HER2%20and%20cathepsin%20gene%20colocalization%20areas/7_stopover_pseudovisium.ipynb) | Measure overlap on the coarser grid with STopover | — | No equivalent | No comparable fragment masks. |
-| [`Generate_55um_pseudovisium.py`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/6.Mathematical%20modeling%20of%20antibody-drug%20conjugates%20payload%20distribution/Generate_55um_pseudovisium.py) | Construct a 55 µm grid | — | No equivalent | Cannot reconstruct the reviewed regions defining the grid. |
-| [`8_PBPK_55um.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/6.Mathematical%20modeling%20of%20antibody-drug%20conjugates%20payload%20distribution/8_PBPK_55um.ipynb) | Call the drug distribution model | — | No equivalent | The external model implementation is missing. |
-| [`9_pseudobulk_cancer_decoupler.R`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/7.Differential%20expression%20gene%20analysis%20and%20Pathway%20activity%20inference/9_pseudobulk_cancer_decoupler.R) | Fit gene models and infer pathway activity | 02–03, 06 | [`network.R`](scripts/network.R), [`study.py`](scripts/study.py), [`figure5b.py`](scripts/figure5b.py) | We adapted the downstream R section separately to check the calculation. Released code begins at S3, fits pathways in Python and compares labelled genes. The gene models remain unverified. |
-| [`10_commot.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/8.Ligand-receptor%20analysis%20in%20peritumoral%20areas/10_commot.ipynb) | Infer communication from cell locations | — | No equivalent | We use the resulting lists in S4 and S5. No new spatial communication predictions. |
-| [`10_commat_rra_result.R`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/8.Ligand-receptor%20analysis%20in%20peritumoral%20areas/10_commat_rra_result.R) | Aggregate interaction ranks | 04 | [`study.py`](scripts/study.py), [`rank.R`](scripts/rank.R) | We adapted the R reader and empty-list handling for a separate check. Our implementation uses explicit patient and response keys and repeats the ranking under alternative assumptions. |
-| [`11_statistical_anslysis.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/9.Statistical%20analysis/11_statistical_anslysis.ipynb) | Fit models for repeated measurements | 06 | [`compare.py`](scripts/compare.py) | No equivalent fit without endpoint tables. Only the S2 probability calculation is checked. |
+The numbers in linked filenames belong to the authors. Our step numbers refer to the Slurm jobs above. The [full paper workflow](AUTHORS_WORKFLOW.md#scripts) also lists the inputs and outputs of each author program.
+
+**Recalculate clinical and external comparisons**
+
+- No complete script for 1A–C or S8
+- Our steps 01, 05 · [`study.py`](scripts/study.py), [`curves.py`](scripts/curves.py), [`external.py`](scripts/external.py)
+- Our code uses Table S1 and GSE163882. The survival scenario was guided by 1B.
+
+**Filter spatial bins**
+
+- [`1_Quality control and filtering.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/1.Quality%20control%20and%20filtering/1_Quality%20control%20and%20filtering.ipynb)
+- Our steps 07–08 · [`inputs.py`](scripts/inputs.py), [`spatial.py`](scripts/spatial.py)
+- We start with the deposited matrices and count both threshold rules. Testing the notebook on a substitute object could not validate the original specimen assignments.
+
+**Split tissue and merge selected clusters**
+
+- [`2_Tissue fragment and segmentation.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/2.Tissue%20fragment%20and%20segmentation/2_Tissue%20fragment%20and%20segmentation.ipynb)
+- Our step 09 · [`registration.py`](scripts/registration.py)
+- Coordinate check only. No equivalent for the original segmentation or reviewed merges.
+
+**Smooth cell fractions on a grid**
+
+- [`3_median_filtering.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/3.Segmentation%20of%20tumor%20cells%20and%20vessel%20area%20in%20spatial%20transcriptomic%20data/3_median_filtering.ipynb)
+- Our step 10 · [`pilot.py`](scripts/pilot.py)
+- We estimated new fractions for B01 and implemented the median pass.
+
+**Supply filtering helpers**
+
+- [`processing.py`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/3.Segmentation%20of%20tumor%20cells%20and%20vessel%20area%20in%20spatial%20transcriptomic%20data/processing.py)
+- Our step 10 · [`pilot.py`](scripts/pilot.py)
+- We checked filtering on a test grid and sampled positions.
+
+**Calculate tumour expression, Moran’s I and Geary’s C**
+
+- [`4_Cancer_area_detection_and_Spatial_autocorrelation.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/4.Spatial%20autocorrelation%20of%20HER2%20expression%20in%20cancer%20cell%20areas/4_Cancer_area_detection_and_Spatial_autocorrelation.ipynb)
+- No corresponding calculation in this repository.
+- No verified tumour neighbourhoods.
+
+**Measure tumour-to-vessel distance**
+
+- [`5_Calculate the cancer vessel diatance.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/4.Spatial%20autocorrelation%20of%20HER2%20expression%20in%20cancer%20cell%20areas/5_Calculate%20the%20cancer%20vessel%20diatance.ipynb)
+- Our step 10 · [`pilot.py`](scripts/pilot.py)
+- Implemented on one pooled slide. No between-patient comparison.
+
+**Prepare tissue regions for coarser spatial analyses**
+
+- [`6_Tissue fragment and segmentation.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/5.Detection%20of%20HER2%20and%20cathepsin%20gene%20colocalization%20areas/6_Tissue%20fragment%20and%20segmentation.ipynb)
+- No corresponding calculation in this repository.
+- Original assignments missing.
+
+**Measure overlap on the coarser grid with STopover**
+
+- [`7_stopover_pseudovisium.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/5.Detection%20of%20HER2%20and%20cathepsin%20gene%20colocalization%20areas/7_stopover_pseudovisium.ipynb)
+- No corresponding calculation in this repository.
+- No comparable fragment masks.
+
+**Construct a 55 µm grid**
+
+- [`Generate_55um_pseudovisium.py`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/6.Mathematical%20modeling%20of%20antibody-drug%20conjugates%20payload%20distribution/Generate_55um_pseudovisium.py)
+- No corresponding calculation in this repository.
+- Cannot reconstruct the reviewed regions defining the grid.
+
+**Call the drug distribution model**
+
+- [`8_PBPK_55um.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/6.Mathematical%20modeling%20of%20antibody-drug%20conjugates%20payload%20distribution/8_PBPK_55um.ipynb)
+- No corresponding calculation in this repository.
+- The external model implementation is missing.
+
+**Fit gene models and infer pathway activity**
+
+- [`9_pseudobulk_cancer_decoupler.R`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/7.Differential%20expression%20gene%20analysis%20and%20Pathway%20activity%20inference/9_pseudobulk_cancer_decoupler.R)
+- Our steps 02–03, 06 · [`network.R`](scripts/network.R), [`study.py`](scripts/study.py), [`figure5b.py`](scripts/figure5b.py)
+- We adapted the downstream R section separately to check the calculation. Released code begins at S3, fits pathways in Python and compares labelled genes. The gene models remain unverified.
+
+**Infer communication from cell locations**
+
+- [`10_commot.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/8.Ligand-receptor%20analysis%20in%20peritumoral%20areas/10_commot.ipynb)
+- No corresponding calculation in this repository.
+- We use the resulting lists in S4 and S5. No new spatial communication predictions.
+
+**Aggregate interaction ranks**
+
+- [`10_commat_rra_result.R`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/8.Ligand-receptor%20analysis%20in%20peritumoral%20areas/10_commat_rra_result.R)
+- Our step 04 · [`study.py`](scripts/study.py), [`rank.R`](scripts/rank.R)
+- We adapted the R reader and empty-list handling for a separate check. Our implementation uses explicit patient and response keys and repeats the ranking under alternative assumptions.
+
+**Fit models for repeated measurements**
+
+- [`11_statistical_anslysis.ipynb`](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/9.Statistical%20analysis/11_statistical_anslysis.ipynb)
+- Our step 06 · [`compare.py`](scripts/compare.py)
+- No equivalent fit without endpoint tables. Only the S2 probability calculation is checked.
 
 </details>
 
 ## Practical reference
 
-<details><summary>Expected files after a complete run</summary>
+<details><summary>Expected files after running all repository checks</summary>
 
-The clone contains the code, configuration, job scripts and workflow diagram. With the default settings the workflow adds `.software/` for installations, `input/` for source files, `logs/` for job records and `results/` for analysis outputs. Jobs 00, 02 and 07 prepare software or inputs. Each of the other eight jobs creates a result folder and a `run.json` record of the run and file fingerprints.
+The clone contains the code, configuration, job scripts and diagrams. With the default settings the workflow adds `.software/` for installations, `input/` for source files, `logs/` for job records and `results/` for analysis outputs. Jobs 00, 02 and 07 prepare software or inputs. Each of the other eight jobs creates a result folder and a `run.json` record of the run and file fingerprints.
 
 ~~~bash
 tree -L 1 -a -I .git
 tree -L 2 results
 ~~~
 
-Example of the second listing for the full route. The tables route creates the first five folders.
+Example of the second listing for `all`. The `_alphabetical.csv`, `_omissions.csv` and `_stability.csv` files record extra checks we made on the ranking procedure. The paper supplies no corresponding results. The tables route creates the first five folders.
 
 ~~~text
 results/
@@ -606,7 +692,7 @@ The older `run.sh` interface and `jobs/run.sbatch` remain available for individu
 - A **core** is a tissue sample on a slide. A **fragment** is a separately analysed piece. A barcode identifies a spatial bin on a slide. **ROI** means region of interest.
 - **Slurm** schedules computational jobs. A **YAML** settings file stores options such as folder locations. **CSV** and **TSV** are text tables with comma and tab separators, respectively.
 - Storage is quoted in decimal gigabytes (GB) and memory in binary gibibytes (GiB). A file fingerprint uses the Secure Hash Algorithm (SHA) with 256 bits. Each local job has an identifier (ID).
-- **T-DXd** is trastuzumab deruxtecan. The time stamp uses Eastern Standard Time (EST).
-- Primary sources are [Park et al. and the supplement](https://doi.org/10.1016/j.xcrm.2026.103177), the [upstream code](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2), the [spatial archives](https://zenodo.org/communities/tdxd-visiumhd/records), [reference cells](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE176078) and [external expression cohort](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE163882). Cite the study and data sources when using this workflow. The upstream scripts and paper figures are not redistributed here.
+- **T-DXd** is trastuzumab deruxtecan.
+- Primary sources are [Park et al. and the supplement](https://doi.org/10.1016/j.xcrm.2026.103177), the [upstream code](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2), the [spatial archives](https://zenodo.org/communities/tdxd-visiumhd/records), [reference cells](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE176078) and [external expression cohort](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE163882). Cite the study and data sources when using this workflow. We link to the upstream scripts. The [figure gallery](FIGURE_COMPARISONS.md) includes credited extracts of published panels and gives their sources and permissions.
 
 </details>

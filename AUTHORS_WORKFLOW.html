@@ -5,9 +5,10 @@ h2{margin-top:1.8em}details{border-top:2px solid #9fc6c7;padding:.95em 0;margin:
 summary{font-weight:700;cursor:pointer}table{border-collapse:collapse;width:100%;font-size:.92em;margin:1.2em 0}
 th,td{padding:.55em;text-align:left;vertical-align:top;border-bottom:1px solid #c5d1d9}th{background:#164c5a;color:white}
 tr:nth-child(even){background:#eff6f7}code{overflow-wrap:anywhere;background:#edf1f7}li{margin:.4em 0}
-@media(max-width:760px){table{display:block;overflow:auto}}@media print{body{font-size:10pt}tr{break-inside:avoid}}body{max-width:64rem}h1{font-size:2.25rem}p{max-width:87ch}figure{max-width:60rem}figure:nth-of-type(2){max-width:51rem}figcaption{line-height:1.4}h2{margin-top:2.1rem}td,th{hyphens:auto}td code{hyphens:none}p a code{color:#085a75}code{padding:.07rem .16rem}p:has(> strong:first-child){border-left:3px solid #46918c;padding-left:.95rem}@media(max-width:640px){body{padding:1rem 4%}h1{font-size:1.7rem}h2{font-size:1.38rem}td,th{min-width:6rem}}@media print{figure{break-inside:avoid}}figure{margin:1.25rem 0}img{max-width:100%;height:auto}figcaption{font-size:.92em;color:#436071}pre{overflow:auto;padding:1rem;background:#edf1f7}h3{color:#174f67;margin-top:1.6rem}a{color:#135587;text-underline-offset:3px}td{overflow-wrap:anywhere}html{scroll-padding:1rem}h2{border-top:2px solid #d4e5ec;padding-top:.7em}body{max-width:69rem}h1{padding-bottom:.6rem}summary{cursor:pointer}details[open]>summary{margin-bottom:.7rem}@media print{h2,h3{break-after:avoid}details{break-inside:auto}}</style></head><body>
+@media(max-width:760px){table{display:block;overflow:auto}}@media print{body{font-size:10pt}tr{break-inside:avoid}}body{max-width:64rem}h1{font-size:2.25rem}p{max-width:87ch}figure{max-width:60rem}figure:nth-of-type(2){max-width:51rem}figcaption{line-height:1.4}h2{margin-top:2.1rem}td,th{hyphens:auto}td code{hyphens:none}p a code{color:#085a75}code{padding:.07rem .16rem}p:has(> strong:first-child){border-left:3px solid #46918c;padding-left:.95rem}@media(max-width:640px){body{padding:1rem 4%}h1{font-size:1.7rem}h2{font-size:1.38rem}td,th{min-width:6rem}}@media print{figure{break-inside:avoid}}figure{margin:1.25rem 0}img{max-width:100%;height:auto}figcaption{font-size:.92em;color:#436071}pre{overflow:auto;padding:1rem;background:#edf1f7}h3{color:#174f67;margin-top:1.6rem}a{color:#135587;text-underline-offset:3px}td,th,li a,code{overflow-wrap:anywhere}summary{padding:.35rem 0}li{margin:.5rem 0}p{max-width:90ch}html{scroll-padding:1rem}h2{border-top:2px solid #d4e5ec;padding-top:.7em}body{max-width:69rem}h1{padding-bottom:.6rem}summary{cursor:pointer}details[open]>summary{margin-bottom:.7rem}@media print{h2,h3{break-after:avoid}details{break-inside:auto}}</style></head><body>
 <h1 id="from-a-breast-biopsy-to-a-published-figure">From a breast biopsy to a published figure</h1>
-<p>Codex · 2026-12-20 22:16 EST · Montréal · Under human direction, with planning by Claude Science and independent review by agy. Project owner’s model labels are <strong>Claude Sonnet 5.5 (high)</strong> for Claude Science, <strong>Codex GPT-6.3-Astra High</strong> for Codex and <strong>Antigravity/Gemini Neon (High)</strong> for agy.</p>
+<p><strong>Why follow one patient?</strong> We use Patient 1’s two biopsies to show how the same person can contribute both sensitive and resistant tissue. The specimen names and slide assignments come from the study. We switch to four invented locations to illustrate calculations where the real assignments are missing. The published comparisons draw on the wider cohort.</p>
+<p><a href="https://github.com/maunei/Spatial_transcriptomics_ADC_treatment_Breast_cancer/blob/main/README.md">Return to the reproduction README</a> · <a href="#clinical-file">Why Table S1 alone cannot supply <code>clinical.csv</code></a></p>
 <p>Patient 1 contributed two biopsies. One was collected before treatment and the other after the cancer progressed. The team measured gene expression in both. To compare them, the investigators had to find the pieces of tissue belonging to each biopsy, locate the tumour within each piece and decide which measurements to combine. The second biopsy shared a slide with tissue from <strong>a different patient</strong>.</p>
 <p>That detail explains much of what we could reproduce. We can open that slide and locate the genes. We cannot reliably assign the measurements to the two patients from the archive name alone. Further along in the analysis, the authors published tables that let us pick up the calculation again. This guide follows the measurements through those steps, including what information is lost each time a result is summarized.</p>
 <p><a href="#clinic">Clinical records</a> · <a href="#slides">Spatial experiment</a> · <a href="#identity">Tissue identities</a> · <a href="#maps">Cell maps</a> · <a href="#measure">Expression and distances</a> · <a href="#genes">Gene statistics</a> · <a href="#signals">Communication</a> · <a href="#staining">Staining</a> · <a href="#essential">Missing records</a> · <a href="#scripts">Files and scripts</a></p>
@@ -61,6 +62,7 @@ tr:nth-child(even){background:#eff6f7}code{overflow-wrap:anywhere;background:#ed
 </tbody>
 </table>
 <p>Read down the first two rows to follow one patient over time. Read the last two to see why grouping by slide would combine a resistant and a sensitive biopsy. Overall, 13 patients contributed 20 specimens. After quality exclusions, 18 specimens contributed 46 analysed fragments. A single biopsy can contribute several fragments and thousands of measurement locations. The number of independent patients stays the same.</p>
+<p><strong>A caution about patient numbers.</strong> This example follows Table S1. It lists Patient 1 as HER2-low and Patients 6 and 11 as HER2-positive. The article text and Figure 7 legend place Patients 1 and 6 in the positive group and Patient 11 in the low group. We could not establish whether the numbering changed between the two sources. We therefore use the S1 records to illustrate specimen handling and avoid assigning the panels in Figure 7 to these biopsies.</p>
 <h3 id="what-could-already-be-plotted-before-analysing-the-rna">What could already be plotted before analysing the RNA?</h3>
 <p>Routine immunohistochemistry (IHC) showed staining for HER2 and the oestrogen and progesterone receptors. In situ hybridization (ISH) supplied HER2 gene copy numbers and a ratio to a chromosome 17 reference probe (CEP17). These are different measurements from the abundance of RNA from <em>ERBB2</em>, the gene encoding HER2. A gene copy number cannot tell us the location of that RNA within a biopsy.</p>
 <p><strong>Our check · <a href="https://github.com/maunei/Spatial_transcriptomics_ADC_treatment_Breast_cancer/blob/main/FIGURE_COMPARISONS.md#fig-1A">Figure 1A</a> and <a href="https://github.com/maunei/Spatial_transcriptomics_ADC_treatment_Breast_cancer/blob/main/FIGURE_COMPARISONS.md#fig-1C">Figure 1C</a>.</strong> We followed the specimen timing and response in <code>mmc2.xlsx</code>. They support the Methods, although the primary and acquired resistance colours in the published key appear reversed. Separately, three staining scores of 1% or 2% appear as white tiles. A 10% cutoff would explain those tiles, but we lack the original plotting rule.</p>
@@ -169,8 +171,16 @@ tr:nth-child(even){background:#eff6f7}code{overflow-wrap:anywhere;background:#ed
 <p><strong>Finding a point on an image and assigning it to a patient are separate operations.</strong> On 9 slides we checked the deposited coordinate transforms using <a href="https://github.com/maunei/Spatial_transcriptomics_ADC_treatment_Breast_cancer/blob/main/scripts/registration.py"><code>registration.py</code></a>. The centres of 13,609 retained bins fell outside at least one microscope image. All of those centres mapped inside the corresponding instrument images (<code>spatial/cytassist_image.tiff</code>). We recorded that in <code>results/09_registration/registration.csv</code>. This tells us where to look. It still cannot identify the biopsy at that position.</p>
 <p>The next step joins two records that use different identifiers. The clinical record follows <strong>patient → specimen</strong>. The spatial record follows <strong>slide → core → fragment → bin</strong>. A core here is tissue tracked separately on the same slide. The core-to-specimen key connects the two records.</p>
 <p>Patient 1’s second biopsy illustrates the problem. <a href="https://doi.org/10.5281/zenodo.18603581"><code>Patient_1_2-Patient_3.tar.gz</code></a> contains B14. The published code uses <code>C00</code> and <code>C01</code> on this slide. Which barcodes belong to each core, and which core came from which biopsy? The two names in the archive cannot answer both questions. The distinction is consequential. All resistant HER2-low specimens were on shared slides. Dropping those slides would remove one side of the comparison.</p>
-<h3 id="why-the-first-notebook-already-needs-missing-information">Why the first notebook already needs missing information</h3>
-<p><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/1.Quality%20control%20and%20filtering/1_Quality%20control%20and%20filtering.ipynb"><code>1_Quality control and filtering.ipynb</code></a> reads <code>clinical.csv</code> and <code>h5ad/{sample}.h5ad</code>. AnnData (<code>.h5ad</code>) is a container in which the expression matrix can travel together with its coordinates and annotations. The notebook expects columns including <code>Sample_ID</code> and <code>Core</code> in the clinical file, and <code>core_name</code> and <code>total_counts</code> for the bins. The authors refer readers to S1 for clinical information. Saving the spreadsheet as a comma-separated file and converting the counts into AnnData would still leave the physical assignment unresolved.</p>
+<p><a id="clinical-file"></a></p>
+<h3 id="was-clinical.csv-supplied">Was <code>clinical.csv</code> supplied?</h3>
+<p><strong>We found Table S1, but no ready-to-run <code>clinical.csv</code> in the published materials we examined.</strong> The <a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2#data-layout">authors’ data instructions</a> refer to “Supplementary Data 1” and ask readers to save the clinical metadata as <code>data/clinical.csv</code>. The publisher supplies clinical information in <code>mmc2.xlsx</code> (Table S1). Exporting it to CSV preserves its columns. The problem appears when the notebooks try to match those columns to the slides.</p>
+<p><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/1.Quality%20control%20and%20filtering/1_Quality%20control%20and%20filtering.ipynb"><code>1_Quality control and filtering.ipynb</code></a> reads <code>clinical.csv</code> and <code>h5ad/{sample}.h5ad</code>. AnnData (<code>.h5ad</code>) is a container in which the expression matrix can travel together with its coordinates and annotations. The notebook expects columns including <code>Sample_ID</code> and <code>Core</code> in the clinical file, and <code>core_name</code> and <code>total_counts</code> for the bins.</p>
+<ol type="1">
+<li><strong>Which specimen belongs to which core?</strong> S1 identifies the tissue and patient (columns A and B), HER2 group (K), timing (L), response (Q) and number of analysed fragments (AA). It has no <code>Sample_ID</code> or <code>Core</code> columns. Notebook 1 joins the two values with an underscore to create <code>batch</code>, a core identifier at this stage. Even with the B14 archive name, we cannot tell from S1 which of <code>C00</code> and <code>C01</code> belongs to <code>Patient_1_2</code>.</li>
+<li><strong>Which locations belong to each core?</strong> Suppose the investigators supplied that key tomorrow. We would still need the <code>core_name</code> for each original barcode before filtering. Counts and image coordinates locate a square on the slide. They do not record the investigators’ assignment of that square. Saving the matrix in AnnData format cannot add this information.</li>
+<li><strong>Which reviewed fragment enters the comparison?</strong> Notebook 4 also uses the name <code>batch</code>, this time to match a fragment to its <code>HER2_type</code>, <code>time_point</code> and <code>Response to T-Dxd</code>. The key constructed in notebook 1 identifies a core, which can contain multiple fragments. We could recode “Pre T-DXd” as <code>pre</code> and “Positive” as <code>Pos</code>. We cannot infer the fragment key <code>batch</code> or the reviewed boundaries from a count of fragments. Knowing that Patient 1 contributed two fragments after progression still leaves us unable to select either one.</li>
+</ol>
+<p><strong>What would close the gap?</strong> The two essential links are a key from slide and core to specimen, and a record assigning locations to cores and reviewed fragments, including exclusions. The authors could supply them in several formats. A prepared clinical file could provide the first link. The second requires the spatial annotations.</p>
 <p>A <strong>proposed, unavailable</strong> <code>bin_annotations.tsv</code> could preserve the assignments and decisions as one table. It would need a row for each original location, keyed by slide, resolution and barcode. Here is what it would add to our invented example. The fragment column would be filled in after review.</p>
 <table style="width:100%;">
 <colgroup>
@@ -335,7 +345,7 @@ tr:nth-child(even){background:#eff6f7}code{overflow-wrap:anywhere;background:#ed
 <p>A molecule released near a target-bearing cell may affect neighbouring cells. This proposed bystander effect gives the spatial arrangement biological relevance. The paper asks whether target expression is more dispersed in sensitive tissue.</p>
 <p>Notebook 4 returns to the tumour bins with coordinates intact. It uses Squidpy to construct a grid neighbourhood requesting four neighbours. <strong>Moran’s I</strong> measures the tendency of nearby values to vary together. <strong>Geary’s C</strong> emphasizes differences between neighbours. The authors report lower Moran’s I and higher Geary’s C in sensitive tissue, consistent with more dispersed expression. They adjust for the fragment’s overall ERBB2 expression because abundance itself can affect clustering.</p>
 <p>This is where two outputs first meet. A second file, <strong><code>results_df_spatial.csv</code></strong>, combines the pooled ERBB2 value (<code>bulk_her2</code>), spatial measurements (<code>moran_i</code>, <code>geary_c</code>) and metadata from <code>clinical.csv</code>. This original table is missing. A complete pseudobulk matrix alone would still lack the neighbours needed for Figures 2E–F, S3 and S14.</p>
-<details open>
+<details>
 <summary>
 Two preparation steps to check before running notebook 4
 </summary>
@@ -390,7 +400,7 @@ Two preparation steps to check before running notebook 4
 <h2 id="how-one-row-per-fragment-becomes-one-row-per-gene">7. How one row per fragment becomes one row per gene</h2>
 <p>The spatial measurements answered questions about the shape of a tumour and its distance from vessels. To look for genes associated with resistance, the authors returned to <strong><code>pseudobulk_cancer.csv</code></strong>, the table created when they pooled tumour bins. One fragment’s AREG expression is a single observation. It takes many fragments with response labels to ask whether AREG expression tends to be higher in resistant tissue.</p>
 <p><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/7.Differential%20expression%20gene%20analysis%20and%20Pathway%20activity%20inference/9_pseudobulk_cancer_decoupler.R"><code>9_pseudobulk_cancer_decoupler.R</code></a> opens that expression matrix and <code>results_df_spatial_vessel_linkerenz.csv</code>. Why read an overlap table when studying gene expression? The script selects four columns from it, <code>batch</code>, <code>clinical_type</code>, <code>HER2_type</code> and <code>sample_id</code>. These identify fragments, responses, HER2 groups and the groups of repeated observations. The distance and overlap measurements are unnecessary for this particular calculation. A smaller table with the correct identifiers could do the same job.</p>
-<details open>
+<details>
 <summary>
 What would a reader have to fix to run the two scripts together?
 </summary>
@@ -431,7 +441,7 @@ What would a reader have to fix to run the two scripts together?
 </tbody>
 </table>
 <p><strong>Our check.</strong> We had the p-values in E, so we could repeat the Benjamini–Hochberg multiple-testing adjustment independently within each group of 18,085 genes. <a href="https://github.com/maunei/Spatial_transcriptomics_ADC_treatment_Breast_cancer/blob/main/scripts/study.py">Our <code>study.py</code></a> records every comparison in <code>results/03_pathways/gene_adjustments.csv</code>. All 36,170 differences were below 10⁻¹⁰. The AREG example also shows why a small unadjusted p-value need not meet a 0.05 threshold after testing thousands of genes. Recomputing the original t statistic would require the missing fragment profiles and metadata.</p>
-<details open>
+<details>
 <summary>
 Why the original gene identifiers matter even in a published workbook
 </summary>
@@ -481,7 +491,7 @@ Why the original gene identifiers matter even in a published workbook
 <p>The team could now ask whether AREG-producing cells and cells expressing its receptor were close enough for signalling to be plausible. This branch goes back to <strong>the bins around the tumour boundary</strong>. The averaged expression values in S3 would no longer tell us which cells were neighbours.</p>
 <p><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/8.Ligand-receptor%20analysis%20in%20peritumoral%20areas/10_commot.ipynb"><code>10_commot.ipynb</code></a> starts with <code>h5ad_fragment/</code>. The folder is missing, and the released code does not show how it was created. The objects must preserve tumour edges <strong>and</strong> surrounding tissue. Substituting the tumour-only files from notebook 4 could remove one side of the interaction.</p>
 <p>The Methods describe a 10 µm band around the tumour and a maximum interaction distance of 50 µm. The notebook finds bins close to an edge, then uses COMMOT and the CellChat reference of compatible ligand and receptor genes to infer possible connections. A connection is a prediction from expression and proximity. It cannot establish that two cells actually exchanged a signal.</p>
-<details open>
+<details>
 <summary>
 Why the distance units and selection of connections remain open questions
 </summary>
@@ -565,13 +575,13 @@ Why the distance units and selection of connections remain open questions
 </tbody>
 </table>
 <p>In our implementation of the scripted selection, a name must improve in rank, have a resistant score below 0.05 and have a sensitive score at least 0.05. PSAP–GPR37 illustrates why improving in rank alone is insufficient. An interaction missing from an arm receives a rank one beyond its list. Tied scores can produce a fractional rank such as 202.5.</p>
-<details open>
+<details>
 <summary>
 What the Methods and the R selection rule say about rank changes
 </summary>
 <p>The Methods describe a sensitive score above 0.05 and emphasize changes of at least 10% of the list length. The R selection accepts a sensitive score equal to 0.05 and requires any positive rank improvement. There is no 10% test in that selection block. A later HER2-low plotting line uses <code>diff != -304</code> without explaining the exclusion. We checked the specified selection separately from the plotted names. The public files do not uniquely identify all the display choices.</p>
 </details>
-<p><strong>Our check.</strong> For <a href="https://github.com/maunei/Spatial_transcriptomics_ADC_treatment_Breast_cancer/blob/main/FIGURE_COMPARISONS.md#fig-5D">Figure 5D</a> we recovered 6 of 8 highlighted names among our first eight. For <a href="https://github.com/maunei/Spatial_transcriptomics_ADC_treatment_Breast_cancer/blob/main/FIGURE_COMPARISONS.md#fig-6A">Figure 6A</a> both HER2-low sets agreed, 25 names in total. Only 3 remained selected in every run omitting one patient. The growth factor pairs agree with the directions in 6B–C and S7C–D, though the S7 caption describes the opposite direction. The wider S7B selection remains uncertain. Changing tie order can change which interactions qualify.</p>
+<p><strong>Our check.</strong> For <a href="https://github.com/maunei/Spatial_transcriptomics_ADC_treatment_Breast_cancer/blob/main/FIGURE_COMPARISONS.md#fig-5D">Figure 5D</a> we recovered 6 of 8 highlighted names among our first eight. For <a href="https://github.com/maunei/Spatial_transcriptomics_ADC_treatment_Breast_cancer/blob/main/FIGURE_COMPARISONS.md#fig-6A">Figure 6A</a> both HER2-low sets agreed, 25 names in total. The growth factor pairs agree with the directions in 6B–C and S7C–D, though the S7 caption describes the opposite direction. The wider S7B selection remains uncertain.</p>
 <p>Figures 5E, 6D–E and S10 ask which cell types might produce a ligand or carry a receptor. They need the cell profiles and the selected tissue regions again. The notebook calls <code>analyze_interaction</code> without providing its definition. These panels therefore cannot be reconstructed just from the two ranked workbooks.</p>
 <h2 id="turn-a-set-of-tissue-fragments-into-a-comparison-of-patients">9. Turn a set of tissue fragments into a comparison of patients</h2>
 <p>Return to the distance to the nearest vessel. For Patient 1’s first biopsy, the authors have four fragments. All four share a treatment history. There is more information about variation within this biopsy than there would be from one fragment, but there are still only two biopsies from this patient.</p>
@@ -579,7 +589,7 @@ What the Methods and the R selection rule say about rank changes
 <p>The figure legends describe accounting for patients. The Methods also discuss fragments within slides. A slide, a specimen and a patient can represent different groups, as B14 demonstrates. A <strong>proposed, unavailable</strong> <code>fragment_key.csv</code> linking each <code>batch</code> and interaction-list row to a specimen, biological patient and actual model group would settle that ambiguity. The clinical table alone does not supply these joins. We therefore could not refit the original vessel comparison. The same limitation applies to models adjusting for ERBB2 abundance or oestrogen receptor status.</p>
 <p>The authors reused the observations in three other ways.</p>
 <ul>
-<li><strong>Figure 7</strong> follows patients 1, 6 and 11 over time. To calculate a percentage change, one needs the selected pre- and post-treatment specimens, the way fragments were combined at each time and the denominator used. The payload comparison also needs the simulator.</li>
+<li><strong>Figure 7</strong> follows three patients over time. For two patients, the HER2 groups differ from those in <a href="#clinic">Table S1</a>. To calculate a percentage change, one needs the selected pre- and post-treatment specimens, the way fragments were combined at each time and the denominator used. The payload comparison also needs the simulator.</li>
 <li><strong>Figure S11</strong> compares immune composition. This returns to the estimated cell fractions and requires the original definitions of the tumour and surrounding regions.</li>
 <li><strong>Figure S12</strong> removes <code>Patient_6_3</code>, <code>Patient_8_3</code> or both after long intervals and intervening therapy. We know which specimens the authors excluded. Repeating the fits requires the fragment measurements for all the other specimens.</li>
 </ul>
@@ -672,7 +682,7 @@ What the Methods and the R selection rule say about rank changes
 </tbody>
 </table>
 <p>The simulation engine is a <strong>separate software requirement</strong>. Correct tissue assignments would allow a much fuller independent spatial analysis. They would neither supply the missing simulation nor fix every undocumented preprocessing choice.</p>
-<details open>
+<details>
 <summary>
 What would an annotation delivery have to preserve?
 </summary>
@@ -712,132 +722,84 @@ What would an annotation delivery have to preserve?
 </details>
 <p><a id="scripts"></a></p>
 <h3 id="which-file-would-let-a-reader-start-where">Which file would let a reader start where?</h3>
-<p>The tables follow the authors’ dependencies. All linked programs also appear where they enter the narrative. Files named as outputs are identified from the released code. We did not find these working files in the deposited archives. The exact sequence used for the paper remains uncertain.</p>
-<details open>
+<p>The file descriptions follow the authors’ dependencies. All linked programs also appear where they enter the narrative. Files named as outputs are identified from the released code. We did not find these working files in the deposited archives. The exact sequence used for the paper remains uncertain.</p>
+<details>
 <summary>
 Open the reference for all 14 author files, their inputs and their outputs
 </summary>
 <h3 id="from-slides-to-fragment-measurements">From slides to fragment measurements</h3>
-<table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Authors’ file</th>
-<th>Input it expects</th>
-<th>Method and output</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/1.Quality%20control%20and%20filtering/1_Quality%20control%20and%20filtering.ipynb"><code>1_Quality control and filtering.ipynb</code></a></td>
-<td><code>clinical.csv</code> and <code>h5ad/{sample}.h5ad</code> with <code>core_name</code> and <code>total_counts</code></td>
-<td>Split by core and plot count retention in <code>ratio_counts_by_cutoff.png</code>. This notebook does not create the annotated inputs for the next steps.</td>
-</tr>
-<tr class="even">
-<td><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/3.Segmentation%20of%20tumor%20cells%20and%20vessel%20area%20in%20spatial%20transcriptomic%20data/3_median_filtering.ipynb"><code>3_median_filtering.ipynb</code></a></td>
-<td><code>h5ad_segmented/*_segmented.h5ad</code> with cell-type estimates</td>
-<td>Smooth cell maps and write <code>h5ad_segmented_mf/*_mf.h5ad</code>. Segmentation and cell-type estimation must already have happened.</td>
-</tr>
-<tr class="odd">
-<td><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/2.Tissue%20fragment%20and%20segmentation/2_Tissue%20fragment%20and%20segmentation.ipynb"><code>2_Tissue fragment and segmentation.ipynb</code></a></td>
-<td>The filtered objects from 3 plus existing cluster and core labels</td>
-<td>Review and combine labels into <code>batch</code>. Writes <code>h5ad_batch/</code> objects by slide or core. An object can contain several fragments.</td>
-</tr>
-<tr class="even">
-<td><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/3.Segmentation%20of%20tumor%20cells%20and%20vessel%20area%20in%20spatial%20transcriptomic%20data/processing.py"><code>processing.py</code></a></td>
-<td>Per-bin intensities and grid coordinates</td>
-<td>Defines <code>find_cell_areas</code> and <code>select_specific_cell</code>. Adds mask and edge labels or selects cells for downstream notebooks.</td>
-</tr>
-<tr class="odd">
-<td><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/4.Spatial%20autocorrelation%20of%20HER2%20expression%20in%20cancer%20cell%20areas/4_Cancer_area_detection_and_Spatial_autocorrelation.ipynb"><code>4_Cancer_area_detection_and_Spatial_autocorrelation.ipynb</code></a></td>
-<td><code>h5ad_batch/</code> and prepared <code>clinical.csv</code></td>
-<td>Pool tumour counts, calculate neighbourhood statistics and write <code>pseudobulk_cancer.csv</code>, <code>h5ad_cancer/</code> and <code>results_df_spatial.csv</code></td>
-</tr>
-<tr class="even">
-<td><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/4.Spatial%20autocorrelation%20of%20HER2%20expression%20in%20cancer%20cell%20areas/5_Calculate%20the%20cancer%20vessel%20diatance.ipynb"><code>5_Calculate the cancer vessel diatance.ipynb</code></a></td>
-<td><code>h5ad_batch/</code> plus <code>results_df_spatial.csv</code></td>
-<td>Measure distances and write <code>results_df_spatial_vessel.csv</code></td>
-</tr>
-</tbody>
-</table>
+<p><strong><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/1.Quality%20control%20and%20filtering/1_Quality%20control%20and%20filtering.ipynb"><code>1_Quality control and filtering.ipynb</code></a></strong></p>
+<ul>
+<li><strong>Input</strong> · <code>clinical.csv</code> and <code>h5ad/{sample}.h5ad</code> with <code>core_name</code> and <code>total_counts</code></li>
+<li><strong>Method and output</strong> · Split by core and plot count retention in <code>ratio_counts_by_cutoff.png</code>. This notebook does not create the annotated inputs for the next steps.</li>
+</ul>
+<p><strong><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/3.Segmentation%20of%20tumor%20cells%20and%20vessel%20area%20in%20spatial%20transcriptomic%20data/3_median_filtering.ipynb"><code>3_median_filtering.ipynb</code></a></strong></p>
+<ul>
+<li><strong>Input</strong> · <code>h5ad_segmented/*_segmented.h5ad</code> with cell-type estimates</li>
+<li><strong>Method and output</strong> · Smooth cell maps and write <code>h5ad_segmented_mf/*_mf.h5ad</code>. Segmentation and cell-type estimation must already have happened.</li>
+</ul>
+<p><strong><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/2.Tissue%20fragment%20and%20segmentation/2_Tissue%20fragment%20and%20segmentation.ipynb"><code>2_Tissue fragment and segmentation.ipynb</code></a></strong></p>
+<ul>
+<li><strong>Input</strong> · The filtered objects from 3 plus existing cluster and core labels</li>
+<li><strong>Method and output</strong> · Review and combine labels into <code>batch</code>. Writes <code>h5ad_batch/</code> objects by slide or core. An object can contain several fragments.</li>
+</ul>
+<p><strong><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/3.Segmentation%20of%20tumor%20cells%20and%20vessel%20area%20in%20spatial%20transcriptomic%20data/processing.py"><code>processing.py</code></a></strong></p>
+<ul>
+<li><strong>Input</strong> · Per-bin intensities and grid coordinates</li>
+<li><strong>Method and output</strong> · Defines <code>find_cell_areas</code> and <code>select_specific_cell</code>. Adds mask and edge labels or selects cells for downstream notebooks.</li>
+</ul>
+<p><strong><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/4.Spatial%20autocorrelation%20of%20HER2%20expression%20in%20cancer%20cell%20areas/4_Cancer_area_detection_and_Spatial_autocorrelation.ipynb"><code>4_Cancer_area_detection_and_Spatial_autocorrelation.ipynb</code></a></strong></p>
+<ul>
+<li><strong>Input</strong> · <code>h5ad_batch/</code> and prepared <code>clinical.csv</code></li>
+<li><strong>Method and output</strong> · Pool tumour counts, calculate neighbourhood statistics and write <code>pseudobulk_cancer.csv</code>, <code>h5ad_cancer/</code> and <code>results_df_spatial.csv</code></li>
+</ul>
+<p><strong><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/4.Spatial%20autocorrelation%20of%20HER2%20expression%20in%20cancer%20cell%20areas/5_Calculate%20the%20cancer%20vessel%20diatance.ipynb"><code>5_Calculate the cancer vessel diatance.ipynb</code></a></strong></p>
+<ul>
+<li><strong>Input</strong> · <code>h5ad_batch/</code> plus <code>results_df_spatial.csv</code></li>
+<li><strong>Method and output</strong> · Measure distances and write <code>results_df_spatial_vessel.csv</code></li>
+</ul>
 <h3 id="coarse-grids-overlap-and-drug-modelling">Coarse grids, overlap and drug modelling</h3>
-<table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Authors’ file</th>
-<th>Input it expects</th>
-<th>Method and output</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/6.Mathematical%20modeling%20of%20antibody-drug%20conjugates%20payload%20distribution/Generate_55um_pseudovisium.py"><code>Generate_55um_pseudovisium.py</code></a></td>
-<td><code>h5ad_segmented_mf/</code>, including core and cluster labels</td>
-<td>Aggregate spatial data onto a 55 µm grid and write <code>h5ad_55um_merged/sp_grid_*.h5ad</code></td>
-</tr>
-<tr class="even">
-<td><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/6.Mathematical%20modeling%20of%20antibody-drug%20conjugates%20payload%20distribution/8_PBPK_55um.ipynb"><code>8_PBPK_55um.ipynb</code></a></td>
-<td><code>h5ad_55um_merged/</code> and the separate <code>pbpk_st</code> module</td>
-<td>Simulate drug distribution by subcluster and write <code>h5ad_pbpk_55um_subcluster_endo/PBPK_ADC_*.h5ad</code></td>
-</tr>
-<tr class="odd">
-<td><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/5.Detection%20of%20HER2%20and%20cathepsin%20gene%20colocalization%20areas/6_Tissue%20fragment%20and%20segmentation.ipynb"><code>6_Tissue fragment and segmentation.ipynb</code></a></td>
-<td><code>h5ad_pbpk_55um/sp_grid_*_mf_pbpk_her2.h5ad</code></td>
-<td>Prepare labelled coarse-grid fragments in <code>h5ad_batch_55um/</code>. The expected filenames differ from those written by 8.</td>
-</tr>
-<tr class="even">
-<td><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/5.Detection%20of%20HER2%20and%20cathepsin%20gene%20colocalization%20areas/7_stopover_pseudovisium.ipynb"><code>7_stopover_pseudovisium.ipynb</code></a></td>
-<td>Tissue objects and <code>results_df_spatial_vessel.csv</code></td>
-<td>Compute STopover overlap and write <code>results_df_spatial_vessel_linkerenz.csv</code>. Verify the active directory before interpreting the resolution.</td>
-</tr>
-</tbody>
-</table>
+<p><strong><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/6.Mathematical%20modeling%20of%20antibody-drug%20conjugates%20payload%20distribution/Generate_55um_pseudovisium.py"><code>Generate_55um_pseudovisium.py</code></a></strong></p>
+<ul>
+<li><strong>Input</strong> · <code>h5ad_segmented_mf/</code>, including core and cluster labels</li>
+<li><strong>Method and output</strong> · Aggregate spatial data onto a 55 µm grid and write <code>h5ad_55um_merged/sp_grid_*.h5ad</code></li>
+</ul>
+<p><strong><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/6.Mathematical%20modeling%20of%20antibody-drug%20conjugates%20payload%20distribution/8_PBPK_55um.ipynb"><code>8_PBPK_55um.ipynb</code></a></strong></p>
+<ul>
+<li><strong>Input</strong> · <code>h5ad_55um_merged/</code> and the separate <code>pbpk_st</code> module</li>
+<li><strong>Method and output</strong> · Simulate drug distribution by subcluster and write <code>h5ad_pbpk_55um_subcluster_endo/PBPK_ADC_*.h5ad</code></li>
+</ul>
+<p><strong><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/5.Detection%20of%20HER2%20and%20cathepsin%20gene%20colocalization%20areas/6_Tissue%20fragment%20and%20segmentation.ipynb"><code>6_Tissue fragment and segmentation.ipynb</code></a></strong></p>
+<ul>
+<li><strong>Input</strong> · <code>h5ad_pbpk_55um/sp_grid_*_mf_pbpk_her2.h5ad</code></li>
+<li><strong>Method and output</strong> · Prepare labelled coarse-grid fragments in <code>h5ad_batch_55um/</code>. The expected filenames differ from those written by 8.</li>
+</ul>
+<p><strong><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/5.Detection%20of%20HER2%20and%20cathepsin%20gene%20colocalization%20areas/7_stopover_pseudovisium.ipynb"><code>7_stopover_pseudovisium.ipynb</code></a></strong></p>
+<ul>
+<li><strong>Input</strong> · Tissue objects and <code>results_df_spatial_vessel.csv</code></li>
+<li><strong>Method and output</strong> · Compute STopover overlap and write <code>results_df_spatial_vessel_linkerenz.csv</code>. Verify the active directory before interpreting the resolution.</li>
+</ul>
 <h3 id="gene-models-interactions-and-statistics">Gene models, interactions and statistics</h3>
-<table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Authors’ file</th>
-<th>Input it expects</th>
-<th>Method and output</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/7.Differential%20expression%20gene%20analysis%20and%20Pathway%20activity%20inference/9_pseudobulk_cancer_decoupler.R"><code>9_pseudobulk_cancer_decoupler.R</code></a></td>
-<td>Gene-by-fragment expression and group labels from <code>results_df_spatial_vessel_linkerenz.csv</code></td>
-<td>limma writes <code>DEG_results_HER2_positive.csv</code> and <code>DEG_results_HER2_low.csv</code>. The combined gene export is <code>Supplementary_table2.csv</code>. The gene results correspond to published <strong>S3</strong>.</td>
-</tr>
-<tr class="even">
-<td><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/8.Ligand-receptor%20analysis%20in%20peritumoral%20areas/10_commot.ipynb"><code>10_commot.ipynb</code></a></td>
-<td><code>h5ad_fragment/</code> with tumour-edge labels, then the combined fragment table</td>
-<td>Infer communication, save <code>commot_result_sub/</code> objects and write <code>commot_ranked_result.csv</code></td>
-</tr>
-<tr class="odd">
-<td><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/8.Ligand-receptor%20analysis%20in%20peritumoral%20areas/10_commat_rra_result.R"><code>10_commat_rra_result.R</code></a></td>
-<td><code>commot_ranked_result.csv</code> with row identifiers and the combined fragment table</td>
-<td>Combine ranks within <code>sample_id</code> and then across groups. Draw interaction plots.</td>
-</tr>
-<tr class="even">
-<td><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/9.Statistical%20analysis/11_statistical_anslysis.ipynb"><code>11_statistical_anslysis.ipynb</code></a></td>
-<td><code>results_df_spatial_vessel_linkerenz.csv</code> with distance, response, time, HER2 and grouping fields</td>
-<td>Fit repeated-measures models and plot vessel-distance comparisons. This file does not implement every model in the article.</td>
-</tr>
-</tbody>
-</table>
+<p><strong><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/7.Differential%20expression%20gene%20analysis%20and%20Pathway%20activity%20inference/9_pseudobulk_cancer_decoupler.R"><code>9_pseudobulk_cancer_decoupler.R</code></a></strong></p>
+<ul>
+<li><strong>Input</strong> · Gene-by-fragment expression and group labels from <code>results_df_spatial_vessel_linkerenz.csv</code></li>
+<li><strong>Method and output</strong> · limma writes <code>DEG_results_HER2_positive.csv</code> and <code>DEG_results_HER2_low.csv</code>. The combined gene export is <code>Supplementary_table2.csv</code>. The gene results correspond to published <strong>S3</strong>.</li>
+</ul>
+<p><strong><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/8.Ligand-receptor%20analysis%20in%20peritumoral%20areas/10_commot.ipynb"><code>10_commot.ipynb</code></a></strong></p>
+<ul>
+<li><strong>Input</strong> · <code>h5ad_fragment/</code> with tumour-edge labels, then the combined fragment table</li>
+<li><strong>Method and output</strong> · Infer communication, save <code>commot_result_sub/</code> objects and write <code>commot_ranked_result.csv</code></li>
+</ul>
+<p><strong><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/8.Ligand-receptor%20analysis%20in%20peritumoral%20areas/10_commat_rra_result.R"><code>10_commat_rra_result.R</code></a></strong></p>
+<ul>
+<li><strong>Input</strong> · <code>commot_ranked_result.csv</code> with row identifiers and the combined fragment table</li>
+<li><strong>Method and output</strong> · Combine ranks within <code>sample_id</code> and then across groups. Draw interaction plots.</li>
+</ul>
+<p><strong><a href="https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/blob/aa6ec5a5a3299517f0303a2b1b691780457c41c2/9.Statistical%20analysis/11_statistical_anslysis.ipynb"><code>11_statistical_anslysis.ipynb</code></a></strong></p>
+<ul>
+<li><strong>Input</strong> · <code>results_df_spatial_vessel_linkerenz.csv</code> with distance, response, time, HER2 and grouping fields</li>
+<li><strong>Method and output</strong> · Fit repeated-measures models and plot vessel-distance comparisons. This file does not implement every model in the article.</li>
+</ul>
 </details>
 <p><a id="tables"></a></p>
 <h3 id="which-of-these-results-reached-a-public-spreadsheet">Which of these results reached a public spreadsheet?</h3>
@@ -888,7 +850,7 @@ Open the reference for all 14 author files, their inputs and their outputs
 </tr>
 </tbody>
 </table>
-<details open>
+<details>
 <summary>
 Short glossary and source notes
 </summary>
