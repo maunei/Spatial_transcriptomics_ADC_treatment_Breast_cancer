@@ -1,0 +1,175 @@
+{
+  "n_splits": 10,
+  "independent_patients": [
+    "Patient_7",
+    "Patient_9",
+    "Patient_10",
+    "Patient_8",
+    "Patient_11"
+  ],
+  "n_expressed_genes_med_ge1": 13317,
+  "observed_p6_top30_hits": 12,
+  "observed_p6_top28_non_anchor_hits": 10,
+  "range_10splits_top30": [
+    5,
+    18
+  ],
+  "range_10splits_top28_non_anchor": [
+    5,
+    16
+  ],
+  "median_10splits_top28_non_anchor": 10.5,
+  "mean_genomewide_expr_frac_abs_gt05": 0.4886,
+  "splits": [
+    {
+      "post_2": [
+        "Patient_7",
+        "Patient_9"
+      ],
+      "pre_3": [
+        "Patient_10",
+        "Patient_8",
+        "Patient_11"
+      ],
+      "is_observed_clinical_split": false,
+      "p6_top30_directional_hits_gt05": 8,
+      "p6_top28_non_anchor_directional_hits_gt05": 7,
+      "genomewide_expr_frac_abs_gt05": 0.5027
+    },
+    {
+      "post_2": [
+        "Patient_7",
+        "Patient_10"
+      ],
+      "pre_3": [
+        "Patient_9",
+        "Patient_8",
+        "Patient_11"
+      ],
+      "is_observed_clinical_split": false,
+      "p6_top30_directional_hits_gt05": 7,
+      "p6_top28_non_anchor_directional_hits_gt05": 7,
+      "genomewide_expr_frac_abs_gt05": 0.4838
+    },
+    {
+      "post_2": [
+        "Patient_7",
+        "Patient_8"
+      ],
+      "pre_3": [
+        "Patient_9",
+        "Patient_10",
+        "Patient_11"
+      ],
+      "is_observed_clinical_split": false,
+      "p6_top30_directional_hits_gt05": 12,
+      "p6_top28_non_anchor_directional_hits_gt05": 11,
+      "genomewide_expr_frac_abs_gt05": 0.4573
+    },
+    {
+      "post_2": [
+        "Patient_7",
+        "Patient_11"
+      ],
+      "pre_3": [
+        "Patient_9",
+        "Patient_10",
+        "Patient_8"
+      ],
+      "is_observed_clinical_split": false,
+      "p6_top30_directional_hits_gt05": 5,
+      "p6_top28_non_anchor_directional_hits_gt05": 5,
+      "genomewide_expr_frac_abs_gt05": 0.485
+    },
+    {
+      "post_2": [
+        "Patient_9",
+        "Patient_10"
+      ],
+      "pre_3": [
+        "Patient_7",
+        "Patient_8",
+        "Patient_11"
+      ],
+      "is_observed_clinical_split": false,
+      "p6_top30_directional_hits_gt05": 12,
+      "p6_top28_non_anchor_directional_hits_gt05": 11,
+      "genomewide_expr_frac_abs_gt05": 0.4711
+    },
+    {
+      "post_2": [
+        "Patient_9",
+        "Patient_8"
+      ],
+      "pre_3": [
+        "Patient_7",
+        "Patient_10",
+        "Patient_11"
+      ],
+      "is_observed_clinical_split": false,
+      "p6_top30_directional_hits_gt05": 14,
+      "p6_top28_non_anchor_directional_hits_gt05": 13,
+      "genomewide_expr_frac_abs_gt05": 0.4874
+    },
+    {
+      "post_2": [
+        "Patient_9",
+        "Patient_11"
+      ],
+      "pre_3": [
+        "Patient_7",
+        "Patient_10",
+        "Patient_8"
+      ],
+      "is_observed_clinical_split": false,
+      "p6_top30_directional_hits_gt05": 7,
+      "p6_top28_non_anchor_directional_hits_gt05": 6,
+      "genomewide_expr_frac_abs_gt05": 0.485
+    },
+    {
+      "post_2": [
+        "Patient_10",
+        "Patient_8"
+      ],
+      "pre_3": [
+        "Patient_7",
+        "Patient_9",
+        "Patient_11"
+      ],
+      "is_observed_clinical_split": false,
+      "p6_top30_directional_hits_gt05": 18,
+      "p6_top28_non_anchor_directional_hits_gt05": 16,
+      "genomewide_expr_frac_abs_gt05": 0.5303
+    },
+    {
+      "post_2": [
+        "Patient_10",
+        "Patient_11"
+      ],
+      "pre_3": [
+        "Patient_7",
+        "Patient_9",
+        "Patient_8"
+      ],
+      "is_observed_clinical_split": false,
+      "p6_top30_directional_hits_gt05": 12,
+      "p6_top28_non_anchor_directional_hits_gt05": 11,
+      "genomewide_expr_frac_abs_gt05": 0.4971
+    },
+    {
+      "post_2": [
+        "Patient_8",
+        "Patient_11"
+      ],
+      "pre_3": [
+        "Patient_7",
+        "Patient_9",
+        "Patient_10"
+      ],
+      "is_observed_clinical_split": true,
+      "p6_top30_directional_hits_gt05": 12,
+      "p6_top28_non_anchor_directional_hits_gt05": 10,
+      "genomewide_expr_frac_abs_gt05": 0.4864
+    }
+  ]
+}

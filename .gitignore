@@ -30,3 +30,14 @@ __pycache__/
 
 # Codex | 2026-12-21 09:25 EST Montréal | Keep exploratory work out of releases if copied here.
 20_exploratory_spatial_analysis/
+
+# Spatial extension release folder
+!/spatial_extension/SPATIAL_EXTENSION.md
+!/spatial_extension/TEST_REPORT.md
+!/spatial_extension/run_all.sh
+!/spatial_extension/environment.txt
+!/spatial_extension/figures/*.png
+!/spatial_extension/tables/*.csv
+!/spatial_extension/tables/*.csv.gz
+!/spatial_extension/tables/*.json
+!/spatial_extension/scripts/*.py

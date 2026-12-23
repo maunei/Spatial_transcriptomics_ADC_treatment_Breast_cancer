@@ -1,0 +1,17 @@
+slide,zen_archive,sample_id,reads_total,n_specimens_on_slide,specimens_on_slide,spatial_link_certainty,Patient_id,HER2_group,Biopsy_timing,Response_to_TDXd,Site,QC,Included_Principal_Analysis,ER_IHC_pct,PR_IHC_pct,HER2_IHC,deposit_core_ordering_check
+B01,Patient_1_1.tar.gz,P-1S-R-3K-B01-54-D,92094773,1,Patient_1_1,determined,Patient_1,Low,Pre T-DXd,Sensitive,Liver,Pass,Yes,90.0,20.0,2+,SINGLE_SPECIMEN_SLIDE
+B02,Patient_6_1.tar.gz,P-1S-R-3K-B02-54-D,246713926,1,Patient_6_1,determined,Patient_6,Positive,Pre T-DXd,Sensitive,Breast,Pass,Yes,90.0,2.0,3+,SINGLE_SPECIMEN_SLIDE
+B03,Patient_6_2.tar.gz,P-1S-R-3K-B03-54-D,427338790,1,Patient_6_2,determined,Patient_6,Positive,Post T-DXd,Resistant,Breast,Pass,Yes,95.0,,1+,SINGLE_SPECIMEN_SLIDE
+B04,Patient_6_3.tar.gz,P-1S-R-3K-B04-54-D,222196648,1,Patient_6_3,determined,Patient_6,Positive,Post T-DXd,Resistant,Breast,Pass,Yes,95.0,0.0,2+,SINGLE_SPECIMEN_SLIDE
+B05,Patient_8_1.tar.gz,P-1S-R-3K-B05-54-D,133335715,1,Patient_8_1,determined,Patient_8,Positive,Pre T-DXd,Sensitive,MedLN,Fail,No,0.0,0.0,3+,SINGLE_SPECIMEN_SLIDE
+B06,Patient_8_2.tar.gz,P-1S-R-3K-B06-54-D,360937821,1,Patient_8_2,determined,Patient_8,Positive,Post T-DXd,Resistant,Brain,Pass,Yes,0.0,0.0,3+,SINGLE_SPECIMEN_SLIDE
+B07,Patient_8_3.tar.gz,P-1S-R-3K-B07-54-D,342266265,1,Patient_8_3,determined,Patient_8,Positive,Post T-DXd,Resistant,Brain,Pass,Yes,,,,SINGLE_SPECIMEN_SLIDE
+B08,Patient_11_2.tar.gz,P-1S-R-3K-B08-54-D,144471989,1,Patient_11_2,determined,Patient_11,Positive,Post T-DXd,Resistant,Skin,Pass,Yes,0.0,0.0,1+,SINGLE_SPECIMEN_SLIDE
+B09,Patient_7.tar.gz,P-1S-R-3K-B09-54-D,269668214,1,Patient_7,determined,Patient_7,Positive,Pre T-DXd,Sensitive,Lung,Pass,Yes,1.0,0.0,3+,SINGLE_SPECIMEN_SLIDE
+B10,Patient_5.tar.gz,P-1S-R-3K-B10-54-D,174052559,1,Patient_5,determined,Patient_5,Positive,Pre T-DXd,Resistant,Breast,Pass,Yes,0.0,0.0,3+,SINGLE_SPECIMEN_SLIDE
+B11,Patient_10.tar.gz,P-1S-R-3K-B11-54-D,220821186,1,Patient_10,determined,Patient_10,Positive,Pre T-DXd,Sensitive,AxillaLN,Pass,Yes,90.0,0.0,3+,SINGLE_SPECIMEN_SLIDE
+B12,Patient_9.tar.gz,P-1S-R-3K-B12-54-D,328789755,1,Patient_9,determined,Patient_9,Positive,Pre T-DXd,Sensitive,AxillaLN,Pass,Yes,0.0,0.0,3+,SINGLE_SPECIMEN_SLIDE
+B13,Patient_12_1-Patient_12_2.tar.gz,P-1S-R-3K-B13-54-D,142448926,2,Patient_12_1; Patient_12_2,indeterminate,Patient_12,Low,VARIES_ON_SLIDE (Pre T-DXd | Post T-DXd),VARIES_ON_SLIDE (Sensitive | Resistant),Skin,VARIES_ON_SLIDE (Fail | Pass),VARIES_ON_SLIDE (No | Yes),VARIES_ON_SLIDE (0.0 | 1.0),0.0,2+,NONE_FOUND_IN_DEPOSIT
+B14,Patient_1_2-Patient_3.tar.gz,P-1S-R-3K-B14-54-D,150013543,2,Patient_1_2; Patient_3,indeterminate,VARIES_ON_SLIDE (Patient_1 | Patient_3),Low,VARIES_ON_SLIDE (Post T-DXd | Pre T-DXd),VARIES_ON_SLIDE (Resistant | Sensitive),Liver,Pass,Yes,VARIES_ON_SLIDE (90.0 | 0.0),VARIES_ON_SLIDE (90.0 | NA),1+,NONE_FOUND_IN_DEPOSIT
+B15,Patient_11_1-Patient_13.tar.gz,P-1S-R-3K-B15-54-D,51400261,2,Patient_11_1; Patient_13,indeterminate,VARIES_ON_SLIDE (Patient_11 | Patient_13),VARIES_ON_SLIDE (Positive | Low),Pre T-DXd,VARIES_ON_SLIDE (Sensitive | Resistant),VARIES_ON_SLIDE (SCN | Liver),Pass,Yes,VARIES_ON_SLIDE (0.0 | 95.0),0.0,2+,NONE_FOUND_IN_DEPOSIT
+B16,Patient_2-Patient_4.tar.gz,P-1S-R-3K-B16-54-D,91181895,2,Patient_2; Patient_4,indeterminate,VARIES_ON_SLIDE (Patient_2 | Patient_4),VARIES_ON_SLIDE (Low | Positive),Pre T-DXd,Sensitive,SCN,Pass,Yes,VARIES_ON_SLIDE (70.0 | 85.0),0.0,VARIES_ON_SLIDE (1+ | 3+),NONE_FOUND_IN_DEPOSIT

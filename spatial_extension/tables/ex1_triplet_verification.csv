@@ -1,0 +1,4 @@
+slide,reads_exact_match,valid_barcodes_authors_sr301,valid_barcodes_ours_sr410,valid_barcodes_rel_lift_pct,raw_shared_genes,filt_shared_genes,raw_exact_match_nonzero_pct,filt_exact_match_nonzero_pct,raw_per_gene_r,raw_per_bin_r,raw_rel_diff_pct,in_tissue_jaccard,raw_umi_pct_inside_cyta,ge10_bins_pct_inside_cyta
+B02,246713926,0.921489,0.923748,0.2451,37082,18085,99.367915,99.392533,0.99999994,0.9999751,0.270844,0.631244,96.4049,88.3976
+B03,427338790,0.928362,0.930376,0.2169,37082,18085,99.398583,99.407341,0.99999996,0.99997123,0.230949,0.72424,97.881,91.1397
+B04,222196648,0.927135,0.929263,0.2295,37082,18085,99.351006,99.369452,0.99999995,0.99997383,0.246122,0.423703,96.9402,88.1473

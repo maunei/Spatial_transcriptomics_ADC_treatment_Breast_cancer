@@ -1,0 +1,125 @@
+{
+  "table_s2_mihc_downsampling": [
+    {
+      "cap_rois_per_patient": 5,
+      "stratum": "Total",
+      "n_Sensitive": 25,
+      "n_Resistant": 12,
+      "median_p": 0.0414,
+      "IQR_low": 0.0206,
+      "IQR_high": 0.0826,
+      "pct_sig": 56.3
+    },
+    {
+      "cap_rois_per_patient": 5,
+      "stratum": "HER2 positive",
+      "n_Sensitive": 17,
+      "n_Resistant": 12,
+      "median_p": 0.3033,
+      "IQR_low": 0.1797,
+      "IQR_high": 0.5268,
+      "pct_sig": 3.3
+    },
+    {
+      "cap_rois_per_patient": 6,
+      "stratum": "Total",
+      "n_Sensitive": 28,
+      "n_Resistant": 14,
+      "median_p": 0.0264,
+      "IQR_low": 0.0123,
+      "IQR_high": 0.0557,
+      "pct_sig": 71.6
+    },
+    {
+      "cap_rois_per_patient": 6,
+      "stratum": "HER2 positive",
+      "n_Sensitive": 20,
+      "n_Resistant": 14,
+      "median_p": 0.2174,
+      "IQR_low": 0.1122,
+      "IQR_high": 0.3963,
+      "pct_sig": 7.4
+    },
+    {
+      "cap_rois_per_patient": 7,
+      "stratum": "Total",
+      "n_Sensitive": 31,
+      "n_Resistant": 16,
+      "median_p": 0.0178,
+      "IQR_low": 0.0098,
+      "IQR_high": 0.0348,
+      "pct_sig": 86.2
+    },
+    {
+      "cap_rois_per_patient": 7,
+      "stratum": "HER2 positive",
+      "n_Sensitive": 23,
+      "n_Resistant": 16,
+      "median_p": 0.1593,
+      "IQR_low": 0.0895,
+      "IQR_high": 0.2628,
+      "pct_sig": 12.1
+    },
+    {
+      "cap_rois_per_patient": 8,
+      "stratum": "Total",
+      "n_Sensitive": 34,
+      "n_Resistant": 18,
+      "median_p": 0.0132,
+      "IQR_low": 0.0076,
+      "IQR_high": 0.0228,
+      "pct_sig": 94.8
+    },
+    {
+      "cap_rois_per_patient": 8,
+      "stratum": "HER2 positive",
+      "n_Sensitive": 26,
+      "n_Resistant": 18,
+      "median_p": 0.1187,
+      "IQR_low": 0.0712,
+      "IQR_high": 0.1873,
+      "pct_sig": 13.9
+    }
+  ],
+  "table_s2_mihc_gee": [
+    {
+      "stratum": "Total",
+      "beta": 3.754,
+      "SE_robust": 2.438,
+      "p_robust": 0.124,
+      "SE_MD": 3.387,
+      "p_MD": 0.268,
+      "working_corr": 0.141,
+      "n_clusters": 10
+    },
+    {
+      "stratum": "HER2 positive",
+      "beta": 1.635,
+      "SE_robust": 2.105,
+      "p_robust": 0.437,
+      "SE_MD": 3.342,
+      "p_MD": 0.625,
+      "working_corr": 0.04,
+      "n_clusters": 7
+    }
+  ],
+  "table_s2_takeaway": "Authors' Table S2 is for mIHC ROIs (not Visium), confirming patients as the clustering unit (GEE robust p=0.124 across 10 clusters Total; p=0.437 across 7 clusters HER2-positive).",
+  "table_s3_total_rows": 36170,
+  "table_s3_sign_convention": "Resistant minus Sensitive (Sensitive is the reference group; logFC > 0 indicates higher expression in Resistant, verified in authors' 9_pseudobulk_cancer_decoupler.R).",
+  "table_s3_strata_summary": {
+    "Low": {
+      "n_genes": 18085,
+      "n_adj_p_lt_005": 0,
+      "n_adj_p_lt_010": 0,
+      "n_p_lt_005": 924,
+      "min_adj_p": 0.298322
+    },
+    "Positive": {
+      "n_genes": 18085,
+      "n_adj_p_lt_005": 0,
+      "n_adj_p_lt_010": 0,
+      "n_p_lt_005": 1417,
+      "min_adj_p": 0.189838
+    }
+  }
+}

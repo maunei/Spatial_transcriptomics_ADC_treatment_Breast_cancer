@@ -26,6 +26,615 @@ The team collected **20 specimens from 13 patients**. After quality checks, 18 s
 
 **The two missing links.** The [authors’ instructions](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2#data-layout) direct readers to save supplementary clinical information as `clinical.csv`. Table S1 (`mmc2.xlsx`) supplies patient and specimen information. It lacks the exact slide and core keys used by the notebooks. For example, slide B14 carries a resistant biopsy and a sensitive biopsy. The archive names both specimens, but we still need to know which locations belong to each one. [See why renaming the workbook cannot supply those links](AUTHORS_WORKFLOW.md#clinical-file).
 
+> [!NOTE]
+> **Extra effort: we rebuilt part of the missing sample information.** Table S1 and the slide archives let us reconstruct much of what the authors' `clinical.csv` should contain. With it we ran many of the authors' computational methods on the slides that can be identified. Open the block below for what we rebuilt, the analyses we ran and where to read the full report.
+
+<details>
+<summary><b>▶ Rebuilt sample information and the analyses we ran with it (click to open)</b></summary>
+
+#### The gap
+
+Table S1 gives patient and specimen information, but not the slide and core keys of the authors' `clinical.csv`. Without them, slides cannot be tied automatically to patients, biopsy timing or response.
+
+#### What we could rebuild
+
+For each of the 20 specimens, Table S1 gives the biopsy site, the timing relative to treatment, intervening therapy, hormone-receptor and HER2 tests, response group and quality-control status. Matching these rows to the slide archives is certain for the 12 slides that hold one specimen. It is not possible for the four slides that hold two (B13–B16), because nothing in the deposit says which region belongs to which specimen. We built a 20-specimen table with every fact we can establish and marked the specimen-to-slide link as determined or indeterminate. We did not assign regions by guessing.
+
+<details>
+<summary><b>▶ The 20 rebuilt specimens, one after the other</b></summary>
+
+Timing is counted in months before the first T-DXd dose or after the last dose. The same information, one row per specimen, is in [`spatial_extension/tables/reconstructed_clinical_metadata.csv`](spatial_extension/tables/reconstructed_clinical_metadata.csv).
+
+---
+
+#### Patient 1, biopsy 1 · slide B01
+
+Slide-to-specimen link: ✅ determined (this slide holds one specimen)  
+Zenodo archive: Patient_1_1.tar.gz  
+Biopsy site: Liver  
+Biopsy timing: before T-DXd, 0.3 months before the first dose  
+Other treatment between this biopsy and T-DXd: none  
+HER2 group (paper's grouping): Low  
+HER2 immunohistochemistry: 2+  
+HER2 in situ hybridisation: Negative  
+HER2 gene copy number: 2.3  
+Chromosome 17 centromere (CEP17) copy number: 2.1  
+HER2/CEP17 ratio: 1.1  
+Oestrogen receptor (% of cells): 90  
+Progesterone receptor (% of cells): 20  
+Response group: Sensitive  
+Best response: SD  
+Progression-free survival (months): 13.39  
+T-DXd treatment: 5.4 mg/kg; 11.93 months, 18 cycles; stopped for: progressive disease  
+Age; earlier lines of chemotherapy: 56; 2  
+Quality control: Pass  
+In the authors' analysis: yes  
+Fragments reported by the authors (Table S1): 4  
+Candidate pieces from our coordinate-only proposal: 5 (different number)  
+Sequencing reads on the slide: 92,094,773  
+
+---
+
+#### Patient 1, biopsy 2 · slide B14
+
+Slide-to-specimen link: ⚠️ indeterminate (this slide also holds Patient 3; the deposit does not say which region belongs to which)  
+Zenodo archive: Patient_1_2-Patient_3.tar.gz  
+Biopsy site: Liver  
+Biopsy timing: after T-DXd, 1.2 months after the last dose  
+Other treatment between T-DXd and this biopsy: none  
+HER2 group (paper's grouping): Low  
+HER2 immunohistochemistry: 1+  
+HER2 in situ hybridisation: not reported  
+HER2 gene copy number: not reported  
+Chromosome 17 centromere (CEP17) copy number: not reported  
+HER2/CEP17 ratio: not reported  
+Oestrogen receptor (% of cells): 90  
+Progesterone receptor (% of cells): 90  
+Response group: Resistant  
+Best response: SD  
+Progression-free survival (months): 13.39  
+T-DXd treatment: 5.4 mg/kg; 11.93 months, 18 cycles; stopped for: progressive disease  
+Age; earlier lines of chemotherapy: 56; 2  
+Quality control: Pass  
+In the authors' analysis: yes  
+Fragments reported by the authors (Table S1): 2  
+Candidate pieces from our coordinate-only proposal: not computed for this slide  
+Sequencing reads on the slide: 150,013,543 (whole shared slide)  
+
+---
+
+#### Patient 2 · slide B16
+
+Slide-to-specimen link: ⚠️ indeterminate (this slide also holds Patient 4; the deposit does not say which region belongs to which)  
+Zenodo archive: Patient_2-Patient_4.tar.gz  
+Biopsy site: supraclavicular lymph node  
+Biopsy timing: before T-DXd, 9.0 months before the first dose  
+Other treatment between this biopsy and T-DXd: Gemcitabine/Cisplatin  
+HER2 group (paper's grouping): Low  
+HER2 immunohistochemistry: 1+  
+HER2 in situ hybridisation: Negative  
+HER2 gene copy number: 4.4  
+Chromosome 17 centromere (CEP17) copy number: 2.65  
+HER2/CEP17 ratio: 1.66  
+Oestrogen receptor (% of cells): 70  
+Progesterone receptor (% of cells): 0  
+Response group: Sensitive  
+Best response: PR  
+Progression-free survival (months): 47.21  
+T-DXd treatment: 5.4 mg/kg; 43.63 months, 60 cycles; stopped for: progressive disease  
+Age; earlier lines of chemotherapy: 58; 2  
+Quality control: Pass  
+In the authors' analysis: yes  
+Fragments reported by the authors (Table S1): 3  
+Candidate pieces from our coordinate-only proposal: not computed for this slide  
+Sequencing reads on the slide: 91,181,895 (whole shared slide)  
+
+---
+
+#### Patient 3 · slide B14
+
+Slide-to-specimen link: ⚠️ indeterminate (this slide also holds Patient 1, biopsy 2; the deposit does not say which region belongs to which)  
+Zenodo archive: Patient_1_2-Patient_3.tar.gz  
+Biopsy site: Liver  
+Biopsy timing: before T-DXd, 0.2 months before the first dose  
+Other treatment between this biopsy and T-DXd: none  
+HER2 group (paper's grouping): Low  
+HER2 immunohistochemistry: 1+  
+HER2 in situ hybridisation: not reported  
+HER2 gene copy number: not reported  
+Chromosome 17 centromere (CEP17) copy number: not reported  
+HER2/CEP17 ratio: not reported  
+Oestrogen receptor (% of cells): 0  
+Progesterone receptor (% of cells): not reported  
+Response group: Sensitive  
+Best response: PR  
+Progression-free survival (months): 5.46  
+T-DXd treatment: 5.4 mg/kg; 4.1 months, 7 cycles; stopped for: progressive disease  
+Age; earlier lines of chemotherapy: 54; 2  
+Quality control: Pass  
+In the authors' analysis: yes  
+Fragments reported by the authors (Table S1): 4  
+Candidate pieces from our coordinate-only proposal: not computed for this slide  
+Sequencing reads on the slide: 150,013,543 (whole shared slide)  
+
+---
+
+#### Patient 4 · slide B16
+
+Slide-to-specimen link: ⚠️ indeterminate (this slide also holds Patient 2; the deposit does not say which region belongs to which)  
+Zenodo archive: Patient_2-Patient_4.tar.gz  
+Biopsy site: supraclavicular lymph node  
+Biopsy timing: before T-DXd, 1.53 months before the first dose  
+Other treatment between this biopsy and T-DXd: none  
+HER2 group (paper's grouping): Positive  
+HER2 immunohistochemistry: 3+  
+HER2 in situ hybridisation: Positive  
+HER2 gene copy number: 11.45  
+Chromosome 17 centromere (CEP17) copy number: 2.15  
+HER2/CEP17 ratio: 5.33  
+Oestrogen receptor (% of cells): 85  
+Progesterone receptor (% of cells): 0  
+Response group: Sensitive  
+Best response: PR  
+Progression-free survival (months): 30.54  
+T-DXd treatment: 5.4 mg/kg on Cycle 1-11 4.4 mg/kg on Cycle 12-38; 28.5 months, 38 cycles; stopped for: ongoing  
+Age; earlier lines of chemotherapy: 74; 0  
+Quality control: Pass  
+In the authors' analysis: yes  
+Fragments reported by the authors (Table S1): 2  
+Candidate pieces from our coordinate-only proposal: not computed for this slide  
+Sequencing reads on the slide: 91,181,895 (whole shared slide)  
+
+---
+
+#### Patient 5 · slide B10
+
+Slide-to-specimen link: ✅ determined (this slide holds one specimen)  
+Zenodo archive: Patient_5.tar.gz  
+Biopsy site: Breast  
+Biopsy timing: before T-DXd, 0.8 months before the first dose  
+Other treatment between this biopsy and T-DXd: none  
+HER2 group (paper's grouping): Positive  
+HER2 immunohistochemistry: 3+  
+HER2 in situ hybridisation: Positive  
+HER2 gene copy number: 43.6  
+Chromosome 17 centromere (CEP17) copy number: 2.15  
+HER2/CEP17 ratio: 20.28  
+Oestrogen receptor (% of cells): 0  
+Progesterone receptor (% of cells): 0  
+Response group: Resistant from the start  
+Best response: PD  
+Progression-free survival (months): 2.82  
+T-DXd treatment: 5.4 mg/kg; 2.13 months, 4 cycles; stopped for: progressive disease  
+Age; earlier lines of chemotherapy: 61; 0  
+Quality control: Pass  
+In the authors' analysis: yes  
+Fragments reported by the authors (Table S1): 3  
+Candidate pieces from our coordinate-only proposal: 3 (same number)  
+Sequencing reads on the slide: 174,052,559  
+
+---
+
+#### Patient 6, biopsy 1 · slide B02
+
+Slide-to-specimen link: ✅ determined (this slide holds one specimen)  
+Zenodo archive: Patient_6_1.tar.gz  
+Biopsy site: Breast  
+Biopsy timing: before T-DXd, 9.83 months before the first dose  
+Other treatment between this biopsy and T-DXd: Docetaxel/Trastuzumab/Pertuzumab  
+HER2 group (paper's grouping): Positive  
+HER2 immunohistochemistry: 3+  
+HER2 in situ hybridisation: Positive  
+HER2 gene copy number: 27.95  
+Chromosome 17 centromere (CEP17) copy number: 2.5  
+HER2/CEP17 ratio: 11.18  
+Oestrogen receptor (% of cells): 90  
+Progesterone receptor (% of cells): 2  
+Response group: Sensitive  
+Best response: PR  
+Progression-free survival (months): 18.32  
+T-DXd treatment: 5.4 mg/kg; 16.67 months, 25 cycles; stopped for: progressive disease  
+Age; earlier lines of chemotherapy: 52; 1  
+Quality control: Pass  
+In the authors' analysis: yes  
+Fragments reported by the authors (Table S1): 4  
+Candidate pieces from our coordinate-only proposal: 2 (different number)  
+Sequencing reads on the slide: 246,713,926  
+
+---
+
+#### Patient 6, biopsy 2 · slide B03
+
+Slide-to-specimen link: ✅ determined (this slide holds one specimen)  
+Zenodo archive: Patient_6_2.tar.gz  
+Biopsy site: Breast  
+Biopsy timing: after T-DXd, 0.73 months after the last dose  
+Other treatment between T-DXd and this biopsy: none  
+HER2 group (paper's grouping): Positive  
+HER2 immunohistochemistry: 1+  
+HER2 in situ hybridisation: Negative  
+HER2 gene copy number: 5.45  
+Chromosome 17 centromere (CEP17) copy number: 5.83  
+HER2/CEP17 ratio: 0.94  
+Oestrogen receptor (% of cells): 95  
+Progesterone receptor (% of cells): not reported  
+Response group: Resistant  
+Best response: PR  
+Progression-free survival (months): 18.32  
+T-DXd treatment: 5.4 mg/kg; 16.67 months, 25 cycles; stopped for: progressive disease  
+Age; earlier lines of chemotherapy: 52; 1  
+Quality control: Pass  
+In the authors' analysis: yes  
+Fragments reported by the authors (Table S1): 4  
+Candidate pieces from our coordinate-only proposal: 2 (different number)  
+Sequencing reads on the slide: 427,338,790  
+
+---
+
+#### Patient 6, biopsy 3 · slide B04
+
+Slide-to-specimen link: ✅ determined (this slide holds one specimen)  
+Zenodo archive: Patient_6_3.tar.gz  
+Biopsy site: Breast  
+Biopsy timing: after T-DXd, 4.37 months after the last dose  
+Other treatment between T-DXd and this biopsy: T-DM1  
+HER2 group (paper's grouping): Positive  
+HER2 immunohistochemistry: 2+  
+HER2 in situ hybridisation: Negative  
+HER2 gene copy number: 5.7  
+Chromosome 17 centromere (CEP17) copy number: 3.8  
+HER2/CEP17 ratio: 1.5  
+Oestrogen receptor (% of cells): 95  
+Progesterone receptor (% of cells): 0  
+Response group: Resistant  
+Best response: PR  
+Progression-free survival (months): 18.32  
+T-DXd treatment: 5.4 mg/kg; 16.67 months, 25 cycles; stopped for: progressive disease  
+Age; earlier lines of chemotherapy: 52; 1  
+Quality control: Pass  
+In the authors' analysis: yes  
+Fragments reported by the authors (Table S1): 4  
+Candidate pieces from our coordinate-only proposal: 5 (different number)  
+Sequencing reads on the slide: 222,196,648  
+
+---
+
+#### Patient 7 · slide B09
+
+Slide-to-specimen link: ✅ determined (this slide holds one specimen)  
+Zenodo archive: Patient_7.tar.gz  
+Biopsy site: Lung  
+Biopsy timing: before T-DXd, 24.17 months before the first dose  
+Other treatment between this biopsy and T-DXd: Docetaxel/Trastuzumab/Pertuzumab  
+HER2 group (paper's grouping): Positive  
+HER2 immunohistochemistry: 3+  
+HER2 in situ hybridisation: Positive  
+HER2 gene copy number: 45.0  
+Chromosome 17 centromere (CEP17) copy number: 2.0  
+HER2/CEP17 ratio: 22.5  
+Oestrogen receptor (% of cells): 1  
+Progesterone receptor (% of cells): 0  
+Response group: Sensitive  
+Best response: SD  
+Progression-free survival (months): 42.71  
+T-DXd treatment: 5.4 mg/kg; 39.73 months, 57 cycles; stopped for: progressive disease  
+Age; earlier lines of chemotherapy: 48; 1  
+Quality control: Pass  
+In the authors' analysis: yes  
+Fragments reported by the authors (Table S1): 1  
+Candidate pieces from our coordinate-only proposal: 3 (different number)  
+Sequencing reads on the slide: 269,668,214  
+
+---
+
+#### Patient 8, biopsy 1 · slide B05
+
+Slide-to-specimen link: ✅ determined (this slide holds one specimen)  
+Zenodo archive: Patient_8_1.tar.gz  
+Biopsy site: mediastinal lymph node  
+Biopsy timing: before T-DXd, 0.7 months before the first dose  
+Other treatment between this biopsy and T-DXd: none  
+HER2 group (paper's grouping): Positive  
+HER2 immunohistochemistry: 3+  
+HER2 in situ hybridisation: not reported  
+HER2 gene copy number: not reported  
+Chromosome 17 centromere (CEP17) copy number: not reported  
+HER2/CEP17 ratio: not reported  
+Oestrogen receptor (% of cells): 0  
+Progesterone receptor (% of cells): 0  
+Response group: Sensitive  
+Best response: PR  
+Progression-free survival (months): 23.0  
+T-DXd treatment: 5.4 mg/kg on Cycle 1-8 4.4 mg/kg on Cycle 9-17 3.2 mg/kg on Cycle 18-28; 20.8 months, 28 cycles; stopped for: progressive disease  
+Age; earlier lines of chemotherapy: 56; 1  
+Quality control: Fail  
+In the authors' analysis: no, insufficient spatial transcriptomic coverage (detectable transcript counts in fewer than half of tissue-area bins before qc filtering)  
+Fragments reported by the authors (Table S1): 0  
+Candidate pieces from our coordinate-only proposal: not computed for this slide  
+Sequencing reads on the slide: 133,335,715  
+
+---
+
+#### Patient 8, biopsy 2 · slide B06
+
+Slide-to-specimen link: ✅ determined (this slide holds one specimen)  
+Zenodo archive: Patient_8_2.tar.gz  
+Biopsy site: Brain  
+Biopsy timing: after T-DXd, 1.03 months after the last dose  
+Other treatment between T-DXd and this biopsy: none  
+HER2 group (paper's grouping): Positive  
+HER2 immunohistochemistry: 3+  
+HER2 in situ hybridisation: not reported  
+HER2 gene copy number: not reported  
+Chromosome 17 centromere (CEP17) copy number: not reported  
+HER2/CEP17 ratio: not reported  
+Oestrogen receptor (% of cells): 0  
+Progesterone receptor (% of cells): 0  
+Response group: Resistant  
+Best response: PR  
+Progression-free survival (months): 23.0  
+T-DXd treatment: 5.4 mg/kg on Cycle 1-8 4.4 mg/kg on Cycle 9-17 3.2 mg/kg on Cycle 18-28; 20.8 months, 28 cycles; stopped for: progressive disease  
+Age; earlier lines of chemotherapy: 56; 1  
+Quality control: Pass  
+In the authors' analysis: yes  
+Fragments reported by the authors (Table S1): 1  
+Candidate pieces from our coordinate-only proposal: 3 (different number)  
+Sequencing reads on the slide: 360,937,821  
+
+---
+
+#### Patient 8, biopsy 3 · slide B07
+
+Slide-to-specimen link: ✅ determined (this slide holds one specimen)  
+Zenodo archive: Patient_8_3.tar.gz  
+Biopsy site: Brain  
+Biopsy timing: after T-DXd, 28.47 months after the last dose  
+Other treatment between T-DXd and this biopsy: Eribulin/Trastuzumab, T-DM1  
+HER2 group (paper's grouping): Positive  
+HER2 immunohistochemistry: not reported  
+HER2 in situ hybridisation: Positive  
+HER2 gene copy number: 28.5  
+Chromosome 17 centromere (CEP17) copy number: 2.25  
+HER2/CEP17 ratio: 12.67  
+Oestrogen receptor (% of cells): not reported  
+Progesterone receptor (% of cells): not reported  
+Response group: Resistant  
+Best response: PR  
+Progression-free survival (months): 23.0  
+T-DXd treatment: 5.4 mg/kg on Cycle 1-8 4.4 mg/kg on Cycle 9-17 3.2 mg/kg on Cycle 18-28; 20.8 months, 28 cycles; stopped for: progressive disease  
+Age; earlier lines of chemotherapy: 56; 1  
+Quality control: Pass  
+In the authors' analysis: yes  
+Fragments reported by the authors (Table S1): 1  
+Candidate pieces from our coordinate-only proposal: 2 (different number)  
+Sequencing reads on the slide: 342,266,265  
+
+---
+
+#### Patient 9 · slide B12
+
+Slide-to-specimen link: ✅ determined (this slide holds one specimen)  
+Zenodo archive: Patient_9.tar.gz  
+Biopsy site: axillary lymph node  
+Biopsy timing: before T-DXd, 20.97 months before the first dose  
+Other treatment between this biopsy and T-DXd: Docetaxel/Trastuzumab/Pertuzumab  
+HER2 group (paper's grouping): Positive  
+HER2 immunohistochemistry: 3+  
+HER2 in situ hybridisation: Positive  
+HER2 gene copy number: 12.05  
+Chromosome 17 centromere (CEP17) copy number: 2.05  
+HER2/CEP17 ratio: 5.88  
+Oestrogen receptor (% of cells): 0  
+Progesterone receptor (% of cells): 0  
+Response group: Sensitive  
+Best response: PR  
+Progression-free survival (months): 11.57  
+T-DXd treatment: 5.4 mg/kg; 10.7 months, 15 cycles; stopped for: pneumonitis  
+Age; earlier lines of chemotherapy: 67; 1  
+Quality control: Pass  
+In the authors' analysis: yes  
+Fragments reported by the authors (Table S1): 3  
+Candidate pieces from our coordinate-only proposal: 3 (same number)  
+Sequencing reads on the slide: 328,789,755  
+
+---
+
+#### Patient 10 · slide B11
+
+Slide-to-specimen link: ✅ determined (this slide holds one specimen)  
+Zenodo archive: Patient_10.tar.gz  
+Biopsy site: axillary lymph node  
+Biopsy timing: before T-DXd, 10.97 months before the first dose  
+Other treatment between this biopsy and T-DXd: Docetaxel/Trastuzumab/Pertuzumab  
+HER2 group (paper's grouping): Positive  
+HER2 immunohistochemistry: 3+  
+HER2 in situ hybridisation: Positive  
+HER2 gene copy number: 9.4  
+Chromosome 17 centromere (CEP17) copy number: 2.15  
+HER2/CEP17 ratio: 4.37  
+Oestrogen receptor (% of cells): 90  
+Progesterone receptor (% of cells): 0  
+Response group: Sensitive  
+Best response: PR  
+Progression-free survival (months): 45.75  
+T-DXd treatment: 5.4 mg/kg; 42.13 months, 62 cycles; stopped for: progressive disease  
+Age; earlier lines of chemotherapy: 60; 1  
+Quality control: Pass  
+In the authors' analysis: yes  
+Fragments reported by the authors (Table S1): 4  
+Candidate pieces from our coordinate-only proposal: 3 (different number)  
+Sequencing reads on the slide: 220,821,186  
+
+---
+
+#### Patient 11, biopsy 1 · slide B15
+
+Slide-to-specimen link: ⚠️ indeterminate (this slide also holds Patient 13; the deposit does not say which region belongs to which)  
+Zenodo archive: Patient_11_1-Patient_13.tar.gz  
+Biopsy site: supraclavicular lymph node  
+Biopsy timing: before T-DXd, 8.2 months before the first dose  
+Other treatment between this biopsy and T-DXd: Capecitabine/Lapatinib  
+HER2 group (paper's grouping): Positive  
+HER2 immunohistochemistry: 2+  
+HER2 in situ hybridisation: Negative  
+HER2 gene copy number: 3.45  
+Chromosome 17 centromere (CEP17) copy number: 2.0  
+HER2/CEP17 ratio: 1.73  
+Oestrogen receptor (% of cells): 0  
+Progesterone receptor (% of cells): 0  
+Response group: Sensitive  
+Best response: PR  
+Progression-free survival (months): 5.68  
+T-DXd treatment: 5.4 mg/kg; 4.8 months, 8 cycles; stopped for: progressive disease  
+Age; earlier lines of chemotherapy: 67; 1  
+Quality control: Pass  
+In the authors' analysis: yes  
+Fragments reported by the authors (Table S1): 1  
+Candidate pieces from our coordinate-only proposal: not computed for this slide  
+Sequencing reads on the slide: 51,400,261 (whole shared slide)  
+
+---
+
+#### Patient 11, biopsy 2 · slide B08
+
+Slide-to-specimen link: ✅ determined (this slide holds one specimen)  
+Zenodo archive: Patient_11_2.tar.gz  
+Biopsy site: Skin  
+Biopsy timing: after T-DXd, 0.7 months after the last dose  
+Other treatment between T-DXd and this biopsy: none  
+HER2 group (paper's grouping): Positive  
+HER2 immunohistochemistry: 1+  
+HER2 in situ hybridisation: not reported  
+HER2 gene copy number: not reported  
+Chromosome 17 centromere (CEP17) copy number: not reported  
+HER2/CEP17 ratio: not reported  
+Oestrogen receptor (% of cells): 0  
+Progesterone receptor (% of cells): 0  
+Response group: Resistant  
+Best response: PR  
+Progression-free survival (months): 5.68  
+T-DXd treatment: 5.4 mg/kg; 4.8 months, 8 cycles; stopped for: progressive disease  
+Age; earlier lines of chemotherapy: 67; 1  
+Quality control: Pass  
+In the authors' analysis: yes  
+Fragments reported by the authors (Table S1): 2  
+Candidate pieces from our coordinate-only proposal: 2 (same number)  
+Sequencing reads on the slide: 144,471,989  
+
+---
+
+#### Patient 12, biopsy 1 · slide B13
+
+Slide-to-specimen link: ⚠️ indeterminate (this slide also holds Patient 12, biopsy 2; the deposit does not say which region belongs to which)  
+Zenodo archive: Patient_12_1-Patient_12_2.tar.gz  
+Biopsy site: Skin  
+Biopsy timing: before T-DXd, 3.47 months before the first dose  
+Other treatment between this biopsy and T-DXd: Capecitabine  
+HER2 group (paper's grouping): Low  
+HER2 immunohistochemistry: 2+  
+HER2 in situ hybridisation: Negative  
+HER2 gene copy number: 2.95  
+Chromosome 17 centromere (CEP17) copy number: 2.7  
+HER2/CEP17 ratio: 1.09  
+Oestrogen receptor (% of cells): 0  
+Progesterone receptor (% of cells): 0  
+Response group: Sensitive  
+Best response: PR  
+Progression-free survival (months): 5.11  
+T-DXd treatment: 5.4 mg/kg; 7.5 months, 11 cycles; stopped for: progressive disease  
+Age; earlier lines of chemotherapy: 53; 2  
+Quality control: Fail  
+In the authors' analysis: no, insufficient spatial transcriptomic coverage (detectable transcript counts in fewer than half of tissue-area bins before qc filtering)  
+Fragments reported by the authors (Table S1): 0  
+Candidate pieces from our coordinate-only proposal: not computed for this slide  
+Sequencing reads on the slide: 142,448,926 (whole shared slide)  
+
+---
+
+#### Patient 12, biopsy 2 · slide B13
+
+Slide-to-specimen link: ⚠️ indeterminate (this slide also holds Patient 12, biopsy 1; the deposit does not say which region belongs to which)  
+Zenodo archive: Patient_12_1-Patient_12_2.tar.gz  
+Biopsy site: Skin  
+Biopsy timing: after T-DXd, 1.07 months after the last dose  
+Other treatment between T-DXd and this biopsy: none  
+HER2 group (paper's grouping): Low  
+HER2 immunohistochemistry: 2+  
+HER2 in situ hybridisation: Negative  
+HER2 gene copy number: 5.03  
+Chromosome 17 centromere (CEP17) copy number: 2.6  
+HER2/CEP17 ratio: 1.93  
+Oestrogen receptor (% of cells): 1  
+Progesterone receptor (% of cells): 0  
+Response group: Resistant  
+Best response: PR  
+Progression-free survival (months): 5.11  
+T-DXd treatment: 5.4 mg/kg; 7.5 months, 11 cycles; stopped for: progressive disease  
+Age; earlier lines of chemotherapy: 53; 2  
+Quality control: Pass  
+In the authors' analysis: yes  
+Fragments reported by the authors (Table S1): 2  
+Candidate pieces from our coordinate-only proposal: not computed for this slide  
+Sequencing reads on the slide: 142,448,926 (whole shared slide)  
+
+---
+
+#### Patient 13 · slide B15
+
+Slide-to-specimen link: ⚠️ indeterminate (this slide also holds Patient 11, biopsy 1; the deposit does not say which region belongs to which)  
+Zenodo archive: Patient_11_1-Patient_13.tar.gz  
+Biopsy site: Liver  
+Biopsy timing: before T-DXd, 0.47 months before the first dose  
+Other treatment between this biopsy and T-DXd: none  
+HER2 group (paper's grouping): Low  
+HER2 immunohistochemistry: 2+  
+HER2 in situ hybridisation: Negative  
+HER2 gene copy number: 4.88  
+Chromosome 17 centromere (CEP17) copy number: 3.1  
+HER2/CEP17 ratio: 1.57  
+Oestrogen receptor (% of cells): 95  
+Progesterone receptor (% of cells): 0  
+Response group: Resistant from the start  
+Best response: PD  
+Progression-free survival (months): 2.07  
+T-DXd treatment: 4.4 mg/kg; 11.3 months, 14 cycles; stopped for: progressive disease  
+Age; earlier lines of chemotherapy: 47; 4  
+Quality control: Pass  
+In the authors' analysis: yes  
+Fragments reported by the authors (Table S1): 1  
+Candidate pieces from our coordinate-only proposal: not computed for this slide  
+Sequencing reads on the slide: 51,400,261 (whole shared slide)  
+
+---
+
+</details>
+
+#### Why the authors' intermediate files could be used
+
+For one patient (Patient 6, three biopsies) we rebuilt the raw reads from the deposited alignment files and reran Space Ranger 4.1.0. The deposited count matrices came back: 99.35–99.40% of the non-zero entries across all 37,082 genes were identical (99.37–99.41% on the 18,085 filtered genes), and fold changes between biopsies agreed to 3–4 significant figures. We therefore started the other slides from the deposited matrices instead of repeating that step.
+
+#### What we ran on the 11 identifiable slides (8 patients)
+
+Where the authors' settings are published we used them. Where their software or files are unavailable we wrote our own substitute and say so.
+
+- **Raw reads to counts** (Patient 6 only): `bamtofastq` and Space Ranger, compared with the deposited matrices.
+- **Quality filtering** of 8 µm bins, with an 8 versus 16 µm scale check.
+- **Cell-type deconvolution** with TACCO against the Wu et al. breast atlas, with 3×3 median smoothing.
+- **Tissue pieces**: candidate pieces proposed from bin coordinates alone (ours, because the authors' fragment boundaries are not deposited).
+- **Spatial statistics**: *ERBB2* spatial autocorrelation (Moran's I and Geary's C), tumour-to-vessel distance, and 56 µm *ERBB2*–cathepsin co-detection.
+- **Pseudobulk expression and PROGENy pathway activity**, with patient-level comparisons and their exact p-value limits.
+- **Descriptive clustering and a ligand–receptor scan** (effect sizes only, no p-values).
+- **Controls and comparisons**: a check for slide-wide shifts, *AREG* measured against total counts, host-organ marker genes, Table S1 against expression, and the published Tables S2 and S3.
+
+> [!IMPORTANT]
+> **What this does not change.** The patient numbers are smaller than in the paper, so our statistics are not comparable with theirs. HER2-low acquired resistance cannot be studied on single-specimen slides. The pharmacokinetic model, CellChat/COMMOT and the fragment-level models were not run.
+
+#### Full report
+
+[What we rebuilt, the analyses, how they compare with the paper's tables, their limits and how to repeat them](spatial_extension/SPATIAL_EXTENSION.md)
+
+</details>
+
 ## Our reproduction jobs
 
 The first diagram follows the study. This one shows the jobs in this repository. Its two branches can run independently after software setup.
@@ -35,6 +644,7 @@ The first diagram follows the study. This one shows the jobs in this repository.
 - **00–06 · Tables and external cohort.** We recalculate clinical tests, check model arithmetic and use the published gene statistics and interaction lists to reproduce later calculations.
 - **07–09 · Deposited spatial data.** We examine gene counts and spatial coordinates on all 16 slides and check image registration on nine. These checks establish what the deposited files contain.
 - **10 · One-slide demonstration.** We test the cell-mapping and distance methods on slide B01. The table comparisons do not depend on it.
+- **Spatial extension (separate folder, not in the diagram).** We rebuilt part of the missing sample information and ran several of the authors' methods on the 11 identifiable single-specimen slides. See the collapsible block under "The two missing links" above and the [full report](spatial_extension/SPATIAL_EXTENSION.md).
 
 ### What agreed with the paper?
 
@@ -44,7 +654,8 @@ The first diagram follows the study. This one shows the jobs in this repository.
 | **5A · Pathway activity** | Starting with S3 gene statistics, we obtained PI3K 6.17 and EGFR 4.44 in HER2-positive tissue. All 28 scores agree with the approximate positions on the graph. Exact author scores are unavailable. |
 | **5D and 6A · Communication** | Combining the ordered lists in S4 and S5 recovered 6 of 8 highlighted HER2-positive names and all 25 HER2-low names. This checks ranking after the authors’ spatial predictions. |
 | **S8 · AREG in a separate cohort** | From public expression measurements, we obtained p = 0.329946, matching the printed 0.33. |
-| **2–4 and 7 · Tissue comparisons** | We could not repeat the patient comparisons. The missing fragment assignments, region-level staining data and drug model each affect different results. |
+| **Raw reads to counts (Patient 6)** | Rebuilding the reads of three biopsies from the deposited alignment files and rerunning Space Ranger 4.1.0 reproduced 99.35–99.40% of the deposited matrix entries across all genes exactly (99.37–99.41% filtered), and the fold changes between biopsies to 3–4 significant figures. |
+| **2–4 and 7 · Tissue comparisons** | We could not repeat the authors' patient comparisons. They need the reviewed fragment assignments, region-level staining data and drug model. On the 11 slides whose specimen can be identified we ran descriptive versions with our own candidate pieces; the [report](spatial_extension/SPATIAL_EXTENSION.md) gives the results and their limits. |
 
 [Browse the numbered figure comparisons](FIGURE_COMPARISONS.md) for the published panels, our calculations and a verdict for each comparison.
 
@@ -423,9 +1034,9 @@ None of these four probabilities falls below 0.05. Reproducing their arithmetic 
 
 ## 8. What would it take to repeat the spatial comparisons?
 
-The [authors’ code at the inspected commit](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2) starts with annotated files. The deposit supplies earlier Space Ranger outputs. Notebook 2 uses pre-existing cluster labels and manually merges selected pieces. The original splitting program, curvsplit, and the reviewed assignments are unavailable. On B01 a reconstruction based on the Methods joined visibly distinct strips and divided smaller regions into many pieces. We did not accept these boundaries or adjust the method until the number matched Table S1.
+The [authors’ code at the inspected commit](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2) starts with annotated files. The deposit supplies earlier Space Ranger outputs. Notebook 2 uses pre-existing cluster labels and manually merges selected pieces. The original splitting program, curvsplit, and the reviewed assignments are unavailable. On B01 a reconstruction based on the Methods joined visibly distinct strips and divided smaller regions into many pieces. We did not accept these boundaries or adjust the method until the number matched Table S1. In the [spatial extension](spatial_extension/SPATIAL_EXTENSION.md) such proposals are kept separate: the candidate pieces are labelled as ours and used only for descriptive results.
 
-A slide identifier and barcode locate a measurement. A core identifier links it to a specimen. A reviewed fragment identifier defines the area within which a tumour mask, vessel edge or neighbourhood is measured. These links serve different purposes. Missing any one can change the question being tested. B13–B16 have two specimens each, including every resistant HER2-low specimen. Assigning a patient from the order of names in an archive or from a similar-looking expression pattern would make the result unreliable.
+A slide identifier and barcode locate a measurement. A core identifier links it to a specimen. A reviewed fragment identifier defines the area within which a tumour mask, vessel edge or neighbourhood is measured. These links serve different purposes. Missing any one can change the question being tested. B13–B16 have two specimens each, including every resistant HER2-low specimen. Assigning a patient from the order of names in an archive or from a similar-looking expression pattern would make the result unreliable. The extension follows this rule: B13–B16 stay marked as indeterminate.
 
 | Paper section | Measurement or claim | Why it cannot be evaluated fully here |
 |---|---|---|
@@ -446,6 +1057,8 @@ The missing part most likely to unlock several analyses is a de-identified table
 **How the published code informed this work.** We read the Methods alongside the [authors’ notebooks and R scripts](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2). They helped us identify choices that can change a result. For example, notebook 1 shows how the authors treated bins with exactly ten counts. Script 9 specifies 500 target genes per pathway, and the authors’ `10_commat_rra_result.R` script gives the score thresholds used to select interactions. Our programs implement the corresponding calculations with the inputs available here.
 
 **What we ran separately.** We kept the original files intact and tested adapted copies of sections of `9_pseudobulk_cancer_decoupler.R` and `10_commat_rra_result.R` locally. These checks helped us verify how to use the published tables. They did not regenerate those tables from the tissue.
+
+**What we implemented ourselves in the spatial extension.** For the 11 identifiable slides we wrote our own code for several steps the authors describe: count-matrix comparison, cell-type deconvolution, spatial autocorrelation, tumour-to-vessel distance, pseudobulk expression and pathway scoring. None of the authors' code is copied; the licence notice below applies. Where their software or files are unavailable, the [report](spatial_extension/SPATIAL_EXTENSION.md) states what we did instead.
 
 **What runs when you clone this repository.** The launcher uses the programs listed below and their software dependencies. The [authors’ licence notice at the revision examined](https://github.com/minkichoi1103/T-DXd-Visium-HD-spatial-transcriptomics-analysis/tree/aa6ec5a5a3299517f0303a2b1b691780457c41c2#license) reserves all rights. We link to the original files. Their code and our patched copies are excluded from this repository. The commands here require no separate checkout of their code.
 

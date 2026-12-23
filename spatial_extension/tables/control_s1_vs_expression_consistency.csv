@@ -1,0 +1,12 @@
+slide,Tissue_id,Patient_id,Site,Biopsy_timing,Response_to_TDXd,HER2_group,ER_IHC_pct,ESR1_tumour_cpm,PR_IHC_pct,PGR_tumour_cpm,HER2_IHC,HER2_copy,HER2_CEP17_ratio,ERBB2_tumour_cpm
+B02,Patient_6_1,Patient_6,Breast,Pre T-DXd,Sensitive,Positive,90.0,458.3249,2.0,15.576,3+,27.95,11.18,2298.7795
+B09,Patient_7,Patient_7,Lung,Pre T-DXd,Sensitive,Positive,1.0,22.2926,0.0,0.8257,3+,45.0,22.5,9657.9591
+B11,Patient_10,Patient_10,AxillaLN,Pre T-DXd,Sensitive,Positive,90.0,1552.8734,0.0,0.6103,3+,9.4,4.37,1898.4691
+B12,Patient_9,Patient_9,AxillaLN,Pre T-DXd,Sensitive,Positive,0.0,3.4597,0.0,0.3375,3+,12.05,5.88,9686.1386
+B10,Patient_5,Patient_5,Breast,Pre T-DXd,Resistant,Positive,0.0,5.7749,0.0,1.4866,3+,43.6,20.28,5801.4454
+B03,Patient_6_2,Patient_6,Breast,Post T-DXd,Resistant,Positive,95.0,286.3706,,45.2998,1+,5.45,0.94,316.4773
+B04,Patient_6_3,Patient_6,Breast,Post T-DXd,Resistant,Positive,95.0,730.5169,0.0,2.5318,2+,5.7,1.5,300.9667
+B06,Patient_8_2,Patient_8,Brain,Post T-DXd,Resistant,Positive,0.0,0.5187,0.0,0.0346,3+,,,4552.1974
+B07,Patient_8_3,Patient_8,Brain,Post T-DXd,Resistant,Positive,,19.6374,,0.1176,,28.5,12.67,1013.173
+B08,Patient_11_2,Patient_11,Skin,Post T-DXd,Resistant,Positive,0.0,2.0673,0.0,1.3377,1+,,,1070.0058
+B01,Patient_1_1,Patient_1,Liver,Pre T-DXd,Sensitive,Low,90.0,931.0691,20.0,30.7154,2+,2.3,1.1,349.1002

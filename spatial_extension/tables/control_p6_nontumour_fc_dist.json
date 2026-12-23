@@ -1,0 +1,79 @@
+{
+  "definition": "Non-tumour bins (Cancer_Epithelial < 0.50, raw TACCO, 8 um >=10 UMI); expressed genes have median non-tumour CPM >= 1 across B02, B03, B04",
+  "B03_vs_B02": {
+    "n_expressed_genes_med_ge1": 16422,
+    "median": -0.2759,
+    "mean": -0.3643,
+    "q25": -0.9618,
+    "q75": 0.2321,
+    "iqr": 1.1938,
+    "p10": -1.5176,
+    "p90": 0.6177,
+    "frac_gt_pos05": 0.1371,
+    "frac_lt_neg05": 0.4095,
+    "anchors": {
+      "ERBB2": {
+        "log2fc": -1.9126,
+        "percentile_in_expressed": 3.35
+      },
+      "GRB7": {
+        "log2fc": -3.5178,
+        "percentile_in_expressed": 0.16
+      },
+      "AREG": {
+        "log2fc": 3.4103,
+        "percentile_in_expressed": 99.98
+      },
+      "EGFR": {
+        "log2fc": -0.7094,
+        "percentile_in_expressed": 33.05
+      },
+      "CTSB": {
+        "log2fc": -0.5241,
+        "percentile_in_expressed": 39.93
+      },
+      "CTSL": {
+        "log2fc": -0.5012,
+        "percentile_in_expressed": 40.9
+      }
+    }
+  },
+  "B04_vs_B02": {
+    "n_expressed_genes_med_ge1": 16422,
+    "median": -0.2936,
+    "mean": -0.3415,
+    "q25": -0.9595,
+    "q75": 0.2516,
+    "iqr": 1.2111,
+    "p10": -1.4739,
+    "p90": 0.6841,
+    "frac_gt_pos05": 0.1542,
+    "frac_lt_neg05": 0.4148,
+    "anchors": {
+      "ERBB2": {
+        "log2fc": -1.6053,
+        "percentile_in_expressed": 7.17
+      },
+      "GRB7": {
+        "log2fc": -2.9012,
+        "percentile_in_expressed": 0.24
+      },
+      "AREG": {
+        "log2fc": 3.7413,
+        "percentile_in_expressed": 99.98
+      },
+      "EGFR": {
+        "log2fc": -1.5647,
+        "percentile_in_expressed": 7.93
+      },
+      "CTSB": {
+        "log2fc": 0.1709,
+        "percentile_in_expressed": 71.33
+      },
+      "CTSL": {
+        "log2fc": 0.0884,
+        "percentile_in_expressed": 67.65
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+slide,n_pos_bins,mean_B_cells_in_pos,mean_CAFs_in_pos,mean_Cancer_Epithelial_in_pos,mean_Endothelial_in_pos,mean_Myeloid_in_pos,mean_Normal_Epithelial_in_pos,mean_PVL_in_pos,mean_Plasmablasts_in_pos,mean_T_cells_in_pos
+B02,519,0.0134,0.0787,0.4826,0.0559,0.1204,0.0711,0.0372,0.0102,0.1305
+B03,12557,0.0091,0.0579,0.5913,0.0299,0.059,0.107,0.0254,0.0124,0.1081
+B04,12714,0.0086,0.0481,0.5896,0.0435,0.0695,0.0888,0.0288,0.0119,0.1111

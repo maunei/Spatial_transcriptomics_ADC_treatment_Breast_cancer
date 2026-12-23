@@ -1,0 +1,40 @@
+{
+  "n_slides_total": 11,
+  "n_patients_total": 8,
+  "correlations": {
+    "ER_IHC_pct_vs_ESR1_cpm": {
+      "n_slides": 10,
+      "n_patients": 8,
+      "rho": 0.7946,
+      "p": 0.00603
+    },
+    "PR_IHC_pct_vs_PGR_cpm": {
+      "n_slides": 9,
+      "n_patients": 8,
+      "rho": 0.7303,
+      "p": 0.02546
+    },
+    "HER2_IHC_ord_vs_ERBB2_cpm": {
+      "n_slides": 10,
+      "n_patients": 8,
+      "rho": 0.7982,
+      "p": 0.00564
+    },
+    "HER2_copy_vs_ERBB2_cpm": {
+      "n_slides": 9,
+      "n_patients": 7,
+      "rho": 0.7,
+      "p": 0.03577
+    },
+    "HER2_CEP17_ratio_vs_ERBB2_cpm": {
+      "n_slides": 9,
+      "n_patients": 7,
+      "rho": 0.7167,
+      "p": 0.02982
+    }
+  },
+  "flagged_discordances": [
+    "B07 (Patient_8_3, Brain): HER2_copy=28.5 but ERBB2=1013.2 CPM"
+  ],
+  "note": "Slide-level rank correlations include replicate slides from Patient 6 (n=3) and Patient 8 (n=2); both n_slides and n_patients are reported explicitly."
+}
