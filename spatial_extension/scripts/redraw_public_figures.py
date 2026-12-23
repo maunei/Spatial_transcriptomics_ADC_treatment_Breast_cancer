@@ -488,7 +488,12 @@ def plot_fig11(tables_dir: Path, out_png: Path):
     ax.set_ylabel("Tumour-Rich ERBB2 CPM (log scale)")
     hc = c1_js["correlations"]["HER2_copy_vs_ERBB2_cpm"]
     ec = c1_js["correlations"]["ER_IHC_pct_vs_ESR1_cpm"]
-    ax.set_title(f"D. Table S1 vs. Expression (HER2 copy ρ={hc['rho']:.2f}, n={hc['n_slides']}s/{hc['n_patients']}p; ER% ρ={ec['rho']:.2f})", fontsize=10.0, fontweight="bold")
+    ax.set_title(
+        f"D. Table S1 vs. Expression\n"
+        f"HER2 copy vs. ERBB2: ρ = {hc['rho']:.2f} ({hc['n_slides']} slides, {hc['n_patients']} patients); "
+        f"ER % vs. ESR1: ρ = {ec['rho']:.2f} ({ec['n_slides']} slides, {ec['n_patients']} patients)",
+        fontsize=8.6, fontweight="bold",
+    )
     ax.grid(True, linestyle=":", alpha=0.45)
 
     fig.suptitle("Diagnostic Controls and Organ-Matched Breast-Only Synthesis", fontsize=13.5, fontweight="bold", y=0.985)
