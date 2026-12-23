@@ -2,7 +2,7 @@
 
 **Why follow one patient?** We use Patient 1’s two biopsies to show how the same person can contribute both sensitive and resistant tissue. The specimen names and slide assignments come from the study. We switch to four invented locations to illustrate calculations where the real assignments are missing. The published comparisons draw on the wider cohort.
 
-[Return to the reproduction README](README.md) · [Why Table S1 alone cannot supply `clinical.csv`](#clinical-file)
+[Return to the reproduction README](README.md) · [Why Table S1 alone cannot supply `clinical.csv`](#clinical-file) · [Spatial extension (11 identifiable slides)](spatial_extension/SPATIAL_EXTENSION.md)
 
 Patient 1 contributed two biopsies. One was collected before treatment and the other after the cancer progressed. The team measured gene expression in both. To compare them, the investigators had to find the pieces of tissue belonging to each biopsy, locate the tumour within each piece and decide which measurements to combine. The second biopsy shared a slide with tissue from **a different patient**.
 
@@ -117,6 +117,9 @@ A **proposed, unavailable** `bin_annotations.tsv` could preserve the assignments
 The three retained bins in this example belong to one fragment, called Blue. Bin D still belongs in the starting count even though it was later removed. Without a record of such bins, the fraction that passed quality control cannot be recovered from the final labels. This is the issue in [Figure S13](FIGURE_COMPARISONS.md#fig-S13).
 
 **Our check.** The Methods retain bins with at least ten counts. Notebook 1 plots the fraction strictly above each cutoff. Across the deposited matrices, including excluded material, 96,238 bins have exactly ten. We tried both rules in `results/08_spatial/retention.csv`. Using all deposited tissue bins as the denominator, only one of eleven eligible single-tissue slides reached 90% under either rule. We cannot assume these denominators equal the authors’ pre-filter core populations.
+
+> [!NOTE]
+> **Spatial extension built from the single-specimen slides.** Although `clinical.csv` is absent and the four two-specimen slides (`B13`–`B16`) remain indeterminate, the 12 slides holding a single specimen match Table S1 uniquely. In a separate [spatial extension](spatial_extension/SPATIAL_EXTENSION.md), we rebuilt the [20-specimen clinical table](spatial_extension/tables/reconstructed_clinical_metadata.csv) (marking `B13`–`B16` as indeterminate), verified the deposited Space Ranger count matrices against raw reads on Patient 6, and ran descriptive versions of the authors’ downstream spatial analyses on the 11 passing single-specimen slides (8 patients), using explicitly labelled coordinate-only candidate pieces in place of the missing reviewed fragment boundaries.
 
 ### Why four reported fragments are insufficient to draw four boundaries
 

@@ -43,7 +43,7 @@ For each of the 20 specimens, Table S1 gives the biopsy site, the timing relativ
 <details>
 <summary><b>▶ The 20 rebuilt specimens, one after the other</b></summary>
 
-Timing is counted in months before the first T-DXd dose or after the last dose. The same information, one row per specimen, is in [`spatial_extension/tables/reconstructed_clinical_metadata.csv`](spatial_extension/tables/reconstructed_clinical_metadata.csv).
+Timing is counted in months before the first T-DXd dose or after the last dose. Best response is the patient-level clinical imaging outcome (RECIST 1.1: PR = partial response, SD = stable disease, PD = progressive disease; a patient who initially responded and later progressed keeps that best response on both pre- and post-treatment biopsies). The same information, one row per specimen, is in [`spatial_extension/tables/reconstructed_clinical_metadata.csv`](spatial_extension/tables/reconstructed_clinical_metadata.csv).
 
 ---
 
@@ -63,7 +63,7 @@ HER2/CEP17 ratio: 1.1
 Oestrogen receptor (% of cells): 90  
 Progesterone receptor (% of cells): 20  
 Response group: Sensitive  
-Best response: SD  
+Best response: SD (stable disease)  
 Progression-free survival (months): 13.39  
 T-DXd treatment: 5.4 mg/kg; 11.93 months, 18 cycles; stopped for: progressive disease  
 Age; earlier lines of chemotherapy: 56; 2  
@@ -91,7 +91,7 @@ HER2/CEP17 ratio: not reported
 Oestrogen receptor (% of cells): 90  
 Progesterone receptor (% of cells): 90  
 Response group: Resistant  
-Best response: SD  
+Best response: SD (stable disease)  
 Progression-free survival (months): 13.39  
 T-DXd treatment: 5.4 mg/kg; 11.93 months, 18 cycles; stopped for: progressive disease  
 Age; earlier lines of chemotherapy: 56; 2  
@@ -119,7 +119,7 @@ HER2/CEP17 ratio: 1.66
 Oestrogen receptor (% of cells): 70  
 Progesterone receptor (% of cells): 0  
 Response group: Sensitive  
-Best response: PR  
+Best response: PR (partial response)  
 Progression-free survival (months): 47.21  
 T-DXd treatment: 5.4 mg/kg; 43.63 months, 60 cycles; stopped for: progressive disease  
 Age; earlier lines of chemotherapy: 58; 2  
@@ -147,7 +147,7 @@ HER2/CEP17 ratio: not reported
 Oestrogen receptor (% of cells): 0  
 Progesterone receptor (% of cells): not reported  
 Response group: Sensitive  
-Best response: PR  
+Best response: PR (partial response)  
 Progression-free survival (months): 5.46  
 T-DXd treatment: 5.4 mg/kg; 4.1 months, 7 cycles; stopped for: progressive disease  
 Age; earlier lines of chemotherapy: 54; 2  
@@ -175,7 +175,7 @@ HER2/CEP17 ratio: 5.33
 Oestrogen receptor (% of cells): 85  
 Progesterone receptor (% of cells): 0  
 Response group: Sensitive  
-Best response: PR  
+Best response: PR (partial response)  
 Progression-free survival (months): 30.54  
 T-DXd treatment: 5.4 mg/kg on Cycle 1-11 4.4 mg/kg on Cycle 12-38; 28.5 months, 38 cycles; stopped for: ongoing  
 Age; earlier lines of chemotherapy: 74; 0  
@@ -203,7 +203,7 @@ HER2/CEP17 ratio: 20.28
 Oestrogen receptor (% of cells): 0  
 Progesterone receptor (% of cells): 0  
 Response group: Resistant from the start  
-Best response: PD  
+Best response: PD (progressive disease)  
 Progression-free survival (months): 2.82  
 T-DXd treatment: 5.4 mg/kg; 2.13 months, 4 cycles; stopped for: progressive disease  
 Age; earlier lines of chemotherapy: 61; 0  
@@ -231,7 +231,7 @@ HER2/CEP17 ratio: 11.18
 Oestrogen receptor (% of cells): 90  
 Progesterone receptor (% of cells): 2  
 Response group: Sensitive  
-Best response: PR  
+Best response: PR (partial response)  
 Progression-free survival (months): 18.32  
 T-DXd treatment: 5.4 mg/kg; 16.67 months, 25 cycles; stopped for: progressive disease  
 Age; earlier lines of chemotherapy: 52; 1  
@@ -259,7 +259,7 @@ HER2/CEP17 ratio: 0.94
 Oestrogen receptor (% of cells): 95  
 Progesterone receptor (% of cells): not reported  
 Response group: Resistant  
-Best response: PR  
+Best response: PR (partial response)  
 Progression-free survival (months): 18.32  
 T-DXd treatment: 5.4 mg/kg; 16.67 months, 25 cycles; stopped for: progressive disease  
 Age; earlier lines of chemotherapy: 52; 1  
@@ -287,7 +287,7 @@ HER2/CEP17 ratio: 1.5
 Oestrogen receptor (% of cells): 95  
 Progesterone receptor (% of cells): 0  
 Response group: Resistant  
-Best response: PR  
+Best response: PR (partial response)  
 Progression-free survival (months): 18.32  
 T-DXd treatment: 5.4 mg/kg; 16.67 months, 25 cycles; stopped for: progressive disease  
 Age; earlier lines of chemotherapy: 52; 1  
@@ -315,7 +315,7 @@ HER2/CEP17 ratio: 22.5
 Oestrogen receptor (% of cells): 1  
 Progesterone receptor (% of cells): 0  
 Response group: Sensitive  
-Best response: SD  
+Best response: SD (stable disease)  
 Progression-free survival (months): 42.71  
 T-DXd treatment: 5.4 mg/kg; 39.73 months, 57 cycles; stopped for: progressive disease  
 Age; earlier lines of chemotherapy: 48; 1  
@@ -343,7 +343,7 @@ HER2/CEP17 ratio: not reported
 Oestrogen receptor (% of cells): 0  
 Progesterone receptor (% of cells): 0  
 Response group: Sensitive  
-Best response: PR  
+Best response: PR (partial response)  
 Progression-free survival (months): 23.0  
 T-DXd treatment: 5.4 mg/kg on Cycle 1-8 4.4 mg/kg on Cycle 9-17 3.2 mg/kg on Cycle 18-28; 20.8 months, 28 cycles; stopped for: progressive disease  
 Age; earlier lines of chemotherapy: 56; 1  
@@ -371,7 +371,7 @@ HER2/CEP17 ratio: not reported
 Oestrogen receptor (% of cells): 0  
 Progesterone receptor (% of cells): 0  
 Response group: Resistant  
-Best response: PR  
+Best response: PR (partial response)  
 Progression-free survival (months): 23.0  
 T-DXd treatment: 5.4 mg/kg on Cycle 1-8 4.4 mg/kg on Cycle 9-17 3.2 mg/kg on Cycle 18-28; 20.8 months, 28 cycles; stopped for: progressive disease  
 Age; earlier lines of chemotherapy: 56; 1  
@@ -399,7 +399,7 @@ HER2/CEP17 ratio: 12.67
 Oestrogen receptor (% of cells): not reported  
 Progesterone receptor (% of cells): not reported  
 Response group: Resistant  
-Best response: PR  
+Best response: PR (partial response)  
 Progression-free survival (months): 23.0  
 T-DXd treatment: 5.4 mg/kg on Cycle 1-8 4.4 mg/kg on Cycle 9-17 3.2 mg/kg on Cycle 18-28; 20.8 months, 28 cycles; stopped for: progressive disease  
 Age; earlier lines of chemotherapy: 56; 1  
@@ -427,7 +427,7 @@ HER2/CEP17 ratio: 5.88
 Oestrogen receptor (% of cells): 0  
 Progesterone receptor (% of cells): 0  
 Response group: Sensitive  
-Best response: PR  
+Best response: PR (partial response)  
 Progression-free survival (months): 11.57  
 T-DXd treatment: 5.4 mg/kg; 10.7 months, 15 cycles; stopped for: pneumonitis  
 Age; earlier lines of chemotherapy: 67; 1  
@@ -455,7 +455,7 @@ HER2/CEP17 ratio: 4.37
 Oestrogen receptor (% of cells): 90  
 Progesterone receptor (% of cells): 0  
 Response group: Sensitive  
-Best response: PR  
+Best response: PR (partial response)  
 Progression-free survival (months): 45.75  
 T-DXd treatment: 5.4 mg/kg; 42.13 months, 62 cycles; stopped for: progressive disease  
 Age; earlier lines of chemotherapy: 60; 1  
@@ -483,7 +483,7 @@ HER2/CEP17 ratio: 1.73
 Oestrogen receptor (% of cells): 0  
 Progesterone receptor (% of cells): 0  
 Response group: Sensitive  
-Best response: PR  
+Best response: PR (partial response)  
 Progression-free survival (months): 5.68  
 T-DXd treatment: 5.4 mg/kg; 4.8 months, 8 cycles; stopped for: progressive disease  
 Age; earlier lines of chemotherapy: 67; 1  
@@ -511,7 +511,7 @@ HER2/CEP17 ratio: not reported
 Oestrogen receptor (% of cells): 0  
 Progesterone receptor (% of cells): 0  
 Response group: Resistant  
-Best response: PR  
+Best response: PR (partial response)  
 Progression-free survival (months): 5.68  
 T-DXd treatment: 5.4 mg/kg; 4.8 months, 8 cycles; stopped for: progressive disease  
 Age; earlier lines of chemotherapy: 67; 1  
@@ -539,7 +539,7 @@ HER2/CEP17 ratio: 1.09
 Oestrogen receptor (% of cells): 0  
 Progesterone receptor (% of cells): 0  
 Response group: Sensitive  
-Best response: PR  
+Best response: PR (partial response)  
 Progression-free survival (months): 5.11  
 T-DXd treatment: 5.4 mg/kg; 7.5 months, 11 cycles; stopped for: progressive disease  
 Age; earlier lines of chemotherapy: 53; 2  
@@ -567,7 +567,7 @@ HER2/CEP17 ratio: 1.93
 Oestrogen receptor (% of cells): 1  
 Progesterone receptor (% of cells): 0  
 Response group: Resistant  
-Best response: PR  
+Best response: PR (partial response)  
 Progression-free survival (months): 5.11  
 T-DXd treatment: 5.4 mg/kg; 7.5 months, 11 cycles; stopped for: progressive disease  
 Age; earlier lines of chemotherapy: 53; 2  
@@ -595,7 +595,7 @@ HER2/CEP17 ratio: 1.57
 Oestrogen receptor (% of cells): 95  
 Progesterone receptor (% of cells): 0  
 Response group: Resistant from the start  
-Best response: PD  
+Best response: PD (progressive disease)  
 Progression-free survival (months): 2.07  
 T-DXd treatment: 4.4 mg/kg; 11.3 months, 14 cycles; stopped for: progressive disease  
 Age; earlier lines of chemotherapy: 47; 4  
